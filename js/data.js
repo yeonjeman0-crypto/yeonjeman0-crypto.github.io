@@ -200,13 +200,13 @@ window.SAMJOO_DATA = {
             "램프·갑판·고박장치 관리",
             "전기차 화재 대응",
             "특수화물 위험성평가",
-            "PSC·기국·선급·Vetting 대응"
+            "PSC·기국·선급 검사 대응"
           ],
           "en": [
             "Ramps, decks & lashing gear",
             "EV fire response",
             "Special cargo risk assessment",
-            "PSC, flag, class & vetting"
+            "PSC, flag & class"
           ]
         }
       }
