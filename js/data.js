@@ -443,7 +443,7 @@ window.SAMJOO_DATA = {
       },
       "team": {
         "ko": "벌크선 3척 감리 중 · 2027년 인도 예정",
-        "en": "3 bulk carriers under supervision · Delivery 2027"
+        "en": "3 bulk carriers · Delivery 2027"
       },
       "description": {
         "ko": "2002년부터 케미컬 탱커·벌크선 신조선 감리 수행",
@@ -461,10 +461,10 @@ window.SAMJOO_DATA = {
         "en": [
           "Plan review & approval",
           "Construction & quality checks",
-          "Attendance at sea trials & performance tests",
+          "Sea trials & performance tests",
           "Final inspection before delivery",
           "Support in the warranty period",
-          "Pre-takeover inspection of second-hand ships"
+          "Pre-purchase inspection"
         ]
       },
       "image": "services/new_building.webp"

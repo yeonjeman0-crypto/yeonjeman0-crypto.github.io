@@ -57,7 +57,7 @@ window.I18N = {
         'svc.newbuilding': '신조선 감리', 'svc.newbuilding.d': '벌크선 3척 · 2027년 인도 예정',
 
         'about.eyebrow': 'About', 'about.title': '회사소개',
-        'about.lead': '도리코 자동차운반선 관리 · 삼주에스엠 벌크선 관리',
+        'about.lead': '도리코 자동차운반선 · 삼주에스엠 벌크선',
         'about.mission': '미션', 'about.vision': '비전',
         'about.m1': '안정된 선박관리', 'about.m2': '존경받는 회사', 'about.m3': '장수하는 기업',
         'about.v1': '직원 인화', 'about.v2': '투명·정직한 경영', 'about.v3': '고객 신뢰 구축',

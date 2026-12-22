@@ -59,7 +59,7 @@ window.FLEET_SCENES = {
     },
     // gale: high waves, a shower with lightning, the sky is breaking up
     'g-poseidon': {
-        tone: 'storm', low: '#B9C6CA', deep: '#12303A', body: '#34616A', high: '#7B8F99', foam: '#EDF4F4', light: [1.02, 1.05, 1.06], fill: 0.7, wave: 1.15, ripple: 1.35, caps: 1.3, sight: 7.5, mist: 0.3, rain: 0.35, lightning: true, wind: 17, chop: 1.5, breaking: 0.66, spray: 1.3, wake: 1.4, sway: 2.7, speed: 0.75,
+        tone: 'storm', low: '#B9C6CA', deep: '#12303A', body: '#34616A', high: '#7B8F99', foam: '#EDF4F4', light: [1.02, 1.05, 1.06], fill: 0.7, wave: 1.15, ripple: 1.35, caps: 1.3, sight: 7.5, mist: 0.3, rain: 0.35, lightning: 0.3, wind: 17, chop: 1.5, breaking: 0.66, spray: 1.3, wake: 1.4, sway: 2.7, speed: 0.75,
         swell: { tile: 260, lo: 9, hi: 130, slope: 0.17, dir: 3.5, spread: 1.4 },
         shots: [{ id: 'front' }, { id: 'beam' }, { id: 'bow' }],
     },

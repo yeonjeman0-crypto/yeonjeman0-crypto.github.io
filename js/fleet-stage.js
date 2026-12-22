@@ -218,7 +218,7 @@ window.FleetStage = (() => {
             roll,
             tilt: [roll * 1.6, trim * 3.2 * Math.min(way, 1.6)],
             show: (scene.arrive && l.shot === 0 ? smooth(clamp(l.age / 5, 0, 1)) : 1) * (l.here ?? 1),
-            flash: scene.lightning ? flash(t) : 0,
+            flash: scene.lightning ? scene.lightning * flash(t) : 0,
             pan,
             rise: (s.rise ?? 0) * p,
             push: -(s.push ?? 0) * p,

@@ -19,8 +19,8 @@ CompanyMotion.section('why', (section, tools) => {
     const words = cards.map(card => card.querySelector('.why__words'));
     const ships = cards.map(card => ({ picture: card.querySelector('.why__pic'), q: 0 }));
 
-    const WAY = 1.3;                                            // screen heights of the page for each strength,
-    const LEAST_WAY = 1050;                                     // px: at least; a low window needs the same time to read
+    const WAY = 1.5;                                            // screen heights of the page for each strength,
+    const LEAST_WAY = 1260;                                     // px: at least; a low window needs the same time to read
     const BACK = 0.06;                                          // of that way: so much further back lies the point where it turns back
     const SPOT = [0.24, 0.3, 0.3, 0.3];                         // where on its way a link leads
     const FAST = 2;                                             // screen heights per second: the page is flying past
@@ -30,7 +30,7 @@ CompanyMotion.section('why', (section, tools) => {
     const COME = 1.4;
     const PASSES = 0.45;                                        // the next sea begins when the ship has gone this far
     const CLEAR = 0.5;                                          // the next ship begins when the one before has gone and her own sea has come this far
-    const REST = 1.8;                                           // so long a ship is there in full before she may leave
+    const REST = 0.9;                                           // so long a ship is there in full before she may leave
     const AHEAD = 1.3;                                          // until the next ship begins to come: for a reader on the move the change starts so much earlier,
     const AHEAD_MOST = 0.35;                                    // of the way of a strength at most,
     const WHOLE = 2.7;                                          // and leads to where he is when she has come
@@ -44,7 +44,7 @@ CompanyMotion.section('why', (section, tools) => {
     let rest = 0;                                               // how long its ship has been there in full
     let pile = [];                                              // seas from the lowest to the highest; the one of this strength comes up, what lies above it goes
     let nav = 0, pin = 0, step = 1, size = '';                  // height of the header, where the frame stands, way per strength (px)
-    let place = 0, drift = 0, speed = 0, line = 0, inside = false;      // of the page, in strengths; line follows it softly; inside: the frame is what the reader sees
+    let place = 0, drift = 0, lead = 0, speed = 0, line = 0, inside = false;      // of the page, in strengths; lead: drift, but nothing once he has stopped; line follows the place softly; inside: the frame is what the reader sees
     const top = element => element.getBoundingClientRect().top;
 
     /* ---------- pictures ---------- */
@@ -132,7 +132,7 @@ CompanyMotion.section('why', (section, tools) => {
     function arrive() {
         place = line = way();
         look(track.getBoundingClientRect());
-        drift = speed = 0;
+        drift = lead = speed = 0;
         settle(strengthAt(place));
         fill();
     }
@@ -140,14 +140,15 @@ CompanyMotion.section('why', (section, tools) => {
         if (dt) {
             const pace = (now - place) / dt, soon = 1 - Math.exp(-dt / 0.12);
             drift += (pace - drift) * soon;
+            lead = pace * drift > 0 ? Math.sign(drift) * Math.min(Math.abs(pace), Math.abs(drift)) : 0;
             speed += (Math.abs(pace) * step / innerHeight - speed) * soon;
             line += (now - line) * (1 - Math.exp(-dt / 0.25));
         }
         place = now;
         if (Math.floor(now) === at) from = at;                  // he has come to where it belongs
-        const next = strengthAt(now + tools.clamp(drift * AHEAD, -AHEAD_MOST, AHEAD_MOST));
+        const next = strengthAt(now + tools.clamp(lead * AHEAD, -AHEAD_MOST, AHEAD_MOST));
         if (next !== at && speed < FAST && mayTurn(next)) {
-            const then = strengthAt(now + tools.clamp(drift * WHOLE, -1, 1));
+            const then = strengthAt(now + tools.clamp(lead * WHOLE, -1, 1));
             turn(rest >= REST && (then - next) * (next - at) > 0 ? then : next);
         }
         pass(dt);
@@ -192,7 +193,7 @@ CompanyMotion.section('why', (section, tools) => {
         });
         index.setAttribute('aria-label', section.querySelector('h2').textContent.trim());
     }
-    function lead(event) {
+    function choose(event) {
         const link = event.target.closest('a');
         if (!link || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
@@ -233,7 +234,7 @@ CompanyMotion.section('why', (section, tools) => {
         index.append(...links);
         label();
         stage.append(index);
-        index.addEventListener('click', lead);
+        index.addEventListener('click', choose);
         const fits = measure();
         arrive();
         const sizes = new ResizeObserver(sized);

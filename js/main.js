@@ -57,7 +57,7 @@ function toggleLang() {
 // 떠나는 화면과 도착한 화면은 겹쳐 보이지 않음. 가까운 구역과 모션 정지는 브라우저의 이동 그대로
 const FAR = 1.5;                                                    // 화면 높이의 배수
 const COMES = 450, GOES = 800;                                      // ms
-const HOLDS = 300;                                                  // ms: 바다 장면의 큰 그림이 화면에 오르는 시간
+const HOLDS = 550;                                                  // ms: 바다 장면의 큰 그림이 화면에 오르는 시간
 const DEEP = 'var(--sea-deep)';
 const SEAS = '#home, .kpi, .about__visual, .fleet-top, #commitment, #services, #certifications, .footer';
 const movesOn = () => Boolean(window.CompanyMotion?.isOn()) && !document.hidden;
@@ -116,6 +116,7 @@ async function passTo(move, top, isReturn = false) {
     wish = null;
     atOnce(last.move);
     window.CompanyMotion.land();
+    window.Voyage?.land();
     await new Promise(done => setTimeout(done, last.holds));
     await new Promise(whenCalm);
     if (turn === passage && await fadeVeil(0, GOES)) veil.hidden = true;
@@ -665,7 +666,7 @@ function setupNav() {
 
     // 메뉴 열린 동안 뒤 페이지 스크롤 잠금: 화면에 고정된 장면이 그대로 남도록 페이지는 제자리에 둠.
     // iOS 사파리는 overflow: hidden만으로 안 잠기므로 메뉴 밖의 터치 이동도 막음
-    let back = null;
+    let back = null, held = 0;
     const burger = document.getElementById('burger');
     const menu = document.getElementById('navMenu');
     const holdTouch = e => { if (!menu.contains(e.target) || menu.scrollHeight <= menu.clientHeight) e.preventDefault(); };
@@ -673,7 +674,7 @@ function setupNav() {
         const body = document.body;
         burger.setAttribute('aria-expanded', String(open));
         for (const el of body.children) if (el !== nav) el.inert = open;       // 키보드·화면 낭독기도 메뉴 안에만 머묾
-        if (open) back = holdPlace();                              // 메뉴 안에서 언어·동작 버튼을 누르면 페이지 길이가 달라짐
+        if (open) { back = holdPlace(); held = window.scrollY; }   // 메뉴 안에서 언어·동작 버튼을 누르면 페이지 길이가 달라짐
         nav.classList.toggle('is-open', open);
         body.classList.toggle('is-nav-open', open);
         document.documentElement.classList.toggle('is-held', open);
@@ -682,7 +683,7 @@ function setupNav() {
             nav.querySelector('.nav__top').focus({ preventScroll: true });
         } else {
             document.removeEventListener('touchmove', holdTouch);
-            back?.();
+            if (Math.abs(window.scrollY - held) < 1) back?.();     // 그 사이 구역이 스스로 자리를 맞췄으면 그대로 둠
         }
         window.dispatchEvent(new Event('scroll'));                 // 스크롤을 따르는 장면이 새 상태를 읽음
     }

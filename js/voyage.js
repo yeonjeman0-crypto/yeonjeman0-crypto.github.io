@@ -26,7 +26,8 @@ window.Voyage = (() => {
     const COMES = 1.6;                              // the live picture over the standing one it goes on from
     const GATHERS = 3;                              // seconds after that until the camera is fully under way
     const HURRY = 1.7;                              // how much faster a dissolve gets, softly, while the text is already further on
-    const RESTS = 1.8;                              // least time a picture stands between two dissolves, however fast the text goes by
+    const RESTS = 1.8;                              // least time a picture stands between two dissolves, however fast the text goes by,
+    const RESTS_QUOTE = 0.5;                        // and before the one of the quote, whose words need the lower half of the screen
     const TICK = 9.5;                               // ms: screens up to 100 Hz draw every frame, faster ones every other
     const SPEED = 7.4;                              // m/s
     const STILL = [1600, 1000];                     // window in which the finished pictures have been made
@@ -57,8 +58,8 @@ window.Voyage = (() => {
             { ship: 'hae-shin', id: 'bow', phone: { at: 0.4 }, narrow: true }, { ...AH, narrow: true }],
         // the four figures
         [{ ship: 'sj-asia', id: 'above', scene: { deep: '#123642', body: '#2F6472', high: '#A6BCC6', snow: 0.4 } }, { ship: 'sj-asia', id: 'front' }],
-        [{ ship: 'ah-shin', id: 'astern' }, { ship: 'ah-shin', id: 'top' }],
-        [{ ship: 'sj-colombo', id: 'top' }, { ship: 'sj-colombo', id: 'bow' }],
+        [{ ship: 'ah-shin', id: 'astern' }, { ship: 'ah-shin', id: 'top', narrow: false }],
+        [{ ship: 'sj-colombo', id: 'top', wide: { at: 0.83 }, narrow: false }, { ship: 'sj-colombo', id: 'bow' }],
         [{ ship: 'sj-glory', id: 'astern' }, GLORY],
         // the quote, low on the screen: the ship passes above it
         [GLORY, AH],
@@ -474,7 +475,7 @@ window.Voyage = (() => {
         for (const { el, card, comes, goes: leaves } of texts) {
             const target = el ?? cards[card];
             if (!target) continue;
-            const share = on ? (comes ? ease(here, ...comes) : 1) * (1 - ease(here, ...leaves)) : 1;
+            const share = on ? (comes ? ease(here, ...comes) : 1) * (1 - ease(here, ...leaves)) : card !== undefined && marks.phone ? 1 - ease(here, ...leaves) : 1;      // on phones a figure goes before it reaches the ship, without motion too
             target.style.opacity = share < 0.999 ? share.toFixed(3) : '';
             target.style.pointerEvents = share < 0.3 ? 'none' : '';
         }
@@ -503,7 +504,7 @@ window.Voyage = (() => {
         rest += dt;
         if (turn) dissolve(dt);
         else if (!asked && !wait) {
-            if (front.part !== part) { if (rest > RESTS && Math.abs(y - at) < window.innerHeight * 0.35) pass(CALLED); }       // not while the page flies past
+            if (front.part !== part) { if (rest > (part === FILM.length - 1 ? RESTS_QUOTE : RESTS) && Math.abs(y - at) < window.innerHeight * 0.35) pass(CALLED); }       // not while the page flies past
             else if (live && !front.shot) arrive(part);
             else if (on && front.time >= (live && front.whole ? RESTS : HOLD)) pass(TURN);         // a standing picture soon makes way for a live one
         }
@@ -595,6 +596,16 @@ window.Voyage = (() => {
         },
         again() { if (near) board(); },
         visible: () => live && visible,
+        // after a jump, behind the veil (js/main.js): the picture of the place the reader comes to, without a dissolve
+        land() {
+            if (!marks) return;
+            const seen = visible;
+            onScroll();
+            if (!visible) return;
+            at = y;
+            shades();
+            if (seen && live && layers[0].part !== part) place(part);
+        },
         start() {
             root = document.getElementById('voyage');
             if (!root) return;
