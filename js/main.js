@@ -39,8 +39,91 @@ function setLanguage(lang) {
     keep();
     requestAnimationFrame(() => { keep(); page.style.overflowAnchor = ''; });
 }
+// 글만 바뀌는 짧은 화면 교체: 감추는 구간 없이 이전 글 위로 새 글이 올라옴
 function toggleLang() {
-    setLanguage(state.lang === 'ko' ? 'en' : 'ko');
+    const change = () => setLanguage(state.lang === 'ko' ? 'en' : 'ko');
+    if (!canDissolve()) { change(); return; }
+    const page = document.documentElement;
+    page.classList.add('is-in-other-words');
+    const run = document.startViewTransition(change);
+    run.ready.catch(() => {});                                      // 바로 이어 누르면 앞의 교체는 생략됨
+    run.finished.finally(() => page.classList.remove('is-in-other-words'));
+}
+
+// ============================================================
+// From one place of the page to another
+// ============================================================
+// 먼 구역으로 이동할 때 사이 구역을 훑고 지나가지 않고 화면 전체를 한 번 천천히 교체 (css/style.css 7).
+// 가까운 구역, 모션 정지, 미지원 브라우저는 브라우저의 이동 그대로
+const FAR = 1.5;                                                    // 화면 높이의 배수
+const canDissolve = () => typeof document.startViewTransition === 'function' && Boolean(window.CompanyMotion?.isOn()) && !document.hidden;
+function atOnce(move) {                                             // 부드러운 스크롤 없이
+    const page = document.documentElement;
+    page.style.scrollBehavior = 'auto';
+    move();
+    page.style.scrollBehavior = '';
+}
+function dissolveTo(move) {
+    const run = document.startViewTransition(() => {
+        closeNav();
+        atOnce(move);
+        window.CompanyMotion.land();
+    });
+    run.ready.catch(() => {});
+}
+// 주요 서비스 화면 안의 가까운 항목(화면 3개 이내): 같은 배를 따라가는 길이므로 화면 교체 대신 천천히 항해
+function sailTo(move) {
+    const from = window.scrollY;
+    atOnce(move);
+    const way = window.scrollY - from;
+    window.scrollTo({ top: from, behavior: 'instant' });
+    const time = 1400 + 950 * Math.abs(way) / window.innerHeight;
+    const stop = new AbortController();
+    for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) window.addEventListener(type, () => stop.abort(), { passive: true, signal: stop.signal });
+    let begin = null;
+    const step = now => {
+        if (stop.signal.aborted) return;
+        begin ??= now;
+        const t = Math.min((now - begin) / time, 1);
+        window.scrollTo({ top: from + way * (0.5 - Math.cos(Math.PI * t) / 2), behavior: 'instant' });
+        if (t < 1) requestAnimationFrame(step); else stop.abort();
+    };
+    requestAnimationFrame(step);
+}
+// true: 이동을 맡음
+function goTo(hash) {
+    const target = hash?.length > 1 && document.getElementById(hash.slice(1));
+    if (!target || !canDissolve()) return false;
+    const H = window.innerHeight;
+    const way = Math.abs(target.getBoundingClientRect().top);
+    if (way < H * FAR) return false;
+    const move = () => { location.hash = hash; target.scrollIntoView({ behavior: 'instant', block: 'start' }); };
+    const passage = target.closest('#services.is-voyage')?.getBoundingClientRect();
+    if (passage && passage.top <= 1 && passage.bottom >= H - 1 && way <= H * 3) sailTo(move);
+    else dissolveTo(move);
+    return true;
+}
+// 뒤로·앞으로: 떠난 자리로 복귀. 자리는 스크롤이 끝날 때마다 방문 기록에 저장
+function setupHistory() {
+    const mine = () => history.scrollRestoration === 'manual';      // 해시로 들어온 화면은 브라우저가 직접 복귀
+    const mark = () => { if (mine()) history.replaceState({ y: window.scrollY }, ''); };
+    mark();
+    window.addEventListener('scrollend', mark);
+    window.addEventListener('popstate', e => {
+        const y = e.state?.y;
+        if (!mine() || typeof y !== 'number') return;
+        if (canDissolve() && Math.abs(y - window.scrollY) >= window.innerHeight * FAR) dissolveTo(() => window.scrollTo({ top: y, behavior: 'instant' }));
+        else window.scrollTo(0, y);
+    });
+}
+function setupPageLinks() {
+    document.addEventListener('click', e => {
+        if (e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+        const link = e.target.closest('a[href^="#"]:not(.skip)');
+        if (!link) return;
+        if (goTo(link.getAttribute('href'))) e.preventDefault();
+        else if (link.closest('.nav__menu')) closeNav();
+    });
 }
 
 // ============================================================
@@ -129,7 +212,7 @@ function renderKPI() {
         },
     ];
 
-    // 값은 그대로 표시 — 카드가 배 옆에 고정된 채 카메라가 지나가는 화면이라 숫자가 도는 효과는 쓰지 않음
+    // 값은 그대로 표시: 뒤의 배와 바다가 움직이는 화면이라 숫자가 도는 효과는 쓰지 않음
     grid.innerHTML = cards.map(k => `
         <div class="kpi__card">
             <div class="kpi__num">${k.value}</div>
@@ -551,7 +634,8 @@ function setupNav() {
             if (!isMobileNav()) {
                 const first = item.querySelector('.nav__mega-col.is-focus a[href^="#"]') || item.querySelector('.nav__dropdown a[href^="#"]');
                 btn.blur();
-                if (first) location.hash = first.getAttribute('href');
+                const hash = first?.getAttribute('href');
+                if (hash && !goTo(hash)) location.hash = hash;
                 return;
             }
             const isOpen = item.classList.contains('is-expanded');
@@ -565,8 +649,7 @@ function setupNav() {
     });
 
     document.querySelectorAll('.nav__menu a').forEach(a => {
-        a.addEventListener('click', () => {
-            closeNav();
+        a.addEventListener('click', () => {                         // 메뉴 닫기: setupPageLinks (화면 교체와 함께)
             document.querySelectorAll('.nav__item.is-expanded').forEach(item => {
                 item.classList.remove('is-expanded');
                 item.querySelector('[data-nav-toggle]')?.setAttribute('aria-expanded', 'false');
@@ -665,21 +748,40 @@ function setupBackTop() {
         else if (Math.abs(y - was) > 4) btn.classList.toggle('visible', y < was);
         was = y;
     }, { passive: true });
-    btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+    btn.addEventListener('click', () => {
+        const move = () => window.scrollTo({ top: 0, behavior: 'instant' });
+        if (canDissolve() && window.scrollY > window.innerHeight * FAR) dissolveTo(move);
+        else window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+}
+
+// 선박 목록 위에서 스크롤하는 동안에는 행 강조 없음 (css/style.css 7)
+function setupRegister() {
+    const rows = document.getElementById('vesselBody');
+    if (!rows) return;
+    let id = 0;
+    window.addEventListener('scroll', () => {
+        rows.classList.add('is-passing');
+        clearTimeout(id);
+        id = setTimeout(() => rows.classList.remove('is-passing'), 160);
+    }, { passive: true });
 }
 
 function hideLoading() {
+    if (document.body.classList.contains('is-ready')) return;
     // 히어로 연출은 커튼이 걷히는 순간부터 — 그 전엔 아무도 못 봄
     document.body.classList.add('is-ready');
     window.CompanyMotion?.ready();
     const loading = document.getElementById('loading');
     if (!loading) return;
+    const gone = () => { loading.style.display = 'none'; };
+    loading.addEventListener('transitionend', e => { if (e.target === loading) gone(); });
+    setTimeout(gone, 1600);                                         // 전환 종료 알림이 오지 않는 경우
     loading.classList.add('hidden');
-    setTimeout(() => { loading.style.display = 'none'; }, 400);
 }
 function setupLoading() {
     // 강력 폴백 — 무조건 1.2초 안에 사라짐 (네트워크 에러 무관)
-    setTimeout(hideLoading, 600);
+    setTimeout(hideLoading, 1200);
     // 추가 안전망 — window.load 시점에도 강제
     window.addEventListener('load', () => setTimeout(hideLoading, 400));
 }
@@ -722,6 +824,9 @@ async function init() {
     setupNavScrollShadow();
     setupNav();
     setupCeoToggle();
+    setupPageLinks();
+    setupHistory();
+    setupRegister();
     setupBackTop();
     setupTickerPause();
     setupTickerMotion();
@@ -751,7 +856,8 @@ async function init() {
     setupMailpick();
     window.Voyage?.start();
     setupReveal();
-    hideLoading();
+    // 첫 화면 그림이 준비된 뒤에 커튼을 걷음 (늦으면 setupLoading 이 먼저)
+    Promise.resolve(document.querySelector('.voyage__still--first')?.decode?.()).catch(() => {}).then(hideLoading);
 
     if (entryHash) {
         // 렌더가 끝난 뒤에 해시 섹션으로 — 13,000px 스무스 스크롤은 부적절하므로 instant

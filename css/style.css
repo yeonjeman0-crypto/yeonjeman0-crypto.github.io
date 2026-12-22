@@ -58,9 +58,14 @@
     --r-lg: 20px;
     --r-pill: 999px;
 
-    /* Motion: things settle, nothing bounces */
-    --ease: cubic-bezier(.23, 1, .32, 1);
-    --ease-move: cubic-bezier(.65, 0, .35, 1);
+    /* Motion: things settle, nothing bounces. Three curves, four lengths */
+    --ease: cubic-bezier(.23, 1, .32, 1);               /* the answer to a pointer or a key */
+    --ease-dissolve: cubic-bezier(.45, 0, .55, 1);      /* everything that comes, goes or changes colour by itself */
+    --ease-move: cubic-bezier(.65, 0, .35, 1);          /* everything that travels */
+    --d-words: .8s;
+    --d-page: .9s;                                      /* one place of the page to another */
+    --d-picture: 1.4s;
+    --d-sea: 1.6s;                                      /* finished picture to live sea (js/sea-scene.js, COMES) */
     --t: .22s var(--ease);
 }
 @media (max-width: 640px) {
@@ -123,7 +128,7 @@ body.lang-en .section__head h2 { line-height: 1.08; letter-spacing: -.03em; }
 /* ------------------------------------------------------------
    4. HEADER
    ------------------------------------------------------------ */
-.nav { position: fixed; inset: 0 0 auto; z-index: 100; height: var(--nav-h); color: var(--ink); background: #fff; transition: transform .7s cubic-bezier(.32, .72, 0, 1), box-shadow var(--t); }
+.nav { position: fixed; inset: 0 0 auto; z-index: 100; height: var(--nav-h); color: var(--ink); background: #fff; transition: transform .7s var(--ease-move), box-shadow var(--t); }
 .nav.is-scrolled, .nav.is-open { box-shadow: 0 1px 0 rgba(15, 43, 67, .09); }
 /* aside while the opening film runs down, back on the way up, for the pointer and for the keyboard (js/voyage.js) */
 .nav.is-away:not(:hover):not(:focus-within):not(.is-open) { transform: translateY(-102%); box-shadow: none; }
@@ -133,13 +138,15 @@ body.lang-en .section__head h2 { line-height: 1.08; letter-spacing: -.03em; }
 .nav__menu--tree { display: flex; align-items: center; gap: .25rem; margin-left: auto; }
 .nav__item { position: relative; }
 .nav__top { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 1.05rem; border: 0; border-radius: var(--r-pill); background: transparent; color: inherit; font-size: 1rem; font-weight: 600; white-space: nowrap; transition: background-color var(--t), color var(--t); }
-.nav__item:is(:hover, :focus-within, .is-expanded) .nav__top { background: var(--bg-alt); color: var(--teal-deep); }
+.nav__item:is(:focus-within, .is-expanded) .nav__top { background: var(--bg-alt); color: var(--teal-deep); }
+@media (hover: hover) and (pointer: fine) { .nav__item:hover .nav__top { background: var(--bg-alt); color: var(--teal-deep); } }
 .nav__dropdown { padding: .5rem; border-radius: var(--r-card); background: #fff; box-shadow: 0 0 0 1px rgba(15, 43, 67, .07), 0 24px 60px -30px rgba(6, 30, 38, .45); }
 .nav__mega { display: grid; }
 .nav__mega-col { display: grid; align-content: start; }
 .nav__mega-col:not(.is-focus), .nav__mega-col strong { display: none; }
 .nav__dropdown a { display: flex; align-items: center; width: 100%; min-width: 0; min-height: 44px; padding: .5rem .85rem; border-radius: var(--r-ctl); font-size: var(--t-meta); font-weight: 600; color: var(--text); transition: background-color var(--t), color var(--t); }
-.nav__dropdown a:is(:hover, :focus-visible) { background: var(--bg-alt); color: var(--teal-deep); }
+.nav__dropdown a:focus-visible { background: var(--bg-alt); color: var(--teal-deep); }
+@media (hover: hover) and (pointer: fine) { .nav__dropdown a:hover { background: var(--bg-alt); color: var(--teal-deep); } }
 
 .nav__tools { display: flex; align-items: center; gap: .5rem; flex: 0 0 auto; }
 .nav__lang, .nav__motion { min-height: 44px; border: 0; border-radius: var(--r-pill); background: transparent; color: var(--teal-deep); transition: background-color var(--t), color var(--t); }
@@ -149,7 +156,7 @@ body.lang-en .section__head h2 { line-height: 1.08; letter-spacing: -.03em; }
 .nav__motion .is-play, .nav__motion.is-paused .is-pause { display: none; }
 .nav__motion.is-paused .is-play { display: block; }
 .nav__motion-word { display: none; }
-.nav :is(.nav__lang, .nav__motion):hover { background: var(--bg-alt); }
+@media (hover: hover) and (pointer: fine) { .nav :is(.nav__lang, .nav__motion):hover { background: var(--bg-alt); } }
 .lang-divider { opacity: .4; }
 .lang-other, body.lang-en .nav__lang .lang-current { color: var(--gray-light); font-weight: 500; }
 body.lang-en .nav__lang .lang-other { color: inherit; font-weight: 600; }
@@ -195,9 +202,9 @@ body.is-nav-open { position: fixed; left: 0; right: 0; width: 100%; overflow: hi
    ------------------------------------------------------------ */
 .btn, .link-btn { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-height: 50px; padding: .75rem 1.6rem; border: 1px solid transparent; border-radius: var(--r-pill); font-size: 1rem; font-weight: 600; line-height: 1.4; text-align: center; transition: background-color var(--t), border-color var(--t), color var(--t), transform .14s var(--ease); }
 .btn--primary { background: var(--coral-ink); color: #fff; }
-.btn--primary:hover { background: var(--coral-ink-hover); }
+@media (hover: hover) and (pointer: fine) { .btn--primary:hover { background: var(--coral-ink-hover); } }
 .btn--ghost, .link-btn { border-color: rgba(13, 89, 101, .38); background: transparent; color: var(--teal-deep); }
-:is(.btn--ghost, .link-btn):hover { border-color: var(--teal-deep); background: var(--teal-deep); color: #fff; }
+@media (hover: hover) and (pointer: fine) { :is(.btn--ghost, .link-btn):hover { border-color: var(--teal-deep); background: var(--teal-deep); color: #fff; } }
 :is(.btn, .link-btn, .back-top):active { transform: scale(.97); }
 .link-btn { min-height: 44px; padding: .55rem 1.2rem; font-size: var(--t-meta); }
 .link-btn .i { transition: transform var(--t); }
@@ -209,7 +216,7 @@ body.is-nav-open { position: fixed; left: 0; right: 0; width: 100%; overflow: hi
 .back-top { position: fixed; right: max(1.5rem, env(safe-area-inset-right)); bottom: 1.5rem; z-index: 50; display: grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .94); color: var(--ink); box-shadow: 0 0 0 1px rgba(15, 43, 67, .10), 0 10px 26px -14px rgba(15, 36, 41, .5); opacity: 0; visibility: hidden; transform: translateY(10px); transition: opacity var(--t), visibility var(--t), transform var(--t), background-color var(--t), color var(--t); }
 .back-top .i { width: 20px; height: 20px; }
 .back-top.visible { opacity: 1; visibility: visible; transform: none; }
-.back-top:hover { background: var(--teal-deep); color: #fff; }
+@media (hover: hover) and (pointer: fine) { .back-top:hover { background: var(--teal-deep); color: #fff; } }
 @media (max-width: 640px) { .back-top { right: 14px; bottom: 14px; } }
 
 /* first stop of the keyboard: past the menu */
@@ -218,10 +225,10 @@ body.is-nav-open { position: fixed; left: 0; right: 0; width: 100%; overflow: hi
 #main:focus { outline: none; }
 
 /* how far down the page: a line along the top edge, not over the opening film */
-.scroll-progress { position: fixed; top: 0; left: 0; z-index: 200; width: 100%; height: 2px; background: var(--teal); transform: scaleX(0); transform-origin: 0 50%; transition: opacity .4s; will-change: transform; }
+.scroll-progress { position: fixed; top: 0; left: 0; z-index: 200; width: 100%; height: 2px; background: var(--teal); transform: scaleX(0); transform-origin: 0 50%; transition: opacity var(--d-words) var(--ease-dissolve); will-change: transform; }
 .scroll-progress.is-off { opacity: 0; }
 
-.loading { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2rem; background: #fff; transition: opacity .6s ease, visibility .6s ease; }
+.loading { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2rem; background: #fff; transition: opacity var(--d-words) var(--ease-dissolve), visibility var(--d-words); }
 .loading.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
 .loading__logo img { height: 56px; }
 .loading__bar { width: 180px; height: 2px; overflow: hidden; background: var(--line); }
@@ -234,7 +241,21 @@ body.is-nav-open { position: fixed; left: 0; right: 0; width: 100%; overflow: hi
 }
 
 /* ------------------------------------------------------------
-   7. PRINT
+   7. FROM ONE PLACE OF THE PAGE TO ANOTHER (js/main.js): one slow dissolve. The header is the same in both pictures, so it
+      stands still. It must not get a view-transition-name: Chromium then loses the old picture of a page scrolled down
+      more than 16,384 px (blank instead)
+   ------------------------------------------------------------ */
+@media screen {
+    ::view-transition { pointer-events: none; }
+    ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: var(--d-page); animation-timing-function: var(--ease-dissolve); }
+    .is-in-other-words::view-transition-group(*), .is-in-other-words::view-transition-old(*), .is-in-other-words::view-transition-new(*) { animation-duration: .5s; }      /* change of language */
+}
+
+/* the register answers the pointer, not the page that passes under it (js/main.js) */
+#vesselBody.is-passing tr { opacity: 1; }
+
+/* ------------------------------------------------------------
+   8. PRINT
    ------------------------------------------------------------ */
 @media print {
     .nav, .skip, .back-top, .loading, .scroll-progress { display: none !important; }

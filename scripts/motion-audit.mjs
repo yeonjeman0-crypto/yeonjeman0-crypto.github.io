@@ -63,6 +63,8 @@ function startStaticServer() {
 //     stopped everything but the ticker. The runs with reducedMotion now expect a page that moves and is complete.
 //   - The services pass by on a sticky stage, one at a time: each must come up fully while the page is scrolled ("services in turn"),
 //     instead of all of them standing there at the end.
+//   - The core strengths follow each other in one frame, one at a time: words and picture of each must come up fully while the page is
+//     scrolled, and no two ships may show at once ("strengths in turn"). With motion stopped they are plain cards and judged as such.
 //   - The safety cycle is a ring without numbers: its words must keep their contrast while it turns and stay clear of the ring.
 
 // Everything the page brings in with motion, as the visitor sees it.
@@ -74,8 +76,8 @@ const REVEALED = [
   '.esg-col', '.safety-col', '.safety-cycle', '.safety-cycle__step', '.org__box', '.tl__row', '.cert', '.careers-portal',
   '.direction', '.direction__info',
 ].join(', ');
-// On the stage only one of them shows at a time; checkServicesInTurn looks at these.
-const ON_STAGE = '.services.is-voyage, .is-voyage .services__stage';
+// On the stage only one of them shows at a time; checkServicesInTurn and checkStrengthsInTurn look at these.
+const ON_STAGE = '.services.is-voyage, .is-voyage .services__stage, .why.is-in-turn';
 
 const CONTROL_VIEWPORTS = [
   { width: 1920, height: 1080 },
@@ -284,6 +286,49 @@ async function checkServicesInTurn() {
     for (const [name, opacity] of Object.entries(best)) {
       if (opacity < 0.99) issues.push(`${viewport.width}px | "${name}" never shows fully (highest opacity ${opacity.toFixed(2)})`);
     }
+    await page.close();
+  }
+  return issues;
+}
+
+// Every strength comes up fully, words and picture, one after the other, while the page is scrolled through the frame.
+async function checkStrengthsInTurn() {
+  const issues = [];
+  for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844, touch: true }]) {
+    const page = await openPage(viewport);
+    await page.waitForTimeout(1200);
+    const way = await page.evaluate(() => {
+      const list = document.querySelector('#why .why');
+      return { top: list.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.5, height: list.offsetHeight, step: Math.round(window.innerHeight * 0.12), turn: list.classList.contains('is-in-turn') };
+    });
+    if (!way.turn) issues.push(`${viewport.width}px | the frame of the strengths did not start`);
+    const look = () => page.evaluate(() => [...document.querySelectorAll('#why .why__words')].map(element => {
+      const box = element.getBoundingClientRect();
+      const inPlace = box.top >= 0 && box.bottom <= window.innerHeight;
+      const light = node => { const style = getComputedStyle(node); return style.visibility === 'hidden' ? 0 : Number(style.opacity); };
+      return { name: element.querySelector('h3').textContent.trim(), words: inPlace ? light(element) : 0, ship: light(element.closest('.why__item').querySelector('.why__pic')) };
+    }));
+    const best = {};
+    let crowd = 0;
+    for (let y = way.top; y < way.top + way.height; y += way.step) {
+      await scrollToY(page, y);
+      await page.waitForTimeout(140);
+      let now = await look();
+      if (now.some(({ name, words, ship }) => (words > 0 || ship > 0) && Math.min(words, ship) < 0.99 && (best[name] ?? 0) < 0.99)) {      // stop here: the change takes less than two seconds
+        for (let i = 0; i < 10; i++) {
+          await page.waitForTimeout(220);
+          now = await look();
+          crowd = Math.max(crowd, now.filter(({ ship }) => ship > 0.02).length);
+        }
+      }
+      crowd = Math.max(crowd, now.filter(({ ship }) => ship > 0.02).length);
+      for (const { name, words, ship } of now) best[name] = Math.max(best[name] ?? 0, Math.min(words, ship));
+    }
+    if (Object.keys(best).length !== 4) issues.push(`${viewport.width}px | ${Object.keys(best).length} strengths instead of four`);
+    for (const [name, opacity] of Object.entries(best)) {
+      if (opacity < 0.99) issues.push(`${viewport.width}px | "${name}" never shows fully with its picture (highest opacity ${opacity.toFixed(2)})`);
+    }
+    if (crowd > 1) issues.push(`${viewport.width}px | ${crowd} ships in the frame at the same time`);
     await page.close();
   }
   return issues;
@@ -537,6 +582,7 @@ const CHECKS = [
   ['motion switch', checkMotionSwitch],
   ['fleet stage', checkFleetStage],
   ['services in turn', checkServicesInTurn],
+  ['strengths in turn', checkStrengthsInTurn],
   ['safety cycle', checkSafetyCycle],
   ['hero intro', checkHeroIntro],
   ['reveal keeps shown content', checkRevealKeepsShownContent],

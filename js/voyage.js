@@ -1,339 +1,603 @@
 /**
- * Opening film: one ship, one camera. The scroll position is the only control.
+ * Opening film behind the first screen, the figures and the company profile: ships of the fleet under way.
  *
- * Side view at sunrise - the camera rises from the water until it looks down on her - she turns bow up and the camera
- * travels along the deck past the figures - down to the bridge - the view ahead. Wide screens; upright screens meet her head on.
+ * Each part of the text has pictures of its own (FILM). While the reader stays, one follows the other: another ship, another sea,
+ * another angle. When the text moves on, the film passes to the pictures of the next part. Every change is the same slow dissolve:
+ * the ship goes into the haze, sea and sky pass over, the next ship comes out of it - never two ships at once, no zoom, no cut.
+ * The page scrolls as any other page; how far or how fast does not move the camera. At its end the film passes into the colour
+ * of the page, and the text goes on over it.
  *
- * The texts are ordinary page content that scrolls over the picture; nothing holds the scroll. The picture follows with a
- * short delay, so wheel steps become one even movement. The sea runs on its own clock.
+ *   js/fleet-ships.js, js/fleet-scenes.js     pictures, waterlines, water and light of the ships, shared with the fleet stage
+ *   js/fleet-sea.js                           draws water and ship (WebGL2); its two seas are shared with the sections further down
+ *   images/fleet/voyage/                      first-* = finished picture of the beginning, lies exactly where the film begins;
+ *                                             <ship>-<angle> = the other finished pictures, -sea = the same without the ship
  *
- *   images/fleet/voyage/   s0 … s5 (side view from 1, 18, 43, 60, 76 and 90 degrees), top, aft (the after part again, sharper), bridge, front;
- *                          -gap = distances of the parts (js/fleet-sea.js); sky-side, sky-bridge; still-* = finished pictures
- *   js/fleet-ships.js      camera data, FLEET_SHIPS.voyage
- *
- * Without WebGL2, or on a machine that would draw it in software, three finished pictures take each other's place instead.
- * With the motion button on stop the sea stands still and the camera goes from mark to mark without travelling.
+ * Without WebGL2, or on a machine that would draw it in software, the finished pictures follow each other in the same way.
+ * With the motion button on stop the sea stands still and the picture changes only with the text.
  */
 window.Voyage = (() => {
     'use strict';
-    const DIR = 'images/fleet/voyage/';
-    const SPEED = 7.2;                              // m/s
-    const AFT = -0.205;                             // forward end of the picture 'aft'
+    const SHIPS = 'images/fleet/vessels/';
+    const SKIES = 'images/fleet/skies/';
+    const STILLS = 'images/fleet/voyage/';
+    const HOLD = 11;                                // seconds per picture, counted from the start of the dissolve into it
+    const TURN = 4.8;                               // seconds: the dissolve while the reader stays
+    const CALLED = 3.6;                             // the same when the text has moved on
+    const COMES = 1.6;                              // the live picture over the standing one it goes on from
+    const GATHERS = 3;                              // seconds after that until the camera is fully under way
+    const HURRY = 1.7;                              // how much faster a dissolve gets, softly, while the text is already further on
+    const RESTS = 1.8;                              // least time a picture stands between two dissolves, however fast the text goes by
+    const TICK = 9.5;                               // ms: screens up to 100 Hz draw every frame, faster ones every other
+    const SPEED = 7.4;                              // m/s
+    const PLATE = [0.70, 0.42];                     // sky pictures: half width and height (tangents)
     const RAD = Math.PI / 180;
-    const DAWN = { deep: '#0A2A38', body: '#1C5262', high: '#6E8CA3', foam: '#EAF1F2', sunColor: '#FFBE86', wave: 0.6, ripple: 1, caps: 0.12, sight: 26, wind: 5, chop: 1.6, breaking: 0.52, spray: 0.3, wake: 0.8 };
-    const ABOVE = { deep: '#04202B', body: '#134250', high: '#4A6678' };                        // the same water seen from straight above
-    // pictures of the climb: [name, degrees above the water, taken over from the one before between … and …]
-    const CLIMB = [['s0', 0.87, 0, 0], ['s1', 18, 4, 13], ['s2', 42.6, 25, 36], ['s3', 60, 47, 56], ['s4', 76, 64, 72], ['s5', 90, 79, 87]];
-    const SCENES = {
-        side: { scene: DAWN, sky: 'sky-side', plate: [0.80, 0.42] },
-        plan: { scene: { ...DAWN, ...ABOVE, lamp: [0.5, -0.35, 1], shade: [0, 0] }, sky: 'sky-side', plate: [0.80, 0.42] },
-        bridge: { scene: { ...DAWN, deep: '#0B2230', body: '#1D4654', high: '#8C8794', caps: 0.2, sun: [0.364, 0.045, 1.35, 240] }, sky: 'sky-bridge', plate: [0.80, 0.48] },
-    };
-    const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-    const mix = (a, b, t) => a + (b - a) * t;
-    const geo = (a, b, t) => a * Math.pow(b / a, t);                // even growth of the picture
-    const smooth = t => t * t * (3 - 2 * t);
-    const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
-    const blend = (a, b, t) => rgb(a).map((v, i) => mix(v, rgb(b)[i], t));
-    const ease = (v, a, b) => smooth(clamp((v - a) / (b - a)));
 
-    let root, stage, stills, rows, first, final, low, over;             // low: side view and bridge, over: straight down
-    let tall = false;                               // upright screen: she is met head on, with pictures of her own
-    let marks = null;                               // scroll positions: first figure, the other figures, the quote
-    let at = 0;                                     // where the picture is
-    let was = 0;                                    // last scroll position the header reacted to
+    // How each kind of picture is framed and how the camera moves in it. size = width of the ship in screen widths (seen from above:
+    // length in screen heights), at = her middle, horizon, top and low = the highest and the lowest place she may reach, in screen heights;
+    // pan (degrees round her), push and rise (share of the distance, ship lengths), cross (way she makes through the picture, ship lengths)
+    const KINDS = {
+        bow: { size: 0.60, at: 0.655, horizon: 0.655, top: 0.20, low: 0.83, pan: 8, push: 0.06, rise: 0.012, tall: { size: 0.94, at: 0.51, horizon: 0.70, top: 0.50 }, phone: { size: 1.12, at: 0.64, horizon: 0.31, top: 0.09 } },
+        front: { size: 0.36, at: 0.72, horizon: 0.67, top: 0.17, low: 0.84, pan: 5, push: 0.14, rise: 0.008, tall: { size: 0.56, at: 0.5, horizon: 0.74, top: 0.50 }, phone: { size: 0.80, at: 0.5, horizon: 0.33, top: 0.085 } },
+        astern: { size: 0.34, at: 0.72, horizon: 0.54, top: 0.17, low: 0.80, pan: -7, push: -0.14, rise: 0.016, tall: { size: 0.52, at: 0.5, horizon: 0.68, top: 0.50 }, phone: { size: 0.70, at: 0.46, horizon: 0.25, top: 0.10 } },
+        close: { size: 0.53, at: 0.72, horizon: 0.70, top: 0.17, low: 0.86, pan: 6, push: 0.12, tall: { size: 0.92, at: 0.5, horizon: 0.76, top: 0.48 }, phone: { size: 1.10, at: 0.60, horizon: 0.34, top: 0.075 } },
+        beam: { size: 0.66, at: 0.62, horizon: 0.66, top: 0.20, cross: 0.06, pan: 9, push: 0.08, rise: 0.01, tall: { size: 0.96, at: 0.5, horizon: 0.70, top: 0.5 }, phone: { size: 1.4, at: 0.5, horizon: 0.32, cross: 0.2 } },
+        above: { size: 0.51, at: 0.72, horizon: 0.20, pan: 8, push: 0.08, rise: 0.03, tall: { size: 0.96, at: 0.5, horizon: 0.34 }, phone: { size: 1.24, at: 0.58, horizon: 0.05 } },
+        top: { size: 1.02, at: 0.74, centre: 0.52, heading: 90, cross: 0.12, tall: { size: 0.9, at: 0.72, centre: 0.5 }, phone: { size: 0.98, at: 0.68, centre: 0.46 } },
+        bridge: { size: 1.12, at: 0.5, horizon: 0.40, tall: { size: 1.7, horizon: 0.42 }, phone: { size: 2.6, horizon: 0.42 } },
+    };
+    // ship, kind and what differs here: the framing, or water and light (scene). sky = least scale of the sky picture by the width
+    // of the window: the finished pictures of the beginning have been made with it (css/voyage.css)
+    const FILM = [
+        // first screen: dawn, day, sunset, gale, northern lights
+        [{ ship: 'soo-shin', id: 'bow', scene: { sun: [-0.55, 0.23, 0.2, 120] }, sky: { tall: 1.21, wide: 1.14, broad: 1.26, ultra: 1.76 } }, { ship: 'sj-colombo', id: 'bow' }, { ship: 'hae-shin', id: 'astern', scene: { sun: [0.194, 0.087, 1, 260] } }, { ship: 'g-poseidon', id: 'front' }, { ship: 'young-shin', id: 'close' }],
+        // the four figures
+        [{ ship: 'sj-asia', id: 'above', scene: { deep: '#06222D', body: '#15505E', high: '#86A3B0', snow: 0.4 } }, { ship: 'sj-asia', id: 'front' }],
+        [{ ship: 'ah-shin', id: 'astern' }, { ship: 'ah-shin', id: 'top' }],
+        [{ ship: 'sj-colombo', id: 'top' }, { ship: 'sj-colombo', id: 'bow' }],
+        [{ ship: 'sj-glory', id: 'astern' }, { ship: 'sj-glory', id: 'beam' }],
+        // the quote, low on the screen: the view ahead from the bridge
+        [{ ship: 'sj-glory', id: 'bridge' }, { ship: 'ah-shin', id: 'beam', wide: { at: 0.5, horizon: 0.5 } }],
+    ];
+    // the darker ground under the words, in the hue of the picture
+    const SCRIM = { 'soo-shin': '44 18 52', 'sj-colombo': '2 30 52', 'hae-shin': '52 16 10', 'g-poseidon': '10 18 24', 'young-shin': '2 14 22', 'sj-asia': '18 32 42', 'ah-shin': '2 28 58', 'sj-glory': '62 34 14' };
+    const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+    const smooth = t => t * t * (3 - 2 * t);
+    const ease = (v, a, b) => smooth(clamp((v - a) / (b - a)));
+    // 0 at the start of a picture, 1 at its end, almost linear; one that is kept for longer swings gently back and forth
+    const course = t => 0.5 + 0.9 * Math.sin((t - 0.5) / 0.9);
+
+    let root, stage, still, blank, nav, cards;
+    let layers = [];                                // [the one in front, the one behind it]
+    let marks = null;                               // scroll positions: where each part begins, where the film has gone into the page, how far below it gets ready again
+    let texts = [];                                 // words over the film: { el, comes: [from, to], goes: [from, to] }, scroll positions
+    let stale = false;                              // the page has changed since they were measured
+    let part = 0;                                   // the part the text is in
+    let y = 0;                                      // scroll position; stays while the menu holds the page
+    let at = 0;                                     // the same with a short delay: shades and words follow it, with motion
+    let gone = 0;                                   // px the page has moved in one direction, for the header
+    let turn = null;                                // running dissolve: { kind, t, length, rate, was }
+    let asked = false;                              // pictures of the next one are on their way
+    let job = 0;                                    // what was asked for last; anything older comes too late
+    let placed = null;                              // promise: a finished picture is being put there
+    let coming = null;                              // its ship, coming out of the haze
+    let wait = 0;                                   // seconds until the next attempt after a failed one
+    let rest = 0;                                   // seconds since the last dissolve
     let clock = 0;
     let frame = 0;
-    let last = 0;
+    let last = null;                                // null: the first frame after a pause takes no time
     let pace = 16;
+    let stalls = 0;
     let quality = 1;
+    let spare = 0;                                  // seconds the machine has kept up since it had to draw less finely
+    let trial = 4;                                  // that long until it may draw finer again, longer after every setback
+    let beat = 0;
+    let began = 0;
     let visible = false;
-    let live = false;                               // the seas belong to us and their pictures are there
+    let near = false;                               // on the screen or about to come back to it
+    let live = false;                               // the seas belong to us
+    let boarding = false;
+    let slow = false;                               // finished pictures for good
     let on = true;
-    let slow = false;
     const pictures = new Map();
+    const shown = FILM.map((_, p) => (p ? -1 : 0)); // picture shown last in each part; the film begins with the first one
 
-    const upright = () => stage.clientWidth < 700;
-    const size = () => (stage.clientWidth * Math.min(devicePixelRatio, 2) > 1500 ? 'l' : 's');
-    const metaOf = id => window.FLEET_SHIPS?.voyage?.[id];
+    const shotsOf = ship => window.FLEET_SCENES[ship].all ?? window.FLEET_SCENES[ship].shots;
+    const sceneOf = ({ ship, id, scene }) => ({ ...window.FLEET_SCENES[ship], ...shotsOf(ship).find(s => s.id === id)?.scene, lightning: false, ...scene });
+    const metaOf = ({ ship, id }) => window.FLEET_SHIPS[ship][id];
 
-    function load(name) {
-        if (!pictures.has(name)) {
+    function load(url) {
+        if (!pictures.has(url)) {
             const image = new Image();
-            image.src = DIR + name;
-            pictures.set(name, image.decode().then(() => image));
-            pictures.get(name).catch(() => pictures.delete(name));
+            image.alt = '';
+            image.src = url;
+            pictures.set(url, image.decode().then(() => image));
+            pictures.get(url).catch(() => pictures.delete(url));
         }
-        return pictures.get(name);
+        return pictures.get(url);
+    }
+    // for the sea: ship, sky, distances; else the finished picture and the same without the ship
+    function fetchShot(shot, forSea = !slow) {
+        const { ship, id } = shot;
+        if (!forSea) return Promise.all([load(`${STILLS}${ship}-${id}.webp`), load(`${STILLS}${ship}-${id}-sea.webp`).catch(() => null)]);
+        const size = stage.clientWidth * Math.min(devicePixelRatio, 2) > 1300 ? 2200 : 1200;
+        const sky = id === 'top' ? shotsOf(ship).find(s => s.id !== 'top').id : id;         // no horizon in view: the sky of another angle for the reflections
+        const gap = metaOf(shot).grid ? load(`${SHIPS}${ship}-${id}-gap.png`).catch(() => null) : null;
+        return Promise.all([load(`${SHIPS}${ship}-${id}-${size}.webp`), load(`${SKIES}${ship}-${sky}.webp`), gap]);
     }
 
-    /* ---------- the way of the camera ---------- */
+    /* ---------- where the text is ---------- */
+    const menuOpen = () => document.body.classList.contains('is-nav-open');                  // the page is held behind the menu
     function measure() {
+        stale = menuOpen();                                                                  // measured when that closes
+        if (stale || !cards.length) return;
         const H = window.innerHeight;
-        const y = (el, own, view) => el.getBoundingClientRect().top + window.scrollY + el.offsetHeight * own - H * view;
-        const cards = root.querySelectorAll('.kpi__card');
-        first = cards[0];
-        final = cards[cards.length - 1];
+        const base = root.offsetTop - root.getBoundingClientRect().top;                      // from the window to the page
+        const top = el => el.getBoundingClientRect().top + base;
+        const middle = el => (top(el.firstElementChild) + el.lastElementChild.getBoundingClientRect().bottom + base) / 2;
         const say = root.querySelector('.about__visual');
-        if (!cards.length || !say) return;
-        const one = y(cards[0], 0.5, 0.5);
-        const rest = y(cards[1], 0.5, 0.5);
-        const row = Math.max(rest, y(cards[cards.length - 1], 0.5, 0.5));
-        const panel = root.querySelector('.about__mv').getBoundingClientRect().top + window.scrollY;
-        marks = { one, two: row, end: Math.max(y(say, 1, 1), row + 1), out: panel, bar: panel - document.getElementById('nav').offsetHeight };
+        const panel = top(root.querySelector('.about__mv'));
+        const below = document.querySelector('.fleet-top');                                  // the next one that needs the seas; it takes them 400 px ahead
+        const phone = stage.clientWidth < 700;
+        const figures = [...cards].map(middle);
+        const end = top(say) + say.offsetHeight - H;                                         // the quote stands complete at the foot of the window
+        const quote = end - H * 0.5;
+        const paper = [end + H * 0.58, end + H * 1.02];
+        const out = root.classList.contains('has-paper') ? paper[1] : panel;
+        const taken = below ? top(below) - H - 408 : Infinity;
+        marks = { parts: [-Infinity, ...figures.slice(0, FILM.length - 2).map(m => m - H * 1.06), end - H * 0.62], figures: figures[0] - H * 0.9, quote, end, paper, out, near: Math.min(out + H * 1.5, taken), bar: panel - nav.offsetHeight };
+        const ticker = top(root.querySelector('.ticker')) - H * 0.94;
+        texts = [
+            { el: root.querySelector('.hero__content'), goes: [0.14, 0.50] },
+            { el: root.querySelector('.hero__dock'), goes: phone ? [0.22, 0.56] : [0.02, 0.24] },
+            { el: root.querySelector('.ticker'), goes: (phone ? [0.24, 0.56] : [0.02, 0.24]).map(v => v + ticker / H) },
+        ].map(({ el, goes }) => ({ el, goes: goes.map(v => v * H) }));
+        figures.forEach((m, i) => texts.push({ card: i, comes: [m - H * 0.98, m - H * 0.76], goes: (phone ? [0.40, 0.18] : [0.24, 0.05]).map(v => m - H * v) }));
+        texts.push({ el: say.querySelector('.container'), comes: [end - H * 0.44, end - H * 0.16], goes: [end + H * 0.46, end + H * 0.74] });
         onScroll();
     }
 
-    // The film is on the screen until the white panel has covered it.
     function onScroll() {
-        if (document.body.classList.contains('is-nav-open')) { document.getElementById('nav').classList.remove('is-away'); return; }      // the page is held behind the menu
-        const y = window.scrollY;
-        // on the way down through the film the header steps aside, on the way up it is back at once
-        const nav = document.getElementById('nav');
-        if (Math.abs(y - was) > 6) { nav.classList.toggle('is-away', y > was && y > window.innerHeight * 0.12 && y < marks.bar); was = y; }
-        const now = y < marks.out;
-        if (now !== visible) { visible = now; if (visible) { at = clamp(y, 0, marks.end); if (y > window.innerHeight) plain(); board(); } }
-        if (visible && !frame) wake();
+        if (menuOpen()) { nav.classList.remove('is-away'); return; }
+        if (stale) return measure();
+        if (!marks) return;
+        const step = window.scrollY - y;
+        const leap = Math.abs(step) > window.innerHeight * 0.3;                               // the page flies, or another place has been called up
+        y = window.scrollY;
+        header(step);
+        part = marks.parts.findLastIndex(from => y >= from);
+        const seen = visible;
+        visible = y < marks.out;
+        near = y < marks.near;
+        if (visible && !seen) {
+            if (Math.abs(y - at) > window.innerHeight) { at = y; shades(); }
+            if (layers[0].part !== part || leap && !live) place(part, leap);
+        } else if (visible && !live && !slow && layers[0].part !== part && (leap || performance.now() - began < 700)) place(part, leap);       // still flying; or the page opens further down, behind the loading screen
+        if (leap) rest = RESTS;
+        if (!visible) blank ??= withoutShip();
+        if (near) board();
+        wake();
+    }
+    // On the way down through the film the header steps aside, on the way up it comes back; a small tick of the wheel does not move it.
+    function header(step) {
+        gone = Math.sign(step) === -Math.sign(gone) ? step : gone + step;
+        if (y <= window.innerHeight * 0.12 || y >= marks.bar || gone < -12) nav.classList.remove('is-away');
+        else if (gone > 24) nav.classList.add('is-away');
     }
 
-    // Everything that is on the screen at scroll position u: which pictures, from where, how strong.
-    function shot(u, t) {
+    /* ---------- framing ---------- */
+    function view({ shot }) {
         const W = stage.clientWidth;
         const H = stage.clientHeight;
-        const { one, two, end } = marks;
-        const top = metaOf('top')?.rect ?? [-0.53, -0.108, 0.53, 0.108];
-        const beam = 2 * 0.0784;                                                    // breadth, ship lengths
-        const gap = end - two;
-        // down towards the roof of the bridge, through dusk, and out of it to the view ahead: nothing is seen double
-        const dive = ease(u, two + gap * 0.02, two + gap * 0.60);
-        const aboard = ease(u, two + gap * 0.455, two + gap * 0.62);
-        const ROOF = -0.4025;                                                       // middle of the white roof, ship lengths from midship
-        const film = { W, H, aboard, veil: ease(dive, 0.45, 0.85) };         // dusk before the picture would be larger than it is sharp
-
-        // along the deck: station under the camera, from the forecastle to the bridge
-        const close = upright() ? 2.4 : 1.5;                                       // breadth on the screen when the camera is down
-        const wide = upright() ? 0.60 : 0.30;
-        if (upright()) {
-            // the first screen goes up as a whole, ship and words together, down to open water; there she comes in from below
-            const seen = ease(u, one * 0.30, one * 0.52);
-            const m = metaOf('front');
-            if (m && seen < 1) {
-                const [a, b] = m.flip ? [-m.rect[2], -m.rect[0]] : [m.rect[0], m.rect[2]];
-                const f = W * 0.86 / (b - a);
-                film.low = { id: 'front', f, cx: W / 2 - f * (a + b) / 2, hy: H * 0.30 - u, at: { psi: m.psi + 1.6 * Math.sin(t * 0.13), hc: m.hc, dist: m.dist * 1.06 } };
-            }
-            const run = clamp((u - one * 0.30) / (two - one * 0.30));
-            film.share = seen;
-            film.over = { f: geo(wide, close, dive) * W / beam, cx: W / 2, cy: H / 2, turn: 90, shade: 1, at: mix(mix(0.74, -0.32, run), ROOF, dive) };
-        } else {
-            const rise = ease(u, one * 0.03, one * 0.60);
-            // The camera climbs from the water to straight above her and draws back with a longer lens, so that at the
-            // top the perspective is gone and the plan picture takes over without anything moving.
-            const angle = mix(0.87, 90, rise);
-            const range = 1.32 + 0.0078 * angle + (angle > 45 ? 3 * Math.pow((angle - 45) / 45, 2.2) : 0);
-            const lean = angle * smooth(clamp((angle - 20) / 38));
-            const [dist, hc] = [range * Math.cos(angle * RAD), range * Math.sin(angle * RAD)];
-            const length = mix(Math.min(0.74 * W, 1.28 * H), 0.80 * W, rise);
-            const f = length * range * Math.cos((angle - lean) * RAD);
-            const y = mix(H * 0.69 + f * 0.0152, H * 0.52, rise);                  // midship at the waterline, on the screen
-            const seen = ease(rise, 0.955, 1);
-            const cx = mix(0.925 * W - length / 2, 0.5 * W, rise);
-            if (seen < 1) {
-                const n = Math.max(1, CLIMB.findIndex(([, , , full], i) => i && angle < full));
-                const [now, next] = angle >= CLIMB[5][3] ? [CLIMB[5], CLIMB[5]] : [CLIMB[n - 1], CLIMB[n]];
-                film.low = { id: now[0], other: next[0], blend: ease(angle, next[2], next[3]), f, cx, hy: y - f * Math.tan((angle - lean) * RAD), at: { psi: 90 + 3 * Math.sin(t * 0.12) * (1 - rise), hc, dist: Math.max(dist, 1e-5), lean }, above: smooth(clamp((angle - 20) / 60)) };
-            }
-            const turn = ease(u, one * 0.52, one * 0.93);
-            // Along the deck the picture moves exactly with the page: each figure keeps its place beside the ship.
-            const start = one * 0.90;
-            const way = clamp((two - start) / (wide * W / beam), 0.46, 0.76);
-            const fore = clamp(way - 0.32, 0.26, 0.44);
-            const run = clamp((u - start) / (two - start));
-            film.share = seen;
-            film.over = {
-                f: geo(geo(length, wide * W / beam, turn), close * W / beam, dive),
-                cx: mix(mix(cx, 0.665 * W, turn), W / 2, dive), cy: mix(y, H / 2, turn), turn: 90 * turn, shade: ease(turn, 0.1, 1),
-                at: mix(mix(mix(0, fore, turn), fore - way, run), ROOF, dive),
-            };
-        }
-        if (aboard > 0) {
-            const m = metaOf('bridge');
-            const f = W * (upright() ? 3.45 : 1.12) / (m.rect[2] - m.rect[0]) * mix(1.10, 1, ease(u, two + gap * 0.45, end));
-            film.low = { id: 'bridge', f, cx: W / 2, hy: H * (upright() ? 0.485 : 0.42), bridge: true };
-            film.share = 1 - aboard;
-        }
-        film.rect = top;
-        return film;
+        const kind = KINDS[shot.id];
+        const form = W < 700 ? 'phone' : W < H * 1.2 ? 'tall' : 'wide';
+        const s = { ...kind, ...kind[form], ...shot[form] };
+        const m = metaOf(shot);
+        const [a, b] = m.flip ? [-m.rect[2], -m.rect[0]] : [m.rect[0], m.rect[2]];              // ends of the ship on the screen
+        if (m.view === 'top') return { W, H, s, m, f: H * s.size / (b - a), k: 1, cx: W * s.at, hy: H * s.centre, heading: s.heading };
+        const hy = H * s.horizon;
+        let f = W * s.size / (b - a);
+        if (m.view === 'deck') f = Math.max(f, (H - hy) / m.rect[3] * 1.01);
+        else if (m.rect[1] < 0) f = Math.min(f, (hy - H * s.top) / -m.rect[1], (H * (s.low ?? 0.84) - hy) / m.rect[3]);
+        const cx = W * s.at - f * (a + b) / 2;
+        const least = shot.sky?.[form !== 'wide' || W < H * 2.1 ? form : W < H * 2.75 ? 'broad' : 'ultra'] ?? 1;
+        const k = Math.max(least, (Math.max(cx, W - cx) / f + 0.04 + Math.tan(Math.abs(s.pan ?? 0) * 0.5 * RAD)) / PLATE[0], hy / f / PLATE[1] * (m.view === 'deck' ? 1.12 : 1.02));     // the sky must fill the screen
+        return { W, H, s, m, hy, cx, f, k };
     }
 
-    const ship = t => ({ time: t, way: t * SPEED, surge: 0, heave: 0.14 * Math.sin(t * 0.72), trim: 0.0012 * Math.sin(t * 0.58 + 1.2), roll: 0.003 * Math.sin(t * 0.46), show: 1, flash: 0, pan: 0, rise: 0, push: 0, drift: 0, shift: [0, 0], tilt: [0, 0], ink: 1 });
-
-    function scene(l, name) {
-        if (l.scene === name) return;
-        l.scene = name;
-        const { scene: values, sky, plate } = SCENES[name];
-        l.plate = plate;
-        l.sea.setScene(values, l.skies[sky], plate);
-        if (name !== 'plan') { l.skies[sky].alt = ''; l.sky.replaceChildren(l.skies[sky]); }
+    function motion(l, { s, m }) {
+        const t = clock;
+        const way = l.scene.sway ?? 1;
+        const p = course(l.run / HOLD) - 0.5;
+        const pan = p * (s.pan ?? 0);
+        const cross = s.cross ?? 0;
+        const roll = Math.min(way, 2) * 0.007 * Math.sin(t * 0.46 + 0.4);
+        const trim = way * (0.0021 * Math.sin(t * 0.58 + 1.2) + 0.0009 * Math.sin(t * 0.97));
+        return {
+            time: t,
+            way: t * SPEED * (l.scene.speed ?? 1) - cross * p * m.L,                            // what the ship makes through the picture the sea does not make
+            surge: (cross || 0.004) * p,
+            heave: way * (0.26 * Math.sin(t * 0.72) + 0.12 * Math.sin(t * 1.13 + 1)),
+            trim, roll,
+            tilt: [roll * 1.6, trim * 3.2 * Math.min(way, 1.6)],
+            show: l.here, flash: 0, ink: 1,
+            pan, rise: (s.rise ?? 0) * p, push: -(s.push ?? 0) * p,
+            drift: Math.tan(pan * RAD) * (m.flip ? -1 : 1),
+        };
     }
 
-    function placeSky(l, v, k, drift, roll, pitch) {
+    function paint(l) {
+        if (l.whole) { l.whole.style.opacity = l.here < 1 ? l.here.toFixed(4) : ''; return; }
+        if (!l.sea || !l.shot) return;
+        const v = view(l);
+        const state = motion(l, v);
         const image = l.sky.firstElementChild;
-        const [w, h] = [2 * l.plate[0] * v.f * k, l.plate[1] * v.f * k];
-        image.style.width = `${w}px`;
-        image.style.height = `${h}px`;
-        image.style.transform = `translate3d(${(v.cx - w / 2 - drift * v.f).toFixed(2)}px, ${(v.hy - h - pitch * v.f + 1).toFixed(2)}px, 0) rotate(${(-roll / RAD).toFixed(3)}deg)`;
+        if (image) {
+            const [w, h] = [2 * PLATE[0] * v.f * v.k, PLATE[1] * v.f * v.k];
+            const [roll, pitch] = v.m.view === 'deck' ? state.tilt : [0, 0];
+            image.style.width = `${w}px`;
+            image.style.height = `${h}px`;
+            image.style.transform = `translate3d(${(v.cx - w / 2 - state.drift * v.f).toFixed(2)}px, ${(v.hy - h - pitch * v.f + 1).toFixed(2)}px, 0) rotate(${(-roll / RAD).toFixed(3)}deg)`;
+        }
+        if (l.scene.sun) l.sea.tone({ sun: [l.scene.sun[0], l.scene.sun[1], l.scene.sun[2] * l.here, l.scene.sun[3]] });       // the light on the water comes and goes with the ship: never two suns
+        const s = l.sea.canvas.width / Math.max(v.W, 1);
+        l.sea.draw({ cx: v.cx * s, hy: v.hy * s, f: v.f * s, k: v.k, heading: v.heading }, state);
     }
+    const stands = l => !l.shot || Boolean(l.whole || l.copy);                              // no ship of its own to send into the haze
+    const paintAll = () => (turn ? layers : [layers[0]]).forEach(paint);
 
-    function draw() {
-        if (first && !first.isConnected) measure();                                 // other language, other cards
-        if (!marks) return;
-        const film = shot(at, clock);
-        const { W, H, share } = film;
-        const words = [1 - ease(at, 0, marks.one * 0.34), ease(at, marks.one * 0.72, marks.one * 0.95) * (1 - ease(at, marks.two + (marks.end - marks.two) * 0.12, marks.two + (marks.end - marks.two) * 0.34)), ease(at, marks.two + (marks.end - marks.two) * 0.62, marks.end * 0.985)];
-        words.forEach((value, i) => stage.style.setProperty(`--shade-${i + 1}`, value.toFixed(3)));
-        // the rows below the first screen leave before they reach the ship; the first figure waits until she has turned out of its way
-        for (const el of rows) { const top = el.getBoundingClientRect().top / H; el.style.opacity = on ? ease(top, 0.70, 0.82).toFixed(3) : ''; }
-        if (first) first.style.opacity = on && !upright() ? ease(at, marks.one * 0.80, marks.one * 0.95).toFixed(3) : '';
-        if (final) final.style.opacity = on && !upright() ? (1 - ease(at, marks.two + (marks.end - marks.two) * 0.04, marks.two + (marks.end - marks.two) * 0.20)).toFixed(3) : '';      // gone before she fills the picture
-        if (!live) {                                                                // finished pictures
-            const now = film.aboard > 0.5 ? 2 : share > 0.5 ? 1 : 0;
-            stills.forEach((image, i) => image.classList.toggle('is-on', i === now));      // one goes, then the next one comes: never two ships at once
+    /* ---------- what a layer holds: a live picture; the last frame of one (copy); a finished picture (whole) over the same without the ship ---------- */
+    function clear(l) {
+        l.copy?.remove();
+        Object.assign(l, { shot: null, copy: null, whole: null });
+        l.sky.replaceChildren();
+    }
+    function fill(l, p, shot, [first, second, gap], time = on ? 0 : HOLD / 2) {
+        clear(l);
+        Object.assign(l, { part: p, shot, time, run: time, since: null, here: 1, scene: sceneOf(shot) });
+        l.el.style.setProperty('--sky-low', l.scene.low);
+        l.el.style.setProperty('--scrim', SCRIM[shot.ship]);
+        if (!live) {
+            for (const image of [first, second]) if (image) { image.className = 'voyage__still'; image.style.opacity = ''; image.style.objectPosition = `${100 * KINDS[shot.id].at}% 60%`; }
+            l.sky.append(...[second, first].filter(Boolean));
+            l.whole = first;
             return;
         }
-        const s = low.sea.canvas.width / Math.max(W, 1);
-        over.el.style.opacity = share.toFixed(4);
-        over.el.style.visibility = share > 0 ? '' : 'hidden';
-        over.el.style.setProperty('--veil', film.veil.toFixed(3));
-        if (film.low && share < 1) {
-            const v = film.low;
-            scene(low, v.bridge ? 'bridge' : 'side');
-            low.sea.use(v.id, v.other);
-            if (v.above !== undefined) low.sea.tone({ deep: blend(DAWN.deep, ABOVE.deep, v.above), body: blend(DAWN.body, ABOVE.body, v.above), high: blend(DAWN.high, ABOVE.high, v.above), lamp: [0.5, -0.35, v.above] });
-            const reach = Math.max(v.cx, W - v.cx) / v.f + 0.07;
-            const k = Math.max(1, reach / low.plate[0], v.hy / v.f / low.plate[1] * (v.bridge ? 1.05 : 1));
-            const drift = v.at ? Math.tan((v.at.psi - (metaOf(v.id).psi)) * RAD) * (metaOf(v.id).flip ? -1 : 1) : 0;
-            const tilt = v.bridge ? [0.011 * Math.sin(clock * 0.46), 0.004 * Math.sin(clock * 0.58 + 1.2)] : [0, 0];
-            const horizon = v.hy - v.f * Math.tan((v.at?.lean || 0) * RAD);
-            if (horizon > -40 && !(v.at?.lean > 80)) placeSky(low, { ...v, hy: horizon }, k, drift, tilt[0], tilt[1]);
-            low.sea.draw({ cx: v.cx * s, hy: v.hy * s, f: v.f * s, k }, { ...ship(clock), at: v.at, blend: v.blend, drift, tilt });
-        }
-        if (share > 0) {
-            const v = film.over;
-            scene(over, 'plan');
-            over.sea.tone({ shade: [-10 * v.shade, 14 * v.shade] });
-            over.sea.use(over.sea.has('aft') && v.at + H / 2 / v.f < AFT - 0.004 && v.turn > 89 ? 'aft' : 'top');
-            over.sea.draw({ cx: v.cx * s, hy: v.cy * s, f: v.f * s, k: 1, heading: v.turn }, { ...ship(clock), shift: [v.at, 0] });
-        }
+        if (metaOf(shot).view !== 'top') l.sky.append(second);
+        l.sea.setScene(l.scene, second, PLATE);
+        l.sea.setShip(metaOf(shot), first, gap);
+    }
+    // The seas go to another section: what was on the screen last stays there as a standing picture.
+    function keep(l) {
+        const { canvas } = l.sea;
+        if (!canvas.width) return;
+        paint(l);
+        l.copy = document.createElement('canvas');
+        [l.copy.width, l.copy.height] = [canvas.width, canvas.height];
+        l.copy.getContext('2d').drawImage(canvas, 0, 0);
+        l.copy.className = 'voyage__sea';
+        l.sky.after(l.copy);
+        l.size = `${stage.clientWidth}x${stage.clientHeight}`;
+    }
+    // The seas are back: the same picture goes on where it stopped, under the standing one.
+    function goOn(l, loaded) {
+        const { part: p, shot, time, run, copy } = l;
+        l.copy = null;
+        fill(l, p, shot, loaded, time);
+        Object.assign(l, { run, since: time });
+        if (!visible) return copy.remove();
+        l.sea.canvas.after(copy);
+        copy.animate({ opacity: [1, 0] }, { duration: COMES * 1000, easing: 'cubic-bezier(.45, 0, .55, 1)', fill: 'forwards' }).finished.then(() => copy.remove(), () => copy.remove());
+    }
+    // The live beginning comes up over the finished picture of it; the camera gathers way only then.
+    function rise(l) {
+        Object.assign(l, { time: 2, run: 0, since: 2 });
+        l.el.style.opacity = '0';
+        l.el.classList.add('is-on');
+        turn = { kind: 'same', t: 0, length: COMES, rate: 1 };
+    }
+    // The first picture without its ship, under it
+    function withoutShip() {
+        const picture = still.closest('picture').cloneNode(true);
+        for (const el of picture.children) for (const name of ['src', 'srcset']) if (el.hasAttribute(name)) el.setAttribute(name, el.getAttribute(name).replace('.webp', '-sea.webp'));
+        still.closest('picture').after(picture);
+        picture.lastElementChild.classList.add('voyage__still--blank', 'is-on');
+        return picture.lastElementChild;
+    }
+    // After a leap the place the reader comes from may still be fading away, ship and all: the ship of this picture comes a little later.
+    function late(ship, sea) {
+        coming?.cancel();
+        coming = null;
+        if (!on || !sea?.naturalWidth) return null;
+        coming = ship.animate({ opacity: [0, 0, 1], offset: [0, 0.36, 1], easing: ['linear', 'cubic-bezier(.45, 0, .55, 1)'] }, 2600);
+        return coming.finished.catch(() => {});
+    }
+    // Finished picture of a part, at once: the live one is not there.
+    function stand(p, leap) {
+        const n = Math.max(shown[p], 0);
+        const mine = ++job;
+        layers[0].part = p;
+        placed = fetchShot(FILM[p][n], false).then(loaded => {
+            if (mine !== job || live) return;
+            shown[p] = n;
+            fill(layers[0], p, FILM[p][n], loaded);
+            settle();
+            rest = RESTS;
+            wake();
+            return leap ? late(...loaded) : null;
+        }).catch(() => {});
+    }
+    // The film comes into view in another part than it was left in: that picture is put there before anyone looks at it.
+    function place(p, leap) {
+        job += 1;
+        asked = false;
+        turn = null;
+        if (!p) {                                                                           // the beginning has a picture of its own
+            shown[0] = 0;
+            clear(layers[0]);
+            Object.assign(layers[0], { part: 0, time: 0 });
+            settle();
+            if (leap && !live) placed = late(still, blank);
+        } else if (!live) stand(p, leap);
+        if (live) arrive(p);
+    }
+    async function arrive(p) {
+        const n = Math.max(shown[p], 0);
+        const mine = ++job;
+        asked = true;
+        const loaded = await fetchShot(FILM[p][n]).catch(() => null);
+        if (mine !== job) return;
+        asked = false;
+        if (!loaded) { wait = 4; return; }
+        shown[p] = n;
+        fill(layers[0], p, FILM[p][n], loaded);
+        if (p) settle(); else rise(layers[0]);
+        paintAll();
     }
 
-    /* ---------- running ---------- */
-    function resize() {
-        if (!stage?.clientWidth) return;
-        if (upright() !== tall) turned();
-        measure();
-        if (live) {
-            const scale = clamp(Math.min(devicePixelRatio, 1.5) * quality, 0.35, 2300 / stage.clientWidth);
-            const [w, h] = [Math.round(stage.clientWidth * scale), Math.round(stage.clientHeight * scale)];
-            for (const { sea: { canvas } } of [low, over]) if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    /* ---------- one picture after the other ---------- */
+    function nextIn(p) {
+        const n = (shown[p] + 1) % FILM[p].length;
+        const same = layers.some(({ shot }) => shot && shot.ship === FILM[p][n].ship && shot.id === FILM[p][n].id);
+        return same ? (n + 1) % FILM[p].length : n;
+    }
+    // Shares of a dissolve: the old ship goes, the new picture comes over the old one, the new ship comes. A standing picture keeps its ship
+    // until sea and sky of the next one have covered it.
+    const SHARES = { live: { goes: [0, 0.47], over: [0.18, 0.72], comes: [0.47, 0.97] }, standing: { goes: [1, 1], over: [0.02, 0.56], comes: [0.52, 1] } };
+    const unseen = () => turn.kind !== 'same' && turn.t <= turn.length * SHARES[turn.kind].over[0];
+
+    async function pass(length) {
+        const p = part;
+        const n = nextIn(p);
+        const mine = ++job;
+        asked = true;
+        const loaded = await fetchShot(FILM[p][n]).catch(() => null);
+        if (mine !== job) return;
+        asked = false;
+        if (!loaded) { wait = 4; return; }
+        if (!visible || p !== part || turn && !unseen()) return;                            // the text has moved on in the meantime
+        if (turn) shown[layers[0].part] = turn.was;                                         // nothing of the next picture shows yet: it is changed for this one
+        else layers.reverse();
+        const [next, old] = layers;
+        turn = { kind: stands(old) ? 'standing' : 'live', t: turn?.t ?? 0, length, rate: 1, was: shown[p] };
+        shown[p] = n;
+        fill(next, p, FILM[p][n], loaded);
+        next.el.style.zIndex = '1';
+        old.el.style.zIndex = '0';
+        next.el.classList.add('is-on');
+        dissolve(0);
+    }
+    function dissolve(dt) {
+        const [next, old] = layers;
+        if (turn.kind === 'same') {
+            turn.t += dt;
+            next.el.style.opacity = smooth(clamp(turn.t / turn.length)).toFixed(4);
+            if (turn.t >= turn.length) settle();
+            return;
         }
-        if (!on) at = stop();
-        draw();
+        const ahead = next.part !== part;
+        const back = ahead && old.part === part;                                            // the reader has turned round, and so does the dissolve
+        turn.rate += ((back ? -1 : ahead ? HURRY : 1) - turn.rate) * (1 - Math.exp(-dt / 0.35));
+        turn.t += dt * turn.rate;
+        if (turn.t < 0 && back) {
+            shown[next.part] = turn.was;
+            layers.reverse();
+            old.time = Math.min(old.time, HOLD / 2);                                        // she has just come back: she stays a while
+            return settle();
+        }
+        if (ahead && !back && !asked && unseen()) pass(CALLED);
+        const p = clamp(turn.t / turn.length);
+        const { goes, over, comes } = SHARES[turn.kind];
+        next.el.style.opacity = ease(p, ...over).toFixed(4);
+        if (turn.kind === 'live') old.here = 1 - ease(p, ...goes);
+        next.here = ease(p, ...comes);
+        if (p >= 1) settle();
+    }
+    function settle() {
+        turn = null;
+        rest = 0;
+        layers.forEach((l, i) => {
+            if (i) clear(l);
+            l.here = 1;
+            l.el.style.opacity = '';
+            l.el.style.zIndex = i ? '0' : '1';
+            l.el.classList.toggle('is-on', !i && Boolean(l.shot));
+        });
+        still.classList.toggle('is-on', !layers[0].shot);
+        if (layers[0].whole) paint(layers[0]);
+        if (!live && !slow) return;
+        // the pictures that may be wanted next
+        const p = layers[0].part;
+        for (const q of [p, p + 1]) if (FILM[q]) fetchShot(FILM[q][nextIn(q)]).catch(() => {});
     }
 
-    // A phone was turned: the other way of the camera has its own pictures, and the rows below the first screen behave differently.
-    function turned() {
-        tall = upright();
-        for (const el of rows) el.style.opacity = '';
-        rows = tall ? [] : [root.querySelector('.hero__dock'), root.querySelector('.ticker')];
-        if (live) { api.leave(true); board(); }
+    /* ---------- shades and words ---------- */
+    function shades() {
+        const H = window.innerHeight;
+        const here = on ? at : y;
+        const set = (name, value) => stage.style.setProperty(name, value.toFixed(3));
+        const goes = on ? 1 - ease(here, marks.end + H * 0.46, marks.end + H * 0.80) : 1;
+        set('--shade-1', 1 - ease(here, H * 0.35, H * 0.95));
+        set('--shade-2', ease(here, marks.figures - H * 0.35, marks.figures) * (1 - ease(here, marks.quote, marks.quote + H * 0.35)));
+        set('--shade-3', ease(here, marks.end - H * 0.60, marks.end - H * 0.20) * goes);
+        stage.style.setProperty('--head', `${-clamp(y, 0, H).toFixed(1)}px`);                        // on narrow screens the ground goes with the words
+        stage.style.setProperty('--quote', `${clamp(marks.end - y, -H, H).toFixed(1)}px`);
+        set('--paper', on ? ease(Math.max(here, y - H * 0.25), ...marks.paper) : 0);
+        for (const { el, card, comes, goes: leaves } of texts) {
+            const target = el ?? cards[card];
+            if (!target) continue;
+            const share = on ? (comes ? ease(here, ...comes) : 1) * (1 - ease(here, ...leaves)) : 1;
+            target.style.opacity = share < 0.999 ? share.toFixed(3) : '';
+            target.style.pointerEvents = share < 0.3 ? 'none' : '';
+        }
     }
-
-    const stop = () => {                                                            // nearest mark, for the page without motion
-        const y = window.scrollY;
-        return [0, marks.one, marks.two, marks.end].reduce((best, m) => (Math.abs(m - y) < Math.abs(best - y) ? m : best), 0);
-    };
 
     function tick(now) {
         frame = 0;
-        if (!visible || document.hidden || !marks) return;
-        const gap = now - last;
-        if (on) frame = requestAnimationFrame(tick);
-        if (on && gap < 12) return;                                                 // 120 Hz and faster screens: every other frame is enough
+        if (document.hidden || !marks) return;
+        const calm = Math.abs(y - at) < 0.5;
+        if (!visible && calm) { at = y; shades(); return; }
+        const front = layers[0];
+        const moves = on || turn || asked || !calm || front.part !== part;
+        const gap = last === null ? 0 : now - last;
+        if (moves) frame = requestAnimationFrame(tick);
+        if (moves && last !== null && gap < TICK) return;
         last = now;
-        const dt = Math.min(gap / 1000, 0.1);
-        if (on) { clock += dt; at += (clamp(window.scrollY, 0, marks.end) - at) * (1 - Math.exp(-dt / 0.17)); } else at = stop();
-        draw();
-        if (live && gap < 400) {
-            pace = pace * 0.95 + gap * 0.05;
-            if (pace > 36 && quality > 0.4) { quality *= 0.8; pace = 18; resize(); }
-            else if (pace > 110) { slow = true; plain(); api.leave(); }                      // drawn in software: finished pictures instead
+        const dt = Math.min(gap / 1000, 0.05);
+        at = calm ? y : at + (y - at) * (1 - Math.exp(-dt / 0.17));
+        shades();
+        if (!visible || !live && !slow) return;
+        if (on) {
+            clock += dt;
+            for (const l of layers) { l.time += dt; l.run += dt * (l.since === null ? 1 : ease(l.time - l.since, COMES * 0.7, COMES + GATHERS)); }
         }
+        wait = Math.max(0, wait - dt);
+        rest += dt;
+        if (turn) dissolve(dt);
+        else if (!asked && !wait) {
+            if (front.part !== part) { if (rest > RESTS && Math.abs(y - at) < window.innerHeight * 0.35) pass(CALLED); }       // not while the page flies past
+            else if (live && !front.shot) arrive(part);
+            else if (on && front.time >= (live && front.whole ? RESTS : HOLD)) pass(TURN);         // a standing picture soon makes way for a live one
+        }
+        if (!live) { paintAll(); return; }
+        if (turn && pace > 21) paint(layers[beat++ % 2]);                                   // a dissolve shows two seas; slower machines draw them in turn
+        else paintAll();
+        if (!gap) return;
+        pace = pace * 0.965 + Math.min(gap, 200) * 0.035;
+        stalls = gap > 250 ? stalls + 1 : 0;
+        spare = pace < 20 ? spare + dt : 0;
+        if (pace > 110 || stalls > 4) { slow = true; api.leave(); }                         // drawn in software: finished pictures instead
+        else if (pace > 36 && quality > 0.6) { quality *= 0.8; trial *= 2; pace = 18; size(); paintAll(); }
+        else if (quality < 1 && !turn && spare > trial) { quality = Math.min(1, quality / 0.8); spare = 0; size(); paintAll(); }
     }
-    function wake() { if (visible && !frame) { last = performance.now(); frame = requestAnimationFrame(tick); } }
+    function wake() { if (!frame && !document.hidden && (visible || at !== y)) { last = null; frame = requestAnimationFrame(tick); } }
 
-    /* ---------- the seas, shared with the fleet stage ---------- */
+    function size() {
+        if (!live) return;
+        const scale = clamp(Math.min(devicePixelRatio, 1.5) * quality, 0.35, 2300 / stage.clientWidth);
+        const [w, h] = [Math.round(stage.clientWidth * scale), Math.round(stage.clientHeight * scale)];
+        for (const { sea: { canvas } } of layers) if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    }
+    function resize() {
+        if (!stage?.clientWidth) return;
+        measure();
+        size();
+        paintAll();
+        const [l] = layers;
+        if (!live && l.copy && l.size !== `${stage.clientWidth}x${stage.clientHeight}`) stand(l.part);        // the last frame does not fit any more
+    }
+
+    /* ---------- the seas, shared with the sections further down ---------- */
     async function board() {
-        if (live || low.waiting || slow) return;
-        low.waiting = true;
-        const n = size();
-        const form = tall;
-        const first = form ? ['front'] : CLIMB.map(([id]) => id);
-        const get = async id => [id, metaOf(id), await load(`${id}-${n}.webp`), metaOf(id)?.grid ? await load(`${id}-gap.png`) : null];
-        const skies = Promise.all(['sky-side', 'sky-bridge'].map(name => load(`${name}-${n}.webp`)));
+        if (live || boarding || slow) return;
+        boarding = true;
         try {
-            const start = await Promise.all(first.map(get));
-            const [side, ahead] = await skies;
-            const late = await Promise.all(['top', 'bridge'].map(get));
-            if (!visible || form !== tall) return;
-            const [a, b] = window.SeaPool.claim(api) || [];
-            if (!a || !b) { slow = true; plain(); draw(); return; }
-            for (const [l, sea] of [[low, a], [over, b]]) {
-                Object.assign(l, { sea, scene: '', skies: { 'sky-side': side, 'sky-bridge': ahead } });
-                sea.canvas.className = 'voyage__sea';
-                l.el.append(sea.canvas);
-            }
-            for (const [id, ...rest] of [...start, late[1]]) if (!low.sea.has(id)) low.sea.keep(id, ...rest);
-            if (!over.sea.has('top')) over.sea.keep('top', ...late[0].slice(1));
+            if (!await window.SeaPool.ready()) { slow = true; return wake(); }
+            await placed;
+            while (near && !window.SeaPool.free(api)) await new Promise(next => setTimeout(next, 120));
+            if (!near) return;
+            const [l] = layers;
+            const mine = job;
+            const same = Boolean(l.copy) && (visible || l.part === part);                   // goes on where it stopped
+            const anew = !same && (!visible || !l.shot && !part);                           // nobody sees it, or the beginning over its finished picture
+            const p = same ? l.part : part;
+            const n = Math.max(shown[p], 0);
+            const loaded = same || anew ? await fetchShot(FILM[p][n], true) : null;         // else: the finished picture stays, the next one is a live one
+            if (mine !== job) { boarding = false; return await board(); }
+            if (!near) return;
+            const seas = window.SeaPool.claim(api);
+            if (!seas) { slow = true; return wake(); }
             live = true;
-            resize();
+            layers.forEach((one, i) => {
+                one.sea = seas[i];
+                one.sea.canvas.className = 'voyage__sea';
+                one.sea.canvas.width = 0;                                                   // nothing of what it showed elsewhere
+                one.sky.after(one.sea.canvas);
+            });
+            size();
+            if (same) goOn(l, loaded);
+            else if (anew) {
+                shown[p] = n;
+                fill(l, p, FILM[p][n], loaded);
+                if (visible) rise(l); else settle();
+            }
+            paintAll();
             stage.classList.add('is-live');
+            pace = 16;
             wake();
-            if (!over.sea.has('aft')) get('aft').then(([id, ...rest]) => { over.sea?.keep(id, ...rest); }).catch(() => {});
-        } catch (error) { console.warn('voyage', error); plain(); } finally {
-            low.waiting = false;
-            if (form !== tall && visible) board();                                  // turned in the meantime
-        }
+        } catch (error) { console.warn('voyage', error); setTimeout(() => { if (near) board(); }, 5000); } finally { boarding = false; }
     }
-
-    // no WebGL2, or drawn in software: the finished pictures take over
-    function plain() { for (const image of stills) if (image.dataset.src) { image.src = image.dataset.src; delete image.dataset.src; } }
 
     const api = {
-        // another section takes the seas, or the browser took them away; bare: the finished pictures are needed now
-        leave(bare) {
+        // another section takes the seas, or the browser took them away (lost)
+        leave(lost) {
+            job += 1;
+            asked = false;
+            if (turn) settle();
+            const [l] = layers;
+            const playing = live && l.shot && !l.whole;
+            if (playing && !lost) keep(l);
             live = false;
-            for (const l of [low, over]) { if (l.sea?.lost()) l.sea.canvas.remove(); l.sea = null; }
             stage.classList.remove('is-live');
-            if (bare) { plain(); draw(); }
+            for (const one of layers) { if (one.sea?.lost()) one.sea.canvas.remove(); one.sea = null; }
+            if (playing && lost) stand(l.part);
+            wake();
         },
-        again() { if (visible) board(); },
+        again() { if (near) board(); },
+        visible: () => live && visible,
         start() {
             root = document.getElementById('voyage');
             if (!root) return;
+            began = performance.now();
+            nav = document.getElementById('nav');
             stage = root.querySelector('.voyage__stage');
-            stills = [...stage.querySelectorAll('.voyage__still')];
-            [low, over] = [...stage.querySelectorAll('.voyage__layer')].map(el => ({ el, sky: el.querySelector('.voyage__sky'), sea: null, scene: '' }));
-            rows = [];
-            tall = !upright();
-            turned();
+            still = stage.querySelector('.voyage__still--first');
+            cards = root.getElementsByClassName('kpi__card');                               // made anew when the language changes
+            layers = [...stage.querySelectorAll('.voyage__layer')].map(el => ({ el, sky: el.querySelector('.voyage__sky'), sea: null, shot: null, copy: null, whole: null, part: 0, time: 0, run: 0, since: null, here: 1 }));
+            for (const l of layers) l.el.append(...[...stage.querySelectorAll(':scope > .voyage__shade')].map(shade => shade.cloneNode()));
             on = window.CompanyMotion?.isOn() ?? true;
-            measure();
+            root.classList.toggle('has-paper', on);
+            resize();
             new ResizeObserver(resize).observe(root);
             window.addEventListener('scroll', onScroll, { passive: true });
-            document.addEventListener('visibilitychange', wake);
-            document.addEventListener('companymotion', () => { on = window.CompanyMotion.isOn(); wake(); });
+            document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelAnimationFrame(frame); frame = 0; } else wake(); });
+            document.addEventListener('companymotion', switched);
         },
     };
+    // Motion on or off: the way into the page colour is there only with motion. The text the reader looks at stays where it is.
+    function switched() {
+        on = window.CompanyMotion.isOn();
+        const page = document.documentElement;
+        const panel = root.querySelector('.about__mv');
+        const was = panel.getBoundingClientRect().top;
+        page.style.overflowAnchor = 'none';
+        root.classList.toggle('has-paper', on);
+        const now = panel.getBoundingClientRect().top;
+        if (was < window.innerHeight && now !== was) window.scrollBy({ top: now - was, behavior: 'instant' });
+        requestAnimationFrame(() => { page.style.overflowAnchor = ''; });
+        measure();
+        at = y;
+        shades();
+        wake();
+    }
     return api;
 })();

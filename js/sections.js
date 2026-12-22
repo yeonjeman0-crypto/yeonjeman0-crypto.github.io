@@ -79,65 +79,6 @@ CompanyMotion.section('fleet', (element, { once, play, hold, rise }) => {
     return () => register?.removeEventListener('click', show);
 });
 
-// ==================== why ====================
-/* Core strengths: the pile itself is CSS (position: sticky). Here: the picture drifts slowly inside its card, against the
-   scroll, and a card gets darker while the next one slides over it. */
-CompanyMotion.section('why', (section, tools) => {
-    const list = section.querySelector('.why');
-    const cards = [...list.querySelectorAll('.why__item')].map(element => {
-        const cover = document.createElement('span');
-        cover.className = 'why__cover';
-        cover.setAttribute('aria-hidden', 'true');
-        element.append(cover);
-        return { element, picture: element.querySelector('.why__pic'), cover };
-    });
-    const DRIFT = 0.045;                                    // of the card's height, each way; the picture is 5 % larger above and below
-    const DARK = 0.5;
-
-    // places in the list without the pile: offsetTop would include the way a sticky card has already gone
-    function measure() {
-        let y = 0;
-        cards.forEach((card, i) => {
-            const style = getComputedStyle(card.element);
-            if (i) y += parseFloat(style.marginTop);
-            card.at = y;
-            card.height = card.element.offsetHeight;
-            card.stop = style.position === 'sticky' ? parseFloat(style.top) : null;
-            y += card.height + parseFloat(style.marginBottom);
-        });
-    }
-    function draw({ box, H }) {
-        cards.forEach((card, i) => {
-            const top = box.top + card.at;                  // where the card would be without the pile
-            const next = cards[i + 1];
-            const end = next && card.stop !== null ? next.stop - (next.at - card.at) : -card.height;
-            const way = tools.clamp((H - top) / (H - end));
-            card.picture.style.transform = `translate3d(0, ${((way * 2 - 1) * DRIFT * card.height).toFixed(2)}px, 0)`;
-            const covered = next && card.stop !== null ? tools.clamp((card.stop + card.height - (box.top + next.at)) / (card.height + card.stop - next.stop)) : 0;
-            card.cover.style.opacity = (covered * DARK).toFixed(3);
-        });
-    }
-    function rest() {
-        for (const { picture, cover } of cards) { picture.style.transform = ''; cover.style.opacity = '0'; }
-    }
-
-    measure();
-    const size = new ResizeObserver(measure);
-    cards.forEach(({ element }) => size.observe(element));
-    addEventListener('resize', measure);
-    const switched = () => measure();                       // without motion the cards are not piled up
-    document.addEventListener('companymotion', switched);
-    const stop = tools.scene(list, { frame: draw, rest });
-    return () => {
-        stop();
-        size.disconnect();
-        removeEventListener('resize', measure);
-        document.removeEventListener('companymotion', switched);
-        rest();
-        cards.forEach(({ cover }) => cover.remove());
-    };
-});
-
 // ==================== commitment ====================
 /* Operation framework: the ship on her night watch under northern lights. She only ever moves ahead, a little with time and a
    little with the page. The finished picture has the same framing: both are laid over the box like object-fit: cover around the
@@ -168,8 +109,7 @@ CompanyMotion.section('commitment', (section, tools) => {
         },
     });
 
-    const facts = section.querySelectorAll('.stats-dark__card');
-    tools.once(facts[0], () => tools.play(facts, { opacity: [0, 1], y: [18, 0], duration: 1400, delay: tools.stagger(170, { start: 200 }) }), () => tools.hold(facts, 'opacity', '0'));
+    tools.rise(section.querySelectorAll('.stats-dark__card'));
     return undo;
 });
 
@@ -179,13 +119,19 @@ CompanyMotion.section('commitment', (section, tools) => {
  * every stop the words of one service stand in the free sky and one part of her is marked. In the end the sea turns into paper and
  * her drawing remains. The names of the four services stay at the lower edge all the way: they show how far the page is and lead there.
  *
+ * The section above is a night watch. Its night lies over the stage while that comes up the screen, and lifts; the last of it goes up
+ * with the page.
+ *
  * The sea is live (js/sea-scene.js); below it lie a picture of the same sea and the same ship at the same place, for the time until
  * it is ready and for machines without WebGL2. Motion off, a low window or words that do not fit: the plain layout of sections.css.
  */
+let servicesRun = null;                                         // a change of language finds the stage as it is and only changes its words
 CompanyMotion.section('services', (section, tools) => {
+    if (servicesRun?.leaving) return servicesRun.goOn();
     const stage = section.querySelector('.services__stage');
     const box = stage.querySelector('.sea-box');
-    const words = [stage.querySelector('.section__head'), ...stage.querySelectorAll('.service')];
+    const blocks = () => [stage.querySelector('.section__head'), ...stage.querySelectorAll('.service')];
+    let words = blocks();
     const index = stage.querySelector('.services__index');
     const links = [...index.children];
     if (words.length < 5) return;
@@ -198,19 +144,24 @@ CompanyMotion.section('services', (section, tools) => {
     const PARTS = [null, { u: 0.1323, v: -0.0835, item: 0 }, { u: -0.3968, v: -0.0530 }, { u: -0.4855, v: -0.0420 }];      // crane, accommodation, free-fall lifeboat
     const SMALL = [null, { u: 0.1323, v: -0.0835 }, { u: -0.3680, v: -0.0865 }, { u: -0.4855, v: -0.0420 }];
 
-    // Way of the page in screen heights: she lies at a stop from a to b; the words come a little before and go with her.
-    const STOPS = [[-0.3, 0.32], [1, 1.8], [2.8, 3.55], [3.85, 4.6]];
-    const GONE = 5.4;                                           // her stern has left the picture
-    const PAPER = [4.82, 5.35];
-    const DRAWN = 5.15;
-    const TRAVEL = 6.4;
-    const EARLY = 0.26, LATE = 0.08;
-    const SPOT = [0, 1.4, 3.15, 4.2, 5.95];                     // the way to each block, for links and for a change of the layout
-    const PART = [STOPS[1][0] - EARLY, STOPS[2][0] - EARLY, STOPS[3][0] - EARLY, PAPER[1] - 0.06, TRAVEL];      // where the page belongs to which service
+    // What stands up from her deck: from, to, top. No words are in the sky where one of these is.
+    const MASTS = [[0.460, 0.482, -0.086], [0.122, 0.324, -0.1135], [-0.206, -0.004, -0.1135], [-0.406, -0.364, -0.172], [-0.448, -0.342, -0.1503], [-0.502, -0.448, -0.062]];      // foremast, two pairs of cranes, mast, accommodation, lifeboat
+
+    // Way of the page in screen heights: she lies at a stop from a to b.
+    const STOPS = [[-0.3, 0.34], [1.2, 1.9], [3.3, 4], [4.35, 4.9]];
+    const GONE = 5.45;                                          // her stern has left the picture: she and her drawing are never seen together
+    const PAPER = [5.35, 5.92];
+    const DRAWN = 5.72;
+    const TRAVEL = 7;
+    const TURN = (PAPER[0] + PAPER[1]) / 2;                     // the sea is half paper: the words of the last service come
+    const SPOT = [0.22, 1.5, 3.6, 4.6, 6.5];                    // the way to each block, for links and for a change of the layout
     section.style.setProperty('--screens', TRAVEL + 1);
 
     let W = 1, H = 1, f = 1, water = 0, keys = [], lines = [], small = false;
-    let undoStage = null, shown = -1, paper = 0, liveFor = 0, clock = 0, place = 0;      // clock: of the live sea; place: p of this moment
+    let undoStage = null, shown = -1, lit = -1, paper = 0, veil = 0, night = 0, liveFor = 0, clock = 0, place = 0, inside = false;      // clock: of the live sea; place: p of this moment
+    let full = [], name = [];                                   // the way on which each block, and at least its name, stands in the sky
+    const NIGHT = [[10, 0.55], [38, 0.8], [40, 1.15]];          // red, green, blue of the veil at night; how early in the morning each of them fades
+    const soft = x => { const y = tools.clamp(x); return y * y * (3 - 2 * y); };
 
     /* ---------- the plain layout and the stage ---------- */
     // The stage is measured in svh: the address bar of a phone, which comes and goes, must not change the layout.
@@ -245,7 +196,7 @@ CompanyMotion.section('services', (section, tools) => {
         } else {
             water = H * 0.86;
             f = Math.min(2.5 * W, 4 * H);
-            technical.style.setProperty('--wide', `${Math.min(440, 0.137 * f - 44)}px`);        // the sky between two cranes
+            technical.style.setProperty('--wide', `${Math.min(440, 0.126 * f - 56)}px`);        // the sky between two cranes
             crew.style.setProperty('--wide', `${Math.min(500, 0.4 * W)}px`);
             shqe.style.setProperty('--wide', `${Math.min(500, 0.5 * W - left - 40)}px`);
         }
@@ -253,7 +204,7 @@ CompanyMotion.section('services', (section, tools) => {
         const middle = part => W / 2 - part.u * f;
         const places = small
             ? [put(1, 0.72 * W), ...SMALL.slice(1).map(middle)]
-            : [put(0.81, 0.03 * W), put(0.497, left - (W < 1200 ? 4 : 20)), put(0, left + crew.offsetWidth + 24), put(0, 0.5 * W)];
+            : [put(0.81, 0.03 * W), put(0.497, left - (W < 1200 ? 18 : 32)), put(0, left + crew.offsetWidth + 24), put(0, 0.5 * W)];
         const slip = 0.022 * W;                                  // she never lies quite still
         keys = STOPS.flatMap(([a, b], i) => [[a, places[i] - slip / 2, slip / (b - a)], [b, places[i] + slip / 2, slip / (b - a)]]);
         const last = put(0, W * 1.04);
@@ -274,6 +225,7 @@ CompanyMotion.section('services', (section, tools) => {
             return found;
         });
         for (const i of [1, 2, 3]) lead(marks[i], i);
+        plan();
         const { ship, shade, calm } = picture;
         ship.style.width = shade.style.width = `${((RECT[2] - RECT[0]) * f).toFixed(1)}px`;
         shade.style.height = `${(0.03 * f).toFixed(1)}px`;
@@ -291,6 +243,37 @@ CompanyMotion.section('services', (section, tools) => {
         mark.from = small || !line ? null : { x: line.x + 18, y: line.y };
         mark.up = small ? Math.min(56, y - 13 - (words[i].offsetTop + words[i].offsetHeight) - 10) : 0;
     }
+
+    // Words stay as long as the sky behind them is free. When a crane or her mast comes, the list goes first; the name is small and stays
+    // longer. Where two blocks have the same free sky, one gives way to the other half way between the two stops.
+    function plan() {
+        const base = stage.getBoundingClientRect(), hy = water - WATER * f, range = document.createRange();
+        const sky = (one, inner, i) => {
+            const found = [...one.querySelectorAll(inner)].flatMap(part => { range.selectNodeContents(part); return [...range.getClientRects()]; }).filter(r => r.width > 4);
+            const left = Math.min(...found.map(r => r.left)) - base.left - 6, right = Math.max(...found.map(r => r.right)) - base.left + 10, low = Math.max(...found.map(r => r.bottom)) - base.top + 8;
+            const free = s => MASTS.every(([a, b, top]) => hy + top * f > low || middleAt(s) + b * f < left || middleAt(s) + a * f > right);
+            const first = i ? STOPS[i - 1][1] : -1, last = i < 3 ? STOPS[i + 1][0] : TURN;
+            let from = STOPS[i][0] - 0.06, to = STOPS[i][1] + 0.06;
+            while (from > first && free(from - 0.02)) from -= 0.02;
+            while (to < last && free(to + 0.02)) to += 0.02;
+            return [from, to];
+        };
+        full = words.slice(0, 4).map((one, i) => sky(one, '.eyebrow, h2, h3, p, li', i));
+        name = words.slice(0, 4).map((one, i) => sky(one, '.eyebrow, h2, h3', i));
+        for (const i of [1, 2, 3]) {
+            const [last, next] = [full[i - 1], full[i]], half = (STOPS[i - 1][1] + STOPS[i][0]) / 2;
+            if (last[1] >= next[0]) last[1] = next[0] = name[i - 1][1] = name[i][0] = tools.clamp(half, next[0], last[1]);
+            else {
+                name[i - 1][1] = tools.clamp(name[i - 1][1], last[1], next[0]);
+                name[i][0] = tools.clamp(name[i][0], last[1], next[0]);
+                if (name[i - 1][1] > name[i][0]) name[i - 1][1] = name[i][0] = tools.clamp(half, name[i][0], name[i - 1][1]);
+            }
+        }
+        full[0][0] = name[0][0] = -Infinity;
+        full[3][1] = name[3][1] = TURN;
+        full[4] = name[4] = [TURN, Infinity];
+    }
+    const reading = s => Math.max(0, name.findLastIndex(([from]) => s >= from));      // the block the page belongs to
 
     /* ---------- where she is ---------- */
     function middleAt(s) {                                      // soft curve through the stops (cubic Hermite)
@@ -312,14 +295,20 @@ CompanyMotion.section('services', (section, tools) => {
     let picture = null, marks = [], done = [];
     function show(p, t) {
         const { s, x, heave, hy } = pose(p, t);
-        const now = s > PAPER[1] - 0.06 ? 4 : STOPS.findIndex(([a, b], i) => s > a - (i ? EARLY : 1) && s < b + LATE);
+        const now = night > 0.2 && s < 0.4 ? -1 : name.findIndex(([a, b]) => s >= a && s < b);      // ink needs daylight
         if (now !== shown) {
             shown = now;
             words.forEach((one, i) => one.classList.toggle('is-on', i === now));
-            marks.forEach((mark, i) => { mark?.ring.classList.toggle('is-on', i === now); mark?.leader.classList.toggle('is-on', i === now); });
+        }
+        if (now >= 0) words[now].classList.toggle('is-name', s < full[now][0] || s >= full[now][1]);
+        const part = now > 0 && now < 4 && s > STOPS[now][0] - 0.12 && s < STOPS[now][1] + 0.05 ? now : -1;
+        if (part !== lit) {
+            lit = part;
+            marks.forEach((mark, i) => { mark?.ring.classList.toggle('is-on', i === lit); mark?.leader.classList.toggle('is-on', i === lit); });
         }
         links.forEach((link, i) => {
-            const part = tools.clamp((s - PART[i]) / (PART[i + 1] - PART[i])).toFixed(3);
+            const [from, to] = [name[i + 1][0], name[i + 2]?.[0] ?? TRAVEL];
+            const part = tools.clamp((s - from) / (to - from)).toFixed(3);
             if (part === done[i]) return;
             done[i] = part;
             link.style.setProperty('--done', part);
@@ -330,8 +319,13 @@ CompanyMotion.section('services', (section, tools) => {
         paper = tools.clamp((s - PAPER[0]) / (PAPER[1] - PAPER[0]));
         paper *= paper * (3 - 2 * paper);
         picture.sheet.style.opacity = paper.toFixed(3);
-        index.classList.toggle('is-ink', paper > 0.5);
-        picture.drawing.classList.toggle('is-drawn', s > DRAWN || (paper > 0.5 && picture.drawing.classList.contains('is-drawn')));
+        // the row of names goes with the sea and comes back in ink on the paper
+        const ink = paper > 0.48;
+        index.classList.toggle('is-ink', ink);
+        index.style.opacity = (ink ? soft((paper - 0.52) / 0.44) : 1 - soft(paper / 0.44)).toFixed(3);
+        // the pen draws it (js/pen.js); without the pen it is uncovered from the stern to the bow
+        const penned = window.ShipPen?.follow(picture.drawing, { s, from: DRAWN, to: TRAVEL - 0.15, paper, words: words[4] });
+        picture.drawing.classList.toggle('is-drawn', !penned && (s > DRAWN || (paper > 0.02 && picture.drawing.classList.contains('is-drawn'))));
         const lift = heave / L * f;
         marks.forEach((mark, i) => {
             if (!mark || Math.abs(i - (now < 0 ? i : now)) > 1) return;
@@ -347,8 +341,33 @@ CompanyMotion.section('services', (section, tools) => {
         }
     }
 
+    // The night of the section above. The veil takes the light from the whole stage, first the warm colours; the rim goes up with the page.
+    function dawn(dt) {
+        const a = -section.getBoundingClientRect().top / H, goal = 1 - soft((a + 0.85) / 0.85);
+        veil = dt ? veil + (goal - veil) * (1 - Math.exp(-dt / 0.2)) : goal;
+        veil = veil < 0.002 ? 0 : veil;
+        const rim = 1 - soft((a + 0.1) / 0.32);
+        night = Math.max(veil, rim);
+        const { dusk, rise } = picture;
+        dusk.style.visibility = veil ? '' : 'hidden';
+        dusk.style.backgroundColor = `rgb(${NIGHT.map(([dark, bend]) => Math.round(255 + (dark - 255) * veil ** bend)).join(' ')})`;
+        rise.style.opacity = rim.toFixed(3);
+    }
+
+    // All at once at the right place, without the slow changes: when the stage is built, when its words are in another language.
+    let calmDown = 0;
+    function settle() {
+        const area = section.getBoundingClientRect();
+        section.classList.add('is-fresh');
+        place = tools.clamp(-area.top / Math.max(area.height - innerHeight, 1));
+        dawn(0);
+        show(place, clock);
+        cancelAnimationFrame(calmDown);
+        calmDown = requestAnimationFrame(() => { calmDown = requestAnimationFrame(() => section.classList.remove('is-fresh')); });
+    }
+
     function build() {
-        section.classList.add('is-voyage');
+        section.classList.add('is-voyage', 'is-fresh');
         // links to a service lead to its place on the way instead of to the block, which lies on the stage
         const spots = words.slice(1).map((one, i) => {
             const spot = make('<span class="services__spot"></span>');
@@ -360,20 +379,24 @@ CompanyMotion.section('services', (section, tools) => {
         section.append(...spots);
         done = [];
         const calm = make(`<div class="services__calm" aria-hidden="true"><picture><source media="(max-width: 999px)" srcset="images/sections/services-sea-s.webp"><img src="images/sections/services-sea.webp" alt="" loading="lazy" decoding="async"></picture>
-            <i></i><img class="services__ship" src="images/sections/ship-side${innerWidth < 1000 ? '-s' : ''}.webp" alt="" loading="lazy" decoding="async"></div>`);
+            <i></i><img class="services__ship" src="images/sections/ship-side${innerWidth < 1000 ? '-s' : ''}.webp" width="4800" height="1001" alt="" loading="lazy" decoding="async"></div>`);
+        const dusk = make('<div class="services__night" aria-hidden="true"></div>');
         const sheet = make(`<div class="services__paper" aria-hidden="true"><div class="services__drawing"><img src="images/sections/ship-lines.webp" width="3000" height="577" alt="" loading="lazy" decoding="async"></div></div>`);
         box.append(calm);
-        box.after(sheet);
+        box.after(sheet, dusk);
         marks = PARTS.map(part => {
             if (!part) return null;
             const mark = { ring: make('<i class="services__ring" aria-hidden="true"></i>'), leader: make('<i class="services__leader" aria-hidden="true"></i>') };
             sheet.before(mark.leader, mark.ring);
             return mark;
         });
-        picture = { calm, sheet, drawing: sheet.firstElementChild, ship: calm.querySelector('.services__ship'), shade: calm.querySelector('i') };
+        const rise = make('<div class="services__rim" aria-hidden="true"></div>');
+        stage.after(rise);
+        picture = { calm, sheet, dusk, rise, drawing: sheet.firstElementChild, ship: calm.querySelector('.services__ship'), shade: calm.querySelector('i') };
         measure();
         measure();                                              // the first pass sets the widths of the words
-        shown = -1;
+        shown = lit = -1;
+        settle();
         const sizes = new ResizeObserver(() => { measure(); show(place, clock); });
         sizes.observe(stage);
         document.fonts?.ready.then(() => { if (picture?.calm === calm) measure(); });
@@ -395,75 +418,131 @@ CompanyMotion.section('services', (section, tools) => {
         });
         const stop = tools.scene(section, {
             delay: 0.3,
-            frame({ dt, t, p }) {
+            enter() { dawn(0); },
+            leave() { inside = false; },
+            frame({ dt, t, p, box: area }) {
+                inside = area.top <= 0 && area.bottom > H * 0.5;
+                dawn(dt);
                 const live = box.querySelector('.sea-live');
                 liveFor = live?.classList.contains('is-on') ? liveFor + dt : 0;
                 picture.calm.classList.toggle('is-covered', liveFor > 2);
                 place = p;
                 show(p, live ? clock : t);
             },
-            rest({ p }) { place = p; show(p, 0); },
+            rest({ p }) {                                       // on paper and when motion stops: full daylight
+                place = p;
+                veil = night = 0;
+                dusk.style.visibility = 'hidden';
+                rise.style.opacity = '0';
+                show(p, 0);
+            },
         });
         return () => {
+            cancelAnimationFrame(calmDown);
             stop();
             sea?.();
             sizes.disconnect();
             calm.remove();
             sheet.remove();
+            dusk.remove();
+            rise.remove();
             marks.forEach(mark => { mark?.ring.remove(); mark?.leader.remove(); });
-            words.forEach(one => { one.classList.remove('is-on'); one.style.removeProperty('--wide'); });
+            words.forEach(one => { one.classList.remove('is-on', 'is-name'); one.style.removeProperty('--wide'); });
             spots.forEach((spot, i) => { spot.remove(); words[i + 1].id = spot.id; });
-            section.classList.remove('is-voyage');
+            section.classList.remove('is-voyage', 'is-fresh');
+            index.classList.remove('is-ink');
+            index.style.removeProperty('opacity');
             picture = null;
+            inside = false;
         };
     }
 
     /* ---------- changing the layout: the visitor stays at the same service ---------- */
-    function where() {                                          // number of the block he reads; null: the section is not on the screen
+    let put = null;                                             // the block to which the last change of the layout has brought him
+    const away = spot => (spot ? top(words[spot]) - 120 : top(box));      // of a block from its place in the window, plain layout
+    let seen = null;                                            // what he reads in the plain layout, noted while he scrolls
+    const same = () => seen.W === innerWidth && seen.H === innerHeight;
+    function where() {                                          // at a resize the page has already moved: the place he saw last counts
+        if (undoStage && inside) return reading(place * TRAVEL);
+        return undoStage || !seen || same() ? look() : seen.spot;
+    }
+    function look() {                                           // number of the block he reads; null: the section is not on the screen
         const area = section.getBoundingClientRect();
         if (area.bottom < innerHeight * 0.4) return 'above';
         if (area.top > innerHeight * 0.6) return null;
-        if (undoStage) return shown < 0 ? 0 : shown;
-        let best = 0;
-        words.forEach((one, i) => { if (one.getBoundingClientRect().top < innerHeight * 0.55) best = i; });
+        if (undoStage) return 0;
+        if (put !== null && Math.abs(away(put)) < innerHeight * 0.3) return put;
+        let best = 0, line = -Infinity;                         // of two side by side the first one
+        words.forEach((one, i) => { const { top } = one.getBoundingClientRect(); if (top < innerHeight * 0.55 && top > line + 4) [best, line] = [i, top]; });
         return best;
     }
     function change(on) {
         if (on) undoStage = build(); else { undoStage?.(); undoStage = null; }
         if (undoStage && !fits()) { undoStage(); undoStage = null; }
     }
+    const note = () => { if (!undoStage) seen = { W: innerWidth, H: innerHeight, spot: look() }; };
     let settling = 0;
-    function arrange() {
-        const on = wanted();
-        if (on === Boolean(undoStage)) return;
+    const top = element => element.getBoundingClientRect().top;
+    function keep(go) {                                         // go: brings the page to where it belongs
         const page = document.documentElement;
-        const next = section.nextElementSibling;
-        const spot = where(), before = next?.getBoundingClientRect().top ?? 0;
         page.style.overflowAnchor = 'none';                     // the browser's own correction would come on top of this one
-        change(on);
-        const go = () => {
-            const top = element => element.getBoundingClientRect().top;
-            const way = spot === null ? 0 : spot === 'above' ? (next ? top(next) - before : 0)
-                : undoStage ? top(section) + SPOT[spot] * stage.offsetHeight
-                : spot ? top(words[spot]) - 120 : top(section);
+        const move = () => {
+            const way = go();
             if (Math.abs(way) > 1) scrollTo({ top: scrollY + way, behavior: 'instant' });
         };
-        go();
+        move();
+        if (undoStage) settle();
         clearTimeout(settling);
         settling = setTimeout(() => { page.style.overflowAnchor = ''; }, 300);
-        requestAnimationFrame(go);
+        requestAnimationFrame(move);
+    }
+    function arrange() {
+        const on = wanted();
+        if (on === Boolean(undoStage)) return sized();
+        const next = section.nextElementSibling;
+        const spot = where(), before = next ? top(next) : 0;
+        change(on);
+        keep(() => (spot === null ? 0 : spot === 'above' ? (next ? top(next) - before : 0)
+            : undoStage ? top(section) + SPOT[spot] * stage.offsetHeight
+            : away(spot)));
+        put = undoStage || typeof spot !== 'number' ? null : spot;
+    }
+    function sized() {                                          // another size of the window, the same stage: the same place on her way
+        if (!undoStage || !inside || (stage.clientWidth === W && stage.clientHeight === H)) return;
+        const way = place;
+        measure();
+        keep(() => top(section) + way * (section.offsetHeight - innerHeight));
+    }
+    function reword() {                                         // the same stage in another language
+        words = blocks();
+        if (!undoStage) return change(wanted());
+        words.slice(1).forEach(one => one.removeAttribute('id'));
+        measure();
+        measure();
+        if (!fits()) { undoStage(); undoStage = null; return; }
+        shown = -1;
+        settle();
     }
     change(wanted());                                           // nothing is measured before: the page must not move when it is rendered anew
     let gone = false;
     document.fonts?.ready.then(() => { if (!gone && !undoStage) arrange(); });      // the words may be lower with their own typeface
     document.addEventListener('companymotion', arrange);
     addEventListener('resize', arrange);
-    return () => {
-        gone = true;
-        document.removeEventListener('companymotion', arrange);
-        removeEventListener('resize', arrange);
-        undoStage?.();
+    addEventListener('scroll', note, { passive: true });
+    const undo = () => {
+        run.leaving = true;
+        queueMicrotask(() => {                                  // set up again in the same moment: see goOn
+            if (!run.leaving) return;
+            gone = true;
+            document.removeEventListener('companymotion', arrange);
+            removeEventListener('resize', arrange);
+            removeEventListener('scroll', note);
+            undoStage?.();
+            undoStage = null;
+        });
     };
+    const run = servicesRun = { leaving: false, goOn() { run.leaving = false; reword(); return undo; } };
+    return undo;
 });
 
 // ==================== esg ====================
@@ -476,6 +555,7 @@ CompanyMotion.section('esg', (section, tools) => {
     const UPRIGHT = 0.48;           // which part of its height stands in the letters: 0 upper edge, 1 lower edge
     let places = [];
     let slack = 0;
+    let at = 0.5;                   // how far it has moved
 
     function measure() {
         const left = grid.getBoundingClientRect().left;
@@ -490,10 +570,10 @@ CompanyMotion.section('esg', (section, tools) => {
             letter.style.backgroundPositionY = `${UPRIGHT * 100}%`;
         });
     }
-    const draw = share => letters.forEach((letter, i) => { letter.style.backgroundPositionX = `${(-places[i] - slack * share).toFixed(2)}px`; });
+    const draw = share => { at = share; letters.forEach((letter, i) => { letter.style.backgroundPositionX = `${(-places[i] - slack * share).toFixed(2)}px`; }); };
 
     measure();
-    const watch = new ResizeObserver(() => { measure(); draw(0.5); });
+    const watch = new ResizeObserver(() => { measure(); draw(at); });
     watch.observe(grid);
     const stop = tools.scene(grid, {
         frame: ({ through, t }) => draw(0.1 + through * 0.8 + Math.sin(t * 0.11) * 0.08),
@@ -640,15 +720,15 @@ CompanyMotion.section('organization', (section, tools) => {
     const first = links.filter(l => !l.up), second = links.filter(l => l.up);
     const boxes = [ceo, ...links.map(l => l.to)];
     const lines = links.map(l => l.line);
-    const grow = (group, delay) => tools.play(group.map(l => l.line), { strokeDashoffset: [1, 0], duration: 700, delay, ease: 'inOut(2)' });
-    const show = (group, delay) => tools.play(group, { opacity: [0, 1], y: [8, 0], duration: 700, delay });
+    const grow = (group, delay) => tools.play(group.map(l => l.line), { strokeDashoffset: [1, 0], duration: 460, delay, ease: 'inOut(1.7)' });
+    const show = (group, delay) => tools.play(group, { opacity: [0, 1], duration: 520, delay, ease: 'inOut(1.7)' });
     tools.once(ceo, () => {
         lines.forEach(line => { line.style.strokeDasharray = '1 1'; });
         show([ceo], 0);
-        grow(first, 100);
-        show(first.map(l => l.to), 450);
-        grow(second, 600);
-        show(second.map(l => l.to), 950);
+        grow(first, 60);
+        show(first.map(l => l.to), 240);
+        grow(second, 300);
+        show(second.map(l => l.to), 480);
     }, () => {
         const undo = [tools.hold(boxes, 'opacity', '0'), tools.hold(lines, 'opacity', '0')];
         return () => undo.forEach(f => f());
@@ -784,7 +864,13 @@ CompanyMotion.section('history', (section, tools) => {
             marks[i].classList.toggle('is-ahead', ahead);
         });
     }
-    const target = (through, H) => tools.clamp(through * (height + H) - H / 2 - length / 2, first, last);      // her middle in the middle of the screen
+    // Her middle is in the middle of the screen. She gathers way at the upper end and loses it at the lower one, on this share of the screen.
+    const GATHERS = 0.2;
+    const bend = (y, k) => (y <= -k ? 0 : y >= k ? y : (y + k) ** 2 / (4 * k));
+    function target(through, H) {
+        const y = through * (height + H) - H / 2 - length / 2, k = Math.min(H * GATHERS, (last - first) / 2 + 1);
+        return tools.clamp(first + bend(y - first, k) - bend(y - last, k), first, last);
+    }
 
     measure();
     const sizes = new ResizeObserver(measure);
@@ -849,8 +935,11 @@ window.CompanyMotion?.section('contact', (section, tools) => {
 
 // ==================== directions ====================
 /**
- * Directions: a position fix on each map. A line of latitude and a line of longitude run in from the sides over a pale
- * cover, cross at the pin, a small ring closes there, then lines, ring and cover go and the map is left alone. Once per map.
+ * Directions: a position fix on each map. A line of latitude and a line of longitude run in from the sides over the map, cross at
+ * the pin, a small ring closes there, then lines and ring go and the map is left alone. Once per map.
+ *
+ * The page scrolls over a map as over a picture: else Google covers the map with a dark sheet and a notice at every turn of the wheel.
+ * A click takes the map in hand, until the page goes on or the mouse leaves it.
  */
 (() => {
     'use strict';
@@ -862,9 +951,23 @@ window.CompanyMotion?.section('contact', (section, tools) => {
         const fix = document.createElement('div');
         fix.className = 'direction__fix';
         fix.setAttribute('aria-hidden', 'true');
-        fix.innerHTML = `<i class="direction__cover"></i><i class="direction__lat"></i><i class="direction__lon"></i>
+        fix.innerHTML = `<i class="direction__lat"></i><i class="direction__lon"></i>
             <svg class="direction__ring" viewBox="0 0 56 56"><circle cx="28" cy="28" r="26" stroke-dasharray="${RING}" stroke-dashoffset="${RING}" transform="rotate(-90 28 28)"/></svg>`;
         return fix;
+    }
+    function idle(map) {
+        const take = () => map.classList.remove('is-idle'), leave = () => map.classList.add('is-idle');
+        const out = event => { if (event.pointerType === 'mouse') leave(); };
+        leave();
+        map.addEventListener('click', take);
+        map.addEventListener('pointerleave', out);
+        addEventListener('scroll', leave, { passive: true });
+        return () => {
+            map.classList.remove('is-idle');
+            map.removeEventListener('click', take);
+            map.removeEventListener('pointerleave', out);
+            removeEventListener('scroll', leave);
+        };
     }
 
     window.CompanyMotion?.section('directions', (section, tools) => {
@@ -873,6 +976,7 @@ window.CompanyMotion?.section('contact', (section, tools) => {
             tools.rise([office.querySelector('.direction__info')]);
 
             const map = office.querySelector('.direction__map');
+            undo.push(idle(map));
             if (done.has(index) || tools.isStill() || map.getBoundingClientRect().top < innerHeight) return;
             const fix = build();
             const part = name => fix.querySelector(`.direction__${name}`);
@@ -885,17 +989,15 @@ window.CompanyMotion?.section('contact', (section, tools) => {
             // the ring sits in the middle of the map: the fix begins when that point is on the screen
             tools.once(part('ring'), () => {
                 done.add(index);
-                map.append(fix);
                 const start = { lat: -map.clientHeight / 2, lon: (index % 2 ? 1 : -1) * map.clientWidth / 2 };
                 jobs.push(
-                    tools.play(lines, { opacity: [0, 1], duration: 300, ease: 'linear' }),
+                    tools.play(lines, { opacity: [0, 1], duration: 500, ease: 'inOut(1.7)' }),
                     tools.play(lines[0], { y: [start.lat, 0], duration: TRAVEL, ease: 'inOut(3)' }),
                     tools.play(lines[1], { x: [start.lon, 0], duration: TRAVEL, ease: 'inOut(3)' }),
                     tools.play(part('ring').firstElementChild, { strokeDashoffset: [RING, 0], duration: 700, delay: TRAVEL - 100, ease: 'inOut(2)' }),
-                    tools.play(part('cover'), { opacity: [1, 0], duration: 900, delay: TRAVEL, ease: 'inOut(2)' }),
-                    tools.play(fix, { opacity: [1, 0], duration: 900, delay: TRAVEL + 1000, ease: 'inOut(2)', onComplete: remove })
+                    tools.play(fix, { opacity: [1, 0], duration: 1100, delay: TRAVEL + 1000, ease: 'inOut(1.7)', onComplete: remove })
                 );
-            }, () => remove);
+            }, () => () => queueMicrotask(() => { if (!jobs.length) remove(); }));      // the page flew over it, or motion was stopped before
             undo.push(() => { jobs.forEach(job => job?.complete()); remove(); });
         });
         return () => undo.forEach(action => action());
