@@ -33,8 +33,8 @@ npm run build
 # 360/390/768px 화면과 모바일 메뉴 점검
 npm run audit:mobile
 
-# 모션 점검: 히어로 컨트롤 겹침, 안전관리 단계 번호, 첫 화면·스크롤 등장 깜빡임,
-# 숨은 채 남는 요소(일시정지·감속 모션·언어 전환·인쇄), 티커
+# 모션 점검: 첫 화면 정지 버튼, 안전관리 단계, 첫 화면·스크롤 등장 깜빡임,
+# 숨은 채 남는 요소(정지·언어 전환·인쇄), 티커
 npm run audit:motion
 # 한 항목만: npm run audit:motion -- --only=ticker
 
@@ -50,12 +50,21 @@ npm run audit
 .
 ├── CNAME                 # 운영 도메인 — 삭제/변경 금지
 ├── index.html            # 운영 페이지
+├── THIRD-PARTY-LICENSES.txt  # 바다 셰이더에 쓴 공개 소스 라이선스 — 삭제 금지
 ├── css/
-│   ├── style.css
-│   └── motion.css        # 모션 그래픽 스타일
+│   ├── style.css         # 기본값(글자 크기·색·간격), 머리글, 버튼
+│   ├── voyage.css        # 첫 화면 항해 필름, 티커, 관리 현황, 회사소개
+│   └── sections.css      # 나머지 구역(페이지 순서)
 ├── js/
-│   ├── main.js
-│   ├── motion.js         # 모션 그래픽(Anime.js)
+│   ├── main.js           # 데이터 표시, 메뉴, 언어 전환
+│   ├── motion.js         # 모션 엔진(Anime.js): 켜짐·꺼짐, 등장, 스크롤 연동
+│   ├── voyage.js         # 첫 화면 항해 필름
+│   ├── fleet-stage.js    # 선대현황 항해 화면(선박별 3구도)
+│   ├── fleet-sea.js      # 실시간 바다(WebGL2): 파도, 항적, 반사, 날씨
+│   ├── fleet-scenes.js   # 배마다 다른 바다·하늘·날씨 값
+│   ├── fleet-ships.js    # 배 그림의 촬영 위치 값(자동 생성)
+│   ├── sea-scene.js      # 다른 구역에서 쓰는 실시간 바다
+│   ├── sections.js       # 구역별 효과
 │   ├── vendor/           # Anime.js 4.5.0 + MIT 라이선스
 │   ├── i18n.js
 │   ├── api.js
@@ -75,37 +84,35 @@ npm run audit
 
 ## 모션 그래픽
 
-`js/motion.js`와 `css/motion.css`가 Anime.js 4.5.0 기반의 장면 전환, 타이틀 마스크,
-SVG 해양 곡선, 빛 이동, 섹션 제목, 이미지 공개·시차, 준거 기준 순차 등장,
-안전관리 연결선, 버튼·카드 포인터 반응을 담당합니다. 한·영 전환으로 생성된
-새 요소에도 모션을 등록합니다.
+첫 화면, 선대현황, 운영 관리 체계, 주요 서비스, 맨 아래 구역에서 배 그림 아래로 실시간 바다가 움직입니다.
+배 그림은 실선 사진·도면으로 보정한 모형을 배마다 3구도로 만든 것이고, 바다·항적·반사·날씨는 브라우저가 계산합니다.
 
-- 첫 화면의 사진 번호로 장면을 선택하고, 재생 버튼으로 모션을 멈추거나 재개합니다.
-- `prefers-reduced-motion`에서는 자동 재생을 멈추고 콘텐츠를 즉시 표시합니다.
-  단, 선박 명부 티커는 2026-07-11 결정에 따라 이 설정과 관계없이 움직이며,
-  모션 일시정지 버튼·티커 클릭·마우스 올림으로 멈춥니다.
-- 스크롤 등장은 아직 화면 아래에 있는 콘텐츠에만 적용합니다. 이미 화면에 있거나
-  지나간 콘텐츠는 다시 숨기지 않습니다.
-- 터치 화면에서는 포인터 효과와 스크롤 시차를 생략하고 이미지 이동 폭을 줄입니다.
-- 화면 밖의 반복 효과와 백그라운드 탭의 애니메이션은 정지합니다.
+- 모션은 운영체제의 동작 줄이기 설정과 관계없이 기본으로 켜집니다. 방문자는 머리글과 첫 화면의
+  정지 버튼으로 모든 움직임을 멈출 수 있고, 선택은 그 브라우저에 저장됩니다(`localStorage samjoo-motion`).
+- 멈춘 상태, 인쇄, WebGL2가 없는 기기에서는 같은 장면의 완성 그림이 나오고 글은 모두 그대로 보입니다.
+- 장면 전환은 느린 디졸브만 씁니다. 밀어내기·물결·확대 전환은 쓰지 않습니다.
+- 바다 화면은 페이지 전체에서 두 장만 만들고, 보이는 구역이 이어받아 씁니다(`SeaPool`, `js/fleet-sea.js`).
+  화면 밖과 백그라운드 탭에서는 계산하지 않습니다.
+- 구역 효과를 더할 때는 `CompanyMotion.section('<구역 id>', (element, tools) => 되돌리기)`로 등록합니다.
+  켜짐·꺼짐과 언어 전환은 엔진이 처리합니다.
 - 라이브러리는 외부 CDN 대신 `js/vendor/`에서 제공하며 MIT 라이선스를 함께 보관합니다.
-- 버전 파일을 다시 만들 때는 `npm ci && npm run motion:vendor`를 실행합니다.
-- 라이브러리가 로드되지 않으면 기존 CSS 모션과 홈페이지 기능을 사용합니다.
+  버전 파일을 다시 만들 때는 `npm ci && npm run motion:vendor`를 실행합니다.
+- 바다 셰이더는 공개 소스 13건을 고쳐 썼습니다. 출처와 라이선스 전문은 `THIRD-PARTY-LICENSES.txt`에 있습니다.
+- 하늘은 Poly Haven(CC0) 사진 또는 제작한 그림입니다. 바다·하늘·항구는 장면이며 실제 항로나 운항 위치를
+  나타내지 않습니다.
 
-스크롤 연동은 Anime.js의 [공식 반응형 예제](https://github.com/juliangarnier/anime/tree/master/examples/onscroll-responsive-scope)를 참고했습니다.
+### 배 그림
 
-검토한 프로젝트와 GitHub 스타 수(2026-10-05 확인):
+| 위치 | 내용 |
+| --- | --- |
+| `images/fleet/vessels/<선명>-<구도>-2200.webp`, `-1200.webp` | 투명 배경 배 그림(큰 화면·작은 화면) |
+| `images/fleet/vessels/<선명>-<구도>-gap.png` | 카메라에서 선체 각 부분까지의 거리(시점 이동용) |
+| `images/fleet/vessels/<선명>-still.webp` | WebGL2가 없는 기기용 완성 그림 |
+| `images/fleet/skies/` | 장면별 하늘 |
+| `images/fleet/profiles/` | 선박 목록용 측면 그림(전 선박 같은 축척) |
 
-| 프로젝트 | 스타 | 이 사이트에 대한 판단 |
-| --- | ---: | --- |
-| [Anime.js](https://github.com/juliangarnier/anime) | 73,349 | 적용: 일반 JS·SVG·타임라인·스크롤 연동, MIT |
-| [Motion](https://github.com/motiondivision/motion) | 33,827 | 후보: 일반 JS 지원, MIT |
-| [GSAP](https://github.com/greensock/GSAP) | 28,800 | 후보: 풍부한 타임라인·스크롤 도구 |
-| [Lenis](https://github.com/darkroomengineering/lenis) | 16,157 | 후보: 스크롤 보간, 기존 앵커 이동과 겹쳐 추가하지 않음 |
-
-해양 곡선·빛 레이어의 표현은 사내 `onefleet-signage`의 `sea-motion`·`light-scan`을
-참고하고 회사 홈페이지용으로 재작성했습니다. 표시되는 곡선은 장식이며 실제 항로나
-운항 위치를 나타내지 않습니다.
+배 그림을 바꾸면 `js/fleet-ships.js`의 값도 함께 바뀌어야 바다와 배가 맞습니다.
+`js/fleet-ships.js`와 `js/fleet-scenes.js`에 없는 선박은 관리 선박 목록과 숫자에만 나오고 항해 화면에는 나오지 않습니다.
 
 ## 콘텐츠 수정
 
@@ -118,7 +125,7 @@ SVG 해양 곡선, 빛 이동, 섹션 제목, 이미지 공개·시차, 준거 �
 
 ## 회사 방침 (index.html `#policy`)
 
-`index.html`의 `#policy` 섹션(12번)에 통합경영시스템 주 매뉴얼 `MM-00`의 방침 3건 전문을 게시합니다.
+`index.html`의 `#policy` 섹션에 통합경영시스템 주 매뉴얼 `MM-00`의 방침 3건 전문을 게시합니다.
 
 | 문서 | 방침 |
 | --- | --- |
@@ -135,7 +142,7 @@ ISO 14001:2015 5.2는 환경방침을 이해관계자가 취득할 수 있도록
 
 `npm run build`가 `MM-00 F-5/F-6/F-8`, `Rev. 1.2`, 시행일자, ISO 45001 5.2 f)(근로자 협의·참여)와 ISO 14001 오염방지에 해당하는 조항 문구가 남아 있는지 검사합니다. 방침을 임의로 손대면 감사에서 실패합니다.
 
-원본 위치는 Teams `01. 통합경영시스템 IMS Master/{01. DORIKO LIMITED, 02. SAMJOO SM CO.,LTD}/01. 주 매뉴얼 Main Manual/` 입니다.
+원본은 사내 통합경영시스템(IMS) 주 매뉴얼에 있습니다.
 
 ## 배포
 

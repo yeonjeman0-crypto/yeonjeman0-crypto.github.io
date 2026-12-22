@@ -1,0 +1,1025 @@
+/* The sections of the page, in the order of the page. Base values and shared parts: style.css; first screen and stage: voyage.css and the part "fleet". */
+
+/* ==================== ceo ==================== */
+/* CEO message: the heading stands still on the left, on the right one large sentence, the letter in two columns, the signature */
+.ceo__quote { max-width: 21em; font-size: clamp(1.75rem, 3.2vw, 3rem); font-weight: 700; line-height: 1.36; letter-spacing: -.025em; color: var(--ink); text-wrap: balance; }
+body.lang-en .ceo__quote { line-height: 1.22; }
+.ceo__media { display: none; }
+
+.ceo__body { margin-top: clamp(2.5rem, 4.4vw, 4.25rem); }
+.ceo__text { display: none; columns: 2; column-gap: clamp(2rem, 3.4vw, 3.5rem); }
+.ceo__text.expanded { display: block; }
+.ceo__text p { margin-bottom: 1.1rem; break-inside: avoid; text-wrap: wrap; color: var(--gray); }
+.ceo__text.expanded + .link-btn { margin-top: 1.4rem; }
+
+.ceo__sign { margin-top: clamp(2.5rem, 4vw, 3.75rem); line-height: 1.5; }
+.ceo__sign strong { display: block; margin-bottom: .35rem; font-size: var(--t-note); font-weight: 500; color: var(--gray); }
+.ceo__sign-row { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .75rem; }
+.ceo__sign-title { font-size: var(--t-meta); color: var(--gray); }
+.ceo__sign-name { font-size: var(--t-title); font-weight: 700; color: var(--ink); }
+
+@media (min-width: 1025px) {
+    #ceo > .container { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: clamp(2rem, 5vw, 5rem); }
+    #ceo .section__head { position: sticky; top: calc(var(--nav-h) + 3rem); align-self: start; margin: 0; }
+    #ceo .section__head h2 { font-size: clamp(2rem, 3.1vw, 3rem); }
+    /* the first line of the sentence stands level with the heading, not with the small line above it */
+    .ceo { padding-top: calc(var(--t-meta) * 1.5 + .7rem); }
+    body.lang-en .ceo { padding-top: 0; }
+}
+@media (max-width: 760px) {
+    .ceo__text { columns: 1; }
+}
+@media print {
+    .ceo__text { display: block; }
+    .ceo .link-btn { display: none; }
+}
+
+/* ==================== fleet ==================== */
+#fleet { padding-top: 0; }
+.fleet-top { --rail: 92px; --sky-low: #E6EDEC; position: relative; display: grid; margin-bottom: clamp(3rem, 6vw, 5rem); overflow: clip; color: #fff; background: #071D22; }
+.fleet-top > * { grid-area: 1 / 1; min-width: 0; }
+.fleet-top__head { z-index: 3; align-self: start; padding-top: clamp(1.4rem, 3.4vh, 2.4rem); pointer-events: none; }
+.fleet-top .section__head { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 0 2rem; margin: 0; }
+.fleet-top .eyebrow { grid-column: 1 / -1; margin-bottom: 0.7rem; color: #fff; }
+.fleet-top .eyebrow::after { background: rgba(255, 255, 255, 0.34); }
+.fleet-top h2 { margin: 0; font-size: clamp(1.5rem, 2.1vw, 2rem); color: #fff; }
+.fleet-top .lead { font-size: 1rem; font-weight: 500; color: #fff; }
+.fleet-stage { --horizon: 56%; position: relative; display: grid; grid-template-rows: 1fr auto; height: clamp(620px, calc(100svh - var(--nav-h)), 1180px); overflow: hidden; background: #071D22; }
+.fleet-stage__film { position: absolute; inset: 0; isolation: isolate; }
+.fleet-stage__layer { position: absolute; inset: 0; overflow: hidden; will-change: opacity; }
+.fleet-stage__sky { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(180deg, #0C2A31 0, var(--sky-low) var(--horizon), #071D22 calc(var(--horizon) + 40%)); }
+.fleet-stage__sea { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fleet-stage__still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 62% 60%; }
+.fleet-stage__layer:not(.is-on) { visibility: hidden; }
+.fleet-stage__sky img { position: absolute; top: 0; left: 0; max-width: none; will-change: transform; }
+.fleet-stage__sky::after { content: ''; position: absolute; inset: 0; background: #DCE6FF; opacity: calc(var(--flash, 0) * 0.34); }
+.fleet-stage__name { position: absolute; top: clamp(104px, 14.5%, 168px); left: 0; right: 0; margin: 0; font-size: 16vw; font-weight: 800; letter-spacing: -0.05em; line-height: 0.86; text-align: center; white-space: nowrap; color: #fff; user-select: none; }
+.fleet-stage__name span { display: inline-block; }
+.fleet-stage__name.is-on-horizon { top: calc(var(--horizon) - 0.795em); }
+.fleet-stage [hidden], .fleet-stage.is-plain :is(.fleet-stage__angles, .fleet-stage__play) { display: none; }
+.fleet-stage::after { content: ''; position: absolute; inset: auto 0 0; height: 34%; background: linear-gradient(180deg, rgba(7, 29, 34, 0) 0, rgba(7, 29, 34, 0.62) 52%, rgba(7, 29, 34, 0.9) 100%); pointer-events: none; }
+.fleet-stage::before { content: ''; position: absolute; inset: 0 0 auto; z-index: 1; height: 240px; background: linear-gradient(180deg, rgb(4 22 30 / .62) 0, rgb(4 22 30 / .54) 36%, rgb(4 22 30 / .34) 58%, rgb(4 22 30 / .13) 80%, rgb(4 22 30 / 0) 100%); pointer-events: none; }      /* the head stays readable on every sky */
+.fleet-stage__panel { position: relative; z-index: 2; display: flex; align-items: flex-end; min-height: 0; }
+.fleet-stage__rail { position: relative; z-index: 2; }
+.fleet-stage__bar { display: flex; align-items: flex-end; justify-content: space-between; gap: 1.5rem; padding-bottom: 1.15rem; }
+.fleet-stage__facts { display: flex; flex-wrap: wrap; gap: 0.9rem 0; margin: 0; }
+.fleet-stage__facts div { padding: 0 clamp(1rem, 2vw, 2rem); border-left: 1px solid rgba(255, 255, 255, 0.28); }
+.fleet-stage__facts div:first-child { padding-left: 0; border-left: 0; }
+.fleet-stage__facts dt { font-size: var(--t-note); font-weight: 500; color: #fff; text-shadow: 0 0 10px rgb(4 22 30 / .55); }
+.fleet-stage__facts dd { margin: 0.15rem 0 0; overflow: hidden; font-family: var(--font-sans); font-size: clamp(1.05rem, 1.35vw, 1.35rem); font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.35; }
+.fleet-stage__facts small { margin-left: 0.35rem; font-family: var(--font-sans); font-size: 0.92rem; font-weight: 500; }
+.fleet-stage__side { display: flex; align-items: center; gap: clamp(0.8rem, 1.8vw, 1.8rem); }
+.fleet-stage__angles { display: flex; gap: 2px; }
+.fleet-stage__angle { position: relative; min-width: 60px; height: 44px; padding: 0 0.7rem; font-size: 0.95rem; font-weight: 600; white-space: nowrap; color: rgba(255, 255, 255, 0.8); background: none; border: 0; transition: color var(--t); }
+.fleet-stage__angle::before { content: ''; position: absolute; inset: auto 0 4px; height: 2px; background: rgba(255, 255, 255, 0.3); }
+.fleet-stage__angle i { content: ''; position: absolute; inset: auto 0 4px; height: 2px; background: #fff; transform: scaleX(0); transform-origin: left; }
+.fleet-stage__angle:hover, .fleet-stage__angle[aria-pressed="true"] { color: #fff; }
+.fleet-stage__angle:hover::before { background: rgba(255, 255, 255, 0.75); }
+.fleet-stage__control { display: flex; align-items: center; margin-right: -0.6rem; }
+.fleet-stage__control button { display: grid; place-items: center; width: 44px; height: 44px; color: #fff; background: none; border: 0; border-radius: var(--r-ctl); transition: background-color var(--t); }
+.fleet-stage__control button:hover { background: rgba(255, 255, 255, 0.16); }
+.fleet-stage__control svg { grid-area: 1 / 1; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.fleet-stage__play svg:last-child, .fleet-stage:not(.is-playing) .fleet-stage__play svg:first-child { display: none; }
+.fleet-stage:not(.is-playing) .fleet-stage__play svg:last-child { display: block; }
+.fleet-stage__picks { display: grid; grid-template-columns: repeat(var(--ships, 10), minmax(0, 1fr)); gap: 0 10px; height: var(--rail); }
+.fleet-stage__pick { position: relative; display: flex; flex-direction: column; gap: 0.2rem; padding: 0.85rem 0 0; text-align: left; color: rgba(255, 255, 255, 0.78); background: none; border: 0; transition: color var(--t); }
+.fleet-stage__pick::before { content: ''; position: absolute; inset: 0 0 auto; height: 2px; background: rgba(255, 255, 255, 0.3); }
+.fleet-stage__pick i { content: ''; position: absolute; inset: 0 0 auto; height: 2px; background: var(--coral); transform: scaleX(0); transform-origin: left; }
+.fleet-stage__pick small { font-family: var(--font-sans); font-size: 0.75rem; font-weight: 500; }
+.fleet-stage__pick span { font-size: clamp(0.78rem, 0.92vw, 0.95rem); font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; }
+.fleet-stage__pick:hover, .fleet-stage__pick[aria-selected="true"] { color: #fff; }
+.fleet-stage__pick:hover::before { background: rgba(255, 255, 255, 0.75); }
+.fleet-stage__pick[aria-selected="true"] span { font-weight: 800; }
+.fleet-stage :is(button):focus-visible { outline-color: #fff; outline-offset: 2px; }
+
+@media (max-width: 1100px) {
+    .fleet-top { --rail: auto; }
+    .fleet-stage { height: auto; grid-template-rows: auto auto; --view: clamp(560px, min(82vw, 100svh - var(--nav-h)), 820px); background-color: #071D22; }
+    .fleet-stage__film { inset: 0 0 auto; height: var(--view); }
+    .fleet-stage::after { inset: 0 0 auto; top: calc(var(--view) * 0.6); height: calc(var(--view) * 0.4 + 1px); background: linear-gradient(180deg, rgba(7, 29, 34, 0), #071D22 96%); }
+    .fleet-stage__panel { height: var(--view); }
+    .fleet-stage__picks { grid-template-columns: repeat(5, minmax(0, 1fr)); padding-bottom: 1.4rem; }
+    .fleet-stage__pick { min-height: 68px; }
+}
+
+@media (max-width: 1100px) and (max-height: 560px) {
+    .fleet-stage { --view: 400px; }
+}
+
+@media (max-width: 700px) {
+    .fleet-top .section__head { grid-template-columns: 1fr; }
+    .fleet-top .lead { margin-top: 0.3rem; font-size: 0.95rem; }
+    .fleet-stage { --view: 142vw; }
+    .fleet-stage::after { top: calc(var(--view) * .54); height: calc(var(--view) * .46 + 1px); background: linear-gradient(180deg, rgba(7, 29, 34, 0), rgba(7, 29, 34, 0.66) 28%, #071D22 94%); }
+    .fleet-stage::before { height: 150px; background: linear-gradient(180deg, rgb(4 22 30 / .62) 0, rgb(4 22 30 / .54) 66%, rgb(4 22 30 / 0) 100%); }
+    .fleet-stage__name { top: 132px; }
+    .fleet-stage__still { inset: 3.75rem 0 auto; height: 68vw; object-position: 50% 60%; -webkit-mask: linear-gradient(#000 66%, transparent); mask: linear-gradient(#000 66%, transparent); }      /* whole ship above the words */
+    .fleet-stage__bar { flex-direction: column; align-items: stretch; gap: 0.7rem; }
+    .fleet-stage__facts { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 0.75rem 0.8rem; }
+    .fleet-stage__facts div { padding: 0; border: 0; }
+    .fleet-stage__facts div:first-child { grid-area: 1 / 1 / auto / span 2; }
+    .fleet-stage__facts div:last-child { grid-area: 1 / 3; }      /* two rows: she stays clear of the words */
+    .fleet-stage__facts dd { font-size: 1.02rem; }
+    .fleet-stage__side { justify-content: space-between; margin: 0 -0.7rem; }
+    .fleet-stage__angle { min-width: 52px; padding: 0 0.6rem; font-size: 0.9rem; }
+    .fleet-stage__control { margin: 0; }
+    .fleet-stage__picks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; }
+    .fleet-stage__pick { min-height: 58px; padding-top: 0.65rem; gap: 0; }
+    .fleet-stage__pick span { font-size: 0.88rem; }
+}
+
+@media print {
+    .fleet-stage { display: none; }
+    .fleet-top, .fleet-top .eyebrow, .fleet-top h2, .fleet-top .lead { color: var(--ink); background: none; }
+}
+
+/* ------------------------------------------------------------
+   Below the stage: numbers, two kinds of ship, register, newbuildings, owners
+   ------------------------------------------------------------ */
+#fleet h3 { font-size: var(--t-title); font-weight: 700; line-height: 1.35; letter-spacing: -.015em; color: var(--ink); }
+
+/* 1. numbers: 5 and 7 stand over their own part of the bar */
+.fleet__summary { margin-bottom: clamp(3.5rem, 6vw, 6rem); }
+.fleet-sum { display: grid; grid-template-columns: 1.5fr 1.5fr 7fr; list-style: none; }
+.fleet-sum strong { display: block; font-size: clamp(3rem, 6vw, 5.5rem); font-weight: 600; font-feature-settings: "kern" 1; line-height: 1; letter-spacing: -.045em; color: var(--ink); }
+.fleet-sum span { display: block; margin-top: .7rem; font-weight: 500; line-height: 1.45; color: var(--gray); }
+.fleet-sum em { font-style: normal; white-space: nowrap; }
+.fleet-sum__bulk strong { color: var(--teal-deep); }
+.fleet-sum__pctc strong { color: var(--teal); }
+.fleet-bar { display: grid; grid-template-columns: 5fr 7fr; height: 6px; margin-top: 1.75rem; }
+.fleet-bar i { background: var(--teal-deep); transform-origin: 0 50%; }
+.fleet-bar i + i { background: var(--teal-light); }
+
+/* 2. bulk carrier and car carrier, each on her waterline */
+.fleet__cats { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto auto 1fr; gap: 0 clamp(1.25rem, 2vw, 2rem); }
+.fleet__cat { display: grid; grid-row: span 4; grid-template-rows: subgrid; overflow: hidden; border-radius: var(--r-lg); background: var(--panel); }
+.fleet__cat-media { position: relative; display: flex; align-items: flex-end; justify-content: center; aspect-ratio: 100 / 38; border-bottom: 1px solid rgba(15, 43, 67, .3); }
+.fleet__cat-media img { width: 91%; height: auto; }
+.fleet__cat-op { position: absolute; top: clamp(1.1rem, 2vw, 1.75rem); left: var(--in); font-size: var(--t-meta); font-weight: 600; line-height: 1.5; color: var(--gray); }
+.fleet__cat, .nb { --in: clamp(1.25rem, 2.8vw, 2.75rem); }
+.fleet__cat > :not(.fleet__cat-media) { margin-inline: var(--in); }
+.fleet__cat h3 { margin-top: clamp(1.5rem, 2.4vw, 2.25rem); }
+.fleet__cat p { margin-top: .7rem; color: var(--gray); }
+.fleet__cat ul { display: grid; grid-template-columns: 1fr 1fr; align-content: start; gap: .7rem 2rem; margin-top: 1.6rem; margin-bottom: clamp(1.75rem, 2.8vw, 2.75rem); list-style: none; font-size: var(--t-meta); font-weight: 500; line-height: 1.45; color: var(--ink); }
+
+/* 3. register: the ships in one scale, --m = share of the longest one */
+.fleet__table-wrap { margin-top: clamp(5rem, 8vw, 8rem); }
+.vessel-table { --slot: clamp(132px, 14vw, 204px); width: 100%; margin-top: 1.25rem; border-collapse: collapse; font-size: var(--t-meta); font-variant-numeric: tabular-nums; line-height: 1.4; text-align: left; color: var(--gray); }
+.vessel-table :is(th, td) { padding: 0 1rem 0 0; border-bottom: 1px solid var(--line); font-weight: 500; }
+.vessel-note { margin: 1rem 0 0; font-size: var(--t-note); line-height: 1.6; color: var(--gray); }
+.vessel-table thead th { padding-bottom: .7rem; font-size: var(--t-note); color: var(--gray-light); }
+.vessel-table tbody tr { height: 76px; }
+/* names and facts share one baseline: the line the keels stand on */
+.vessel-table tbody :is(th, td) { padding-bottom: 10px; vertical-align: bottom; }
+.vessel-table tbody th { padding-bottom: 15px; }
+.vessel-table :is(th, td):nth-child(5) { padding-right: clamp(1.25rem, 4vw, 4rem); text-align: right; }
+.vessel-table :is(th, td):last-child { padding-right: 0; }
+.vessel-ship { display: grid; grid-template-columns: var(--slot) auto; justify-content: start; align-items: end; gap: clamp(1rem, 2vw, 2rem); }
+.vessel-ship__pic { display: flex; align-items: flex-end; height: 48px; }
+.vessel-ship__pic img { width: calc(var(--m) * 100%); height: auto; }
+.vessel-ship__name { margin-bottom: -6px; padding: 0; border: 0; background: none; font-size: 1.3125rem; font-weight: 700; line-height: 1.25; letter-spacing: -.015em; white-space: nowrap; text-align: left; color: var(--ink); }
+button.vessel-ship__name { position: relative; text-decoration: underline transparent 1.5px; text-underline-offset: .28em; transition: color .25s, text-decoration-color .25s; }
+button.vessel-ship__name::after { content: ''; position: absolute; inset: -11px -8px; }
+button.vessel-ship__name:hover { color: var(--teal-deep); text-decoration-color: currentColor; }
+.vessel-k { display: none; }
+.flag-cell { display: flex; align-items: center; gap: .5rem; white-space: nowrap; }
+.flag-icon { width: 20px; height: 15px; object-fit: cover; }
+@media (hover: hover) and (pointer: fine) {
+    .vessel-table tbody tr { transition: opacity .25s ease; }
+    .vessel-table tbody:hover tr:not(:hover) { opacity: .55; }
+}
+
+/* 4. newbuildings: the whole ship, keel on the dock floor */
+.nb { margin-top: clamp(5rem, 8vw, 8rem); overflow: hidden; border-radius: var(--r-lg); background: var(--panel); }
+.nb__media { --zoom: 1; position: relative; aspect-ratio: 100 / 25; overflow: hidden; border-bottom: 1px solid rgba(15, 43, 67, .3); }
+.nb__media img { position: absolute; right: 0; bottom: 0; width: calc(var(--zoom) * 100%); max-width: none; height: auto; margin-bottom: calc(var(--zoom) * -8.5%); mix-blend-mode: multiply; filter: brightness(1.02); }
+.nb__badge { position: absolute; top: clamp(1.1rem, 2vw, 1.75rem); left: var(--in); font-size: var(--t-meta); font-weight: 600; line-height: 1.5; color: var(--gray); }
+.nb__body { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(1.75rem, 2.8vw, 2.75rem) clamp(2rem, 4vw, 4rem); padding: clamp(1.75rem, 3vw, 3rem) var(--in); }
+.nb__body > p { color: var(--gray); }
+.nb__specs { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 1.25rem 1.5rem; grid-area: 2 / 2; }
+.nb__names { display: flex; flex-wrap: wrap; align-content: start; gap: 0 1.6rem; grid-area: 2 / 1; }
+.nb :is(.nb__specs, .nb__names) span { display: block; margin-bottom: .2rem; font-size: var(--t-meta); font-weight: 500; line-height: 1.5; color: var(--gray); }
+.nb__names > span { flex-basis: 100%; }
+.nb :is(.nb__specs, .nb__names) strong { display: block; font-size: var(--t-body); font-weight: 700; line-height: 1.5; color: var(--ink); }
+
+/* 5. owners */
+.owners { margin-top: clamp(5rem, 8vw, 8rem); }
+.owners > p { margin-top: .5rem; color: var(--gray); }
+.owners__grid { display: flex; flex-wrap: wrap; gap: .5rem clamp(2rem, 4.4vw, 4.5rem); margin-top: clamp(1.5rem, 2.4vw, 2.25rem); }
+.owner h4 { font-size: clamp(1.25rem, 1.9vw, 1.75rem); font-weight: 500; line-height: 1.4; letter-spacing: -.02em; color: var(--gray); }
+
+@media (max-width: 860px) {
+    .fleet__cats { display: block; }
+    .fleet__cat { display: block; }
+    .fleet__cat + .fleet__cat { margin-top: 1.25rem; }
+    .fleet__cat ul { margin-bottom: 0; padding-bottom: 1.75rem; }
+    .nb__body { grid-template-columns: 1fr; }
+    .nb__body > p { margin-top: -1rem; }
+    .nb__specs, .nb__names { grid-area: auto; }
+
+    /* the register as a list: ship and name, then two lines of facts in fixed columns */
+    .vessel-table { --slot: clamp(150px, 44vw, 230px); }
+    .vessel-table, .vessel-table tbody { display: block; }
+    .vessel-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .vessel-table tbody tr { display: grid; grid-template-columns: 5.4rem 5.9rem 3.75rem 1fr; gap: .15rem clamp(.5rem, 3.6vw, 1rem); height: auto; padding: 1.1rem 0 1.15rem; border-bottom: 1px solid var(--line); font-size: .875rem; }
+    .vessel-table tbody :is(th, td) { padding: 0; border: 0; text-align: left; white-space: nowrap; }
+    .vessel-table tbody th { grid-column: 1 / -1; margin-bottom: .75rem; }
+    .vessel-table tbody td:nth-child(2) { grid-column: 1 / 4; }
+    .vessel-ship { gap: 1rem; }
+    .vessel-ship__pic { height: auto; min-height: 38px; }
+    .vessel-ship__name { font-size: 1.1875rem; }
+    .vessel-k { position: absolute; display: block; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .vessel-k--shown { position: static; display: inline; width: auto; clip-path: none; margin-right: .3rem; }
+}
+@media (max-width: 640px) {
+    .fleet-sum { grid-template-columns: 3fr 7fr; gap: 1.75rem 0; }
+    .fleet-sum li:first-child { grid-column: 1 / -1; }
+    .fleet-sum span { margin-top: .5rem; padding-right: .75rem; font-size: var(--t-meta); }
+    .fleet__cat-media { aspect-ratio: 100 / 42; }
+    .fleet__cat ul { grid-template-columns: 1fr; }
+    .nb__media { --zoom: 1.9; aspect-ratio: 100 / 52; }
+    .nb__specs { grid-template-columns: 1fr 1fr; justify-content: stretch; }
+}
+@media (max-width: 380px) {
+    .fleet-sum span { padding-right: 0; font-size: var(--t-note); }
+}
+/* tablets: ship and name on the left, her two lines of facts on the right */
+@media (min-width: 680px) and (max-width: 860px) {
+    .vessel-table { --slot: 150px; }
+    .vessel-table tbody tr { grid-template-columns: 1fr 5.4rem 5.9rem 3.75rem 2.6rem; align-items: end; }
+    .vessel-table tbody th { grid-area: 1 / 1 / 3 / 2; margin-bottom: .4rem; }
+    .vessel-table tbody td:nth-child(2) { grid-column: 2 / 5; }
+}
+
+/* ==================== why ==================== */
+/* Core strengths: four pictures on one pile. Each card stops a little lower than the one before, so the edges of the
+   earlier ones stay in sight; the next card slides over them with the page. js/sections.js adds the drift of the picture
+   and the shade on a card that is being covered. */
+#why { padding-bottom: max(var(--sec), 26svh); }          /* the last card is well on its way out before the next ship comes in */
+.why { --card: min(76svh, 760px); --edge: 14px; --gap: clamp(1.5rem, 7svh, 4.5rem); display: flex; flex-direction: column; }
+.why__item { --i: 1; position: relative; display: flex; align-items: flex-end; min-height: max(var(--card), 24rem); overflow: hidden; border-radius: var(--r-lg); background: var(--sea-deep); color: var(--on-dark); }
+.why__item:nth-child(2) { --i: 2; }
+.why__item:nth-child(3) { --i: 3; }
+.why__item:nth-child(4) { --i: 4; }
+.why__item + .why__item { margin-top: var(--gap); }
+
+.why__num { display: none; }
+.why__pic { position: absolute; left: 0; top: -5%; width: 100%; max-width: none; height: 110%; object-fit: cover; }
+/* the shade lies only in the corner where the words stand */
+.why__item::before { content: ''; position: absolute; inset: 0; z-index: 1; background: radial-gradient(92% 78% at 0% 100%, rgb(var(--scrim) / .84) 0%, rgb(var(--scrim) / .68) 38%, rgb(var(--scrim) / .26) 72%, rgb(var(--scrim) / 0) 100%); }
+.why__words { position: relative; z-index: 2; width: 100%; padding: clamp(1.5rem, 3vw, 3rem); }
+.why__words h3 { font-size: clamp(1.75rem, 3vw, 2.75rem); font-weight: 700; line-height: 1.2; letter-spacing: -.025em; }
+.why__words p { max-width: 34em; margin-top: .7rem; font-size: clamp(1.0625rem, 1.5vw, 1.375rem); font-weight: 500; line-height: 1.5; }
+.why__words .why__evi { max-width: 46em; margin-top: .9rem; font-size: var(--t-meta); font-weight: 400; color: var(--on-dark-soft); }
+.why__evi:empty { display: none; }
+.why__cover { position: absolute; inset: 0; z-index: 3; background: rgb(var(--scrim)); opacity: 0; pointer-events: none; }
+
+/* the pile: only where a whole card fits on the screen. The lower margins let all four leave together */
+@media (min-height: 560px) {
+    html:not([data-motion="off"]) .why__item { position: sticky; top: calc(var(--nav-h) + 1rem + (var(--i) - 1) * var(--edge)); margin-bottom: calc((4 - var(--i)) * var(--edge)); }
+    html:not([data-motion="off"]) .why__item + .why__item { margin-top: calc(var(--gap) - (5 - var(--i)) * var(--edge)); }
+}
+/* narrower cards show a part of the picture: the part with the bow and the name, or the look ahead */
+.why__item:nth-child(1) .why__pic { object-position: 72% 50%; }
+.why__item:nth-child(2) .why__pic { object-position: 0% 50%; }
+.why__item:nth-child(4) .why__pic { object-position: 32% 50%; }
+
+@media (max-width: 1100px) {
+    .why__item::before { background: linear-gradient(to top, rgb(var(--scrim) / .86) 0%, rgb(var(--scrim) / .7) 26%, rgb(var(--scrim) / 0) 56%); }
+    .why__item:nth-child(1) .why__pic { object-position: 86% 50%; }
+    .why__item:nth-child(2) .why__pic { object-position: 25% 50%; }
+    .why__item:nth-child(4) .why__pic { object-position: 26% 50%; }
+}
+
+/* phones: the picture takes the upper three quarters and runs into the dark water where the words stand */
+@media (max-width: 760px) {
+    .why { --card: 74svh; --edge: 12px; }
+    .why__item { background: rgb(var(--scrim)); }
+    .why__item::before { background: linear-gradient(to top, rgb(var(--scrim)) 30%, rgb(var(--scrim) / .82) 38%, rgb(var(--scrim) / .3) 48%, rgb(var(--scrim) / 0) 58%); }
+    .why__pic { top: -5%; height: 80%; }
+    .why__item:nth-child(1) .why__pic { object-position: 88% 50%; }
+    .why__item:nth-child(2) .why__pic { object-position: 27% 50%; }
+    .why__item:nth-child(4) .why__pic { object-position: 25.5% 50%; }
+}
+
+@media print {
+    .why { display: block; }
+    html .why .why__item.why__item { position: static; display: block; min-height: 0; margin: 0 0 1.25rem; overflow: visible; background: none; color: var(--ink); break-inside: avoid; }
+    .why__pic, .why__cover, .why__item::before { display: none; }
+    .why__words { padding: 0; }
+    .why__words h3 { font-size: var(--t-title); }
+    .why__words .why__evi { color: var(--gray); }
+}
+
+/* ==================== commitment ==================== */
+/* ------------------------------------------------------------
+   Live sea behind a section (js/sea-scene.js), shared by #commitment, #services and the footer:
+   the finished picture lies below, the live one comes up over it
+   ------------------------------------------------------------ */
+.sea-box { position: absolute; inset: 0; overflow: hidden; }
+.sea-still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.sea-live { position: absolute; inset: 0; overflow: hidden; opacity: 0; transition: opacity 1.6s cubic-bezier(.45, 0, .55, 1); }
+.sea-live.is-on { opacity: 1; }
+.sea-live > img { position: absolute; left: 0; top: 0; max-width: none; }
+.sea-live__water, .sea-live__copy { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* ------------------------------------------------------------
+   Operation framework: the watch at night. The ship passes in the upper half (js/sections.js), the words stand on the dark water
+   ------------------------------------------------------------ */
+#commitment { position: relative; display: flex; align-items: flex-end; min-height: max(100svh, 50rem); padding: calc(44svh + 3.25rem) 0 clamp(2.5rem, 6svh, 4.5rem); scroll-margin-top: calc(-1 * (var(--nav-h) + 16px)); overflow: hidden; background: var(--sea-night); color: var(--on-dark); }
+#commitment .sea-still { object-position: 53% 44%; }
+#commitment .sea-box::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgb(var(--scrim) / .56) 0, rgb(var(--scrim) / .46) 34%, rgb(var(--scrim) / 0) 55%); }
+#commitment .container { position: relative; }
+#commitment .section__head { margin: 0 0 clamp(1.5rem, 3.4svh, 2.5rem); }
+#commitment :is(.eyebrow, h2, .lead) { color: inherit; }
+#commitment h2 { margin-bottom: .6rem; }
+.stats-dark__grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(1.25rem, 3vw, 3rem); padding-top: 1.4rem; border-top: 1px solid rgb(255 255 255 / .36); }
+.stats-dark__num { margin-bottom: .6rem; font-size: clamp(1.875rem, 2.8vw, 2.75rem); font-weight: 600; line-height: 1.1; letter-spacing: -.03em; }
+.stats-dark__label { margin-bottom: .25rem; font-weight: 700; line-height: 1.5; }
+.stats-dark__desc { max-width: 22em; line-height: 1.6; color: rgb(255 255 255 / .92); text-wrap: pretty; }
+.stats-dark__sub { margin-top: .6rem; font-size: var(--t-note); line-height: 1.6; color: var(--on-dark-soft); }
+.stats-dark__sub:empty { display: none; }
+
+/* upright screens: the ship takes the upper part, the water below it runs into the dark */
+@media (max-aspect-ratio: 1/1) {
+    #commitment { min-height: 100svh; padding-top: 43svh; }
+    #commitment .sea-box { bottom: auto; height: 100svh; }
+    #commitment .sea-still { object-position: 47% 34%; }
+    #commitment .sea-box::after { background: linear-gradient(0deg, var(--sea-night) 0, rgb(7 29 34 / .8) 34%, rgb(7 29 34 / .62) 52%, rgb(7 29 34 / 0) 63%); }
+}
+@media (max-width: 900px) {
+    .stats-dark__grid { grid-template-columns: 1fr 1fr; gap: 1.75rem 1.25rem; }
+}
+
+@media print {
+    #commitment { display: block; min-height: 0; padding: 2rem 0; background: none; color: var(--ink); }
+    #commitment .sea-box { display: none; }
+    .stats-dark__grid { border-color: var(--line); }
+    :is(.stats-dark__desc, .stats-dark__sub) { color: var(--gray); }
+}
+
+/* ==================== services ==================== */
+/* Services: a ship passes by.
+   Without motion: the finished picture, below it the head and the four services in a grid.
+   With motion (.is-voyage, set by js/sections.js): a sticky stage at sea; the words of one service at a time stand in the sky. */
+#services { position: relative; padding: 0; }
+#services, .services__spot { scroll-margin-top: calc(-1 * (var(--nav-h) + 16px)); }
+.services__spot { position: absolute; left: 0; width: 1px; height: 1px; pointer-events: none; }
+#services .sea-box { position: relative; inset: auto; height: min(46vw, 62svh); background: #DCEAF0; }
+#services .container { padding-top: clamp(3.5rem, 6vw, 6rem); padding-bottom: var(--sec); }
+.services { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(3.5rem, 5.5vw, 5.5rem) clamp(2.5rem, 7vw, 7.5rem); }
+.service h3 { margin: 0 0 .5rem; font-size: clamp(1.75rem, 2.7vw, 2.5rem); font-weight: 700; line-height: 1.2; letter-spacing: -.025em; color: var(--ink); }
+.service__team { margin: 0 0 1rem; font-size: var(--t-meta); font-weight: 600; color: var(--gray); }
+.services__index { display: none; }
+.service__desc { max-width: 34em; line-height: 1.7; color: var(--text); }
+.service__features { margin-top: 1rem; list-style: none; line-height: 1.7; color: var(--ink); }
+
+@media (max-width: 760px) {
+    .services { grid-template-columns: 1fr; }
+}
+
+@media screen {
+    #services.is-voyage { height: calc(var(--screens) * 100svh); }
+    .is-voyage .services__stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+    #services.is-voyage .sea-box { position: absolute; inset: 0; height: auto; }
+    .is-voyage .sea-box > .sea-still { visibility: hidden; }
+
+    /* the same sea and the same ship as pictures: what shows until the live sea is there, and without WebGL2 */
+    .services__calm, .services__calm img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }
+    .services__calm.is-covered { visibility: hidden; }
+    .services__calm .services__ship { height: auto; max-width: none; object-fit: fill; transform-origin: 0 0; clip-path: inset(0 0 6.1% 0); will-change: transform; }
+    .services__calm i { position: absolute; left: 0; top: 0; background: linear-gradient(180deg, rgb(4 40 52 / .42), rgb(4 40 52 / 0)); -webkit-mask: linear-gradient(90deg, transparent 1%, #000 9%, #000 88%, transparent 98%); mask: linear-gradient(90deg, transparent 1%, #000 9%, #000 88%, transparent 98%); will-change: transform; }
+
+    /* words: ink on the bright sky, one block at a time */
+    #services.is-voyage .container { position: absolute; inset: 0; padding-top: 0; padding-bottom: 0; }
+    .is-voyage .services { display: contents; }
+    .is-voyage :is(.section__head, .service) {
+        position: absolute;
+        top: calc(var(--nav-h) + var(--air));
+        left: calc(max(0px, 50% - 760px) + var(--page-pad));
+        margin: 0;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .25s cubic-bezier(.45, 0, .55, 1);
+    }
+    .is-voyage :is(.section__head, .service).is-on { opacity: 1; pointer-events: auto; transition-duration: .45s; transition-delay: .22s; }      /* the words before have gone */
+    .is-voyage .section__head :is(.lead, .eyebrow) { color: var(--text); }
+    .is-voyage .service { width: var(--wide, 30rem); }
+    .is-voyage .service__team { margin-bottom: var(--gap); color: var(--text); }
+    .is-voyage .service__features { margin-top: var(--gap); }
+    .is-voyage .service__desc, .is-voyage .service__features { color: var(--ink); line-height: 1.62; }
+    @media (min-width: 1000px) and (max-height: 700px) { .is-voyage .service__desc, .is-voyage .service__features { line-height: 1.45; } }
+    .is-voyage .service--newbuilding { right: calc(max(0px, 50% - 760px) + var(--page-pad)); display: grid; grid-template-columns: minmax(0, 34em) minmax(0, 1fr); align-content: start; column-gap: clamp(3rem, 8vw, 9rem); width: auto; }
+    .is-voyage .service--newbuilding .service__features { grid-column: 2; grid-row: 1 / span 3; margin-top: .35rem; }
+
+    /* the marked part: a ring and one leader */
+    .services__ring, .services__leader { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity .5s cubic-bezier(.45, 0, .55, 1); will-change: transform; }
+    .services__ring { width: 26px; height: 26px; margin: -13px 0 0 -13px; border: 1.5px solid var(--ink); border-radius: 50%; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .75), inset 0 0 0 1.5px rgba(255, 255, 255, .75); }
+    .services__leader { width: 100px; height: 1.5px; margin-top: -.75px; background: var(--ink); transform-origin: 0 50%; }
+    :is(.services__ring, .services__leader).is-on { opacity: 1; transition-duration: .7s; transition-delay: .35s; }
+
+    /* the four names at the lower edge: the line above each fills while the page belongs to it */
+    .is-voyage .services__index {
+        position: absolute;
+        z-index: 2;
+        right: calc(max(0px, 50% - 760px) + var(--page-pad));
+        bottom: clamp(.4rem, 1.6svh, 1.1rem);
+        left: calc(max(0px, 50% - 760px) + var(--page-pad));
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        color: #fff;
+        transition: color .6s ease;
+    }
+    .services__index::before { content: ""; position: absolute; z-index: -1; inset: -3rem -100vw -2rem; background: linear-gradient(180deg, rgb(4 34 46 / 0), rgb(4 34 46 / .72) 62%); transition: opacity .6s ease; pointer-events: none; }
+    .services__index a { position: relative; display: flex; align-items: center; min-height: 48px; border-top: 1px solid rgb(255 255 255 / .5); font-size: var(--t-body); font-weight: 500; line-height: 1.3; transition: border-color .6s ease; }
+    .services__index a::before { content: ""; position: absolute; top: -2px; left: 0; width: 100%; height: 3px; background: currentColor; transform: scaleX(var(--done, 0)); transform-origin: 0 50%; }
+    .services__index a.is-on { font-weight: 700; }
+    .services__index a:is(:hover, :focus-visible) span { text-decoration: underline; text-underline-offset: .3em; }
+    .services__index a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+    .services__index.is-ink { color: var(--ink); }
+    .services__index.is-ink::before { opacity: 0; }
+    .services__index.is-ink a { border-color: var(--line); }
+
+    /* paper and the drawing of the ship */
+    .services__paper { position: absolute; inset: 0; background: var(--bg-alt); opacity: 0; will-change: opacity; }
+    .services__drawing {
+        position: absolute;
+        right: calc(max(0px, 50% - 760px) + var(--page-pad));
+        bottom: 24%;
+        left: calc(max(0px, 50% - 760px) + var(--page-pad));
+        border-bottom: 1.5px solid var(--ink);
+        -webkit-mask: linear-gradient(90deg, #000 47%, transparent 53%) 100% 0 / 214% 100% no-repeat;
+        mask: linear-gradient(90deg, #000 47%, transparent 53%) 100% 0 / 214% 100% no-repeat;
+    }
+    .services__drawing.is-drawn { -webkit-mask-position: 0 0; mask-position: 0 0; transition: mask-position 2.6s cubic-bezier(.4, 0, .4, 1), -webkit-mask-position 2.6s cubic-bezier(.4, 0, .4, 1); }
+    .services__drawing img { width: 100%; height: auto; }
+}
+@media screen and (max-width: 999px) {
+    .is-voyage :is(.section__head, .service) { right: var(--page-pad); }
+    .is-voyage .service, .is-voyage .service--newbuilding { display: block; width: auto; }
+    .is-voyage .service h3 { font-size: clamp(1.625rem, 4.4vw, 2.25rem); }
+    .services__drawing { bottom: 12%; }
+    .services__drawing img { width: 100%; }
+}
+@media screen and (max-width: 640px) {
+    .is-voyage .services__index { grid-template-columns: repeat(4, auto); }
+    .services__index a { font-size: var(--t-meta); }
+}
+@media screen and (max-width: 400px) {
+    body.lang-en .services__index a { font-size: .8125rem; }
+}
+@media print {
+    #services .sea-box { print-color-adjust: exact; -webkit-print-color-adjust: exact; break-inside: avoid; }
+    .service { break-inside: avoid; }
+    .services__calm, .services__paper, .services__ring, .services__leader, #services .sea-live { display: none; }
+}
+
+/* ==================== esg ==================== */
+/* ESG: three letters, each a window onto the same picture of sea and sky.
+   Width and place of the picture come from js/sections.js; the values here give the same view without it. */
+.esg__grid { --gap: clamp(1.5rem, 2.4vw, 2.25rem); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
+.esg-col__mark {
+    display: block;
+    margin: 0 0 clamp(1.75rem, 2.6vw, 2.5rem) -.031em;      /* the edge of the letter stands over the edge of the text */
+    font-size: clamp(9rem, 37.5vw, 39rem);
+    font-weight: 800;
+    line-height: .79;                                       /* the box is as high as the letter */
+    color: var(--teal);
+    user-select: none;
+}
+.esg-col:first-child .esg-col__mark { margin-left: -.047em; }
+.esg-col:last-child .esg-col__mark { margin-left: -.044em; }
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+    .esg-col__mark { background: url("../images/sections/sea-sky.webp") 0 48% / calc(300% + 2 * var(--gap)) auto repeat-x; -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .esg-col:nth-child(2) .esg-col__mark { background-position-x: 50%; }
+    .esg-col:nth-child(3) .esg-col__mark { background-position-x: 100%; }
+}
+.esg-col h3 { margin: 0 0 .6rem; font-size: var(--t-title); font-weight: 700; line-height: 1.35; letter-spacing: -.015em; color: var(--ink); }
+.esg-col > p { max-width: 25em; font-size: clamp(1rem, 1.2vw, 1.125rem); line-height: 1.6; color: var(--gray); }
+.esg__metrics { display: grid; align-content: start; gap: .3rem; margin-top: 1.5rem; }
+.esg__metrics div { display: grid; grid-template-columns: 5.25rem 1fr; align-items: baseline; }
+.esg__metrics strong { font-size: var(--t-meta); font-weight: 700; color: var(--teal-deep); }
+.esg__metrics span { font-size: var(--t-meta); color: var(--gray); }
+
+@media (max-width: 960px) {
+    .esg__grid { grid-template-columns: 1fr; gap: 4.5rem; }
+    .esg-col { display: grid; grid-template-columns: min(34vw, 20rem) 1fr; grid-template-rows: auto auto 1fr; column-gap: clamp(2rem, 6vw, 4rem); }
+    .esg-col__mark { grid-row: 1 / span 3; margin-bottom: 0; font-size: min(46vw, 27rem); }
+}
+@media (max-width: 640px) {
+    .esg__grid { gap: 4rem; }
+    .esg-col { display: block; }
+    .esg-col__mark { margin-bottom: 1.5rem; font-size: 64vw; }
+}
+@media print {
+    .esg-col__mark { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
+
+/* ==================== safety ==================== */
+/* Safety: three topics, and the ISM cycle as one closed ring. The ring turns in js/sections.js. */
+.safety__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(2rem, 4vw, 4rem); }
+.safety-col__code { display: block; margin: 0 0 .3rem; font-size: var(--t-meta); font-weight: 600; color: var(--teal-deep); }
+.safety-col h3 { margin: 0 0 .5rem; font-size: var(--t-title); font-weight: 700; line-height: 1.35; letter-spacing: -.015em; color: var(--ink); }
+.safety-col p { max-width: 30em; font-size: clamp(1rem, 1.2vw, 1.125rem); line-height: 1.6; color: var(--gray); }
+
+/* the ring: steps outside it at 12, 3, 6 and 9 o'clock, the name of the cycle in the middle */
+.safety-cycle {
+    --ring: clamp(20rem, 26vw, 29rem);
+    display: grid;
+    grid-template: ". one ." auto "four ring two" auto ". three ." auto / minmax(0, 1fr) var(--ring) minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: center;
+    margin-top: var(--head-gap);
+}
+.safety-cycle__title { grid-area: ring; z-index: 1; justify-self: center; max-width: 9em; font-size: var(--t-title); font-weight: 700; line-height: 1.35; letter-spacing: -.02em; text-align: center; color: var(--ink); }
+.safety-cycle__flow { display: contents; list-style: none; }
+.safety-cycle__step { text-align: center; }
+.safety-cycle__step:nth-child(1) { grid-area: one; }
+.safety-cycle__step:nth-child(2) { grid-area: two; text-align: left; }
+.safety-cycle__step:nth-child(3) { grid-area: three; }
+.safety-cycle__step:nth-child(4) { grid-area: four; text-align: right; }
+.safety-cycle__step strong { display: block; font-size: var(--t-title); font-weight: 700; line-height: 1.35; letter-spacing: -.015em; color: var(--ink); transition: color .6s ease; }
+.safety-cycle__step span { display: block; line-height: 1.5; letter-spacing: -.02em; overflow-wrap: normal; color: var(--text); text-wrap: balance; transition: color .6s ease; }
+
+.safety-ring { grid-area: ring; display: block; width: 100%; height: auto; overflow: visible; fill: none; }
+.safety-ring__track { stroke: var(--teal); stroke-width: 2; transition: stroke .6s ease; }
+.safety-ring__way { stroke: var(--teal); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: opacity .6s ease; }
+.safety-ring__mark { fill: var(--teal); stroke: var(--bg); stroke-width: 6; transition: fill-opacity .6s ease; }
+.safety-ring__trail { stroke: var(--teal); stroke-width: 3; opacity: .1; }
+.safety-ring__head { fill: var(--teal-deep); }
+
+/* while the marker is on its way, only the step it has reached stands in ink */
+.is-turning .safety-cycle__step:not(.is-active) :is(strong, span) { color: var(--gray-light); }
+.is-turning .safety-ring__track { stroke: var(--line); }
+.is-turning .safety-ring__mark:not(.is-active) { fill-opacity: .4; }
+.is-turning .safety-ring__way { opacity: 0; }
+
+@media (min-width: 1200px) {
+    #safety > .container { display: grid; grid-template-columns: minmax(0, 3.7fr) minmax(0, 8.3fr); grid-template-rows: auto 1fr; column-gap: clamp(2.5rem, 4.4vw, 5rem); }
+    #safety .section__head h2 { font-size: min(4.2vw, 4rem); }     /* "Management" stays in one piece */
+    .safety__grid { grid-template-columns: 1fr; gap: 2.25rem; align-content: start; }
+    .safety-cycle { grid-area: 1 / 2 / span 2; align-self: center; align-content: center; margin: 0; }
+}
+@media (max-width: 900px) {
+    .safety__grid { grid-template-columns: 1fr; gap: 2.25rem; }
+}
+@media (max-width: 760px) {
+    .safety-cycle { grid-template: "ring" auto "one" auto "two" auto "three" auto "four" auto / 1fr; gap: 1.1rem; }
+    .safety-ring { width: 260px; margin: 0 auto 1rem; }
+    .safety-ring__track, .safety-ring__way { stroke-width: 3; }
+    .safety-ring__trail { stroke-width: 5; }
+    .safety-ring__mark { r: 12px; stroke-width: 10; }
+    .safety-ring__head { r: 15px; }
+    .safety-cycle__title { padding-bottom: 1rem; font-size: 1.25rem; }
+    .safety-cycle__step:nth-child(n) { display: grid; grid-template-columns: 5.5rem 1fr; align-items: baseline; text-align: left; }
+    .safety-cycle__step strong { font-size: 1.1875rem; }
+}
+
+/* ==================== organization ==================== */
+/* Organisation: a tree on one grid. The lines are measured and drawn by js/sections.js. */
+.org { --org-gap: clamp(1.25rem, 2vw, 2rem); --org-drop: clamp(4rem, 5.4vw, 5.5rem); position: relative; }
+.org__lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.org__lines path { fill: none; stroke: #91B4B9; stroke: color-mix(in srgb, var(--teal-deep) 42%, var(--bg-alt)); stroke-width: 1.5; }
+.org__lines .is-up { stroke: var(--teal); stroke-width: 3; opacity: 0; transition: opacity .45s var(--ease); }
+.org__lines .is-up.is-strong { opacity: 1; }
+
+.org__box { position: relative; padding: 1.75rem 1.5rem; border-radius: var(--r-card); background: #fff; text-align: center; }
+.org__box:focus-visible { border-radius: var(--r-card); }
+.org__box h4, .org__code, .org__loc { display: block; font-size: var(--t-meta); font-weight: 500; line-height: 1.5; color: var(--gray-light); }
+.org__box p { margin: .3rem 0; font-size: 1.25rem; font-weight: 700; line-height: 1.4; letter-spacing: -.01em; color: var(--ink); text-wrap: balance; }
+.org__box :is(h4, p):last-child { margin-bottom: 0; }
+/* in English the small line would only say the name twice */
+body.lang-en .org__box h4 { display: none; }
+body.lang-en .org__box h4 + p { margin-top: 0; }
+
+/* one column for every team; divisions and CEO stand over the middle of what they lead */
+@media (min-width: 901px) {
+    .org__branches, .org__teams { display: grid; grid-template-columns: repeat(var(--org-n), minmax(0, 1fr)); gap: var(--org-gap); }
+    .org__branch { grid-column: span var(--org-n); }
+    .org__teams { margin-top: var(--org-drop); }
+    .org__row--ceo { margin-bottom: var(--org-drop); }
+    .org__box--ceo, .org__box--division { width: calc((100% + var(--org-gap)) / var(--org-n) - var(--org-gap)); margin: 0 auto; }
+    .org__box--ceo { left: calc((100% + var(--org-gap)) * var(--org-shift)); }
+    .org__box--division { display: grid; align-content: center; min-height: 7.5rem; }
+}
+
+/* narrow screens: the tree stands upright, lines on the left */
+@media (max-width: 900px) {
+    .org { --org-step: clamp(1.75rem, 7vw, 3rem); }
+    .org__box { padding: 1.15rem 1.35rem; text-align: left; }
+    .org__branch { margin: 1rem 0 0 var(--org-step); }
+    .org__branch + .org__branch { margin-top: 2rem; }
+    .org__teams { display: grid; gap: .75rem; margin: .75rem 0 0 var(--org-step); }
+}
+
+/* on paper the measured lines would not fit the page: the steps show the order */
+@media print {
+    .org__lines { display: none; }
+    .org__box { border: 1px solid var(--line); break-inside: avoid; }
+}
+
+/* ==================== history ==================== */
+/* History: a ship seen from above sails down the years (js/sections.js draws her, her line and her wake). */
+.timeline { --years: clamp(14rem, 19vw, 18.5rem); --rail: 120px; --beam: 70px; --gap: clamp(1rem, 2.4vw, 2.75rem); position: relative; }
+.tl__row { display: grid; grid-template: auto 1fr / var(--years) var(--rail) minmax(0, 1fr); column-gap: var(--gap); align-items: first baseline; padding-bottom: clamp(3rem, 4.4vw, 4.5rem); color: var(--ink); transition: color .9s var(--ease); }
+.tl__row:last-child { padding-bottom: 0; }
+.tl__row.is-ahead { color: var(--gray-light); }
+.tl__year { grid-area: 1 / 1; font-size: clamp(1.75rem, 2.6vw, 2.5rem); font-weight: 600; line-height: 1.2; letter-spacing: -.025em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tl__tag { grid-area: 2 / 1; padding-top: .35rem; font-size: var(--t-meta); font-weight: 500; line-height: 1.5; color: var(--gray-light); }
+/* PRESENT, PLANNED: ordinary letters */
+body.lang-en :is(.tl__year, .tl__tag span) { display: inline-block; text-transform: lowercase; }
+body.lang-en :is(.tl__year, .tl__tag span)::first-letter { text-transform: uppercase; }
+.tl__body { grid-area: 1 / 3 / span 2; min-width: 0; }
+.tl__body h3 { font-size: var(--t-title); font-weight: 700; line-height: 1.35; letter-spacing: -.02em; }
+.tl__body p { max-width: 42em; margin-top: .6rem; }
+.tl__standards { display: grid; gap: .3rem; margin-top: 1rem; list-style: none; }
+.tl__standards li { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: .75rem; }
+.tl__standard-code { font-weight: 600; white-space: nowrap; }
+
+/* the years already say the decade: the mark stays for screen readers, for the eye it is a wider space */
+.tl__era { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.tl__era + .tl__row { padding-top: clamp(1.25rem, 2.6vw, 2.75rem); }
+
+/* the way of the ship */
+.tl__way { position: absolute; top: 0; bottom: 0; left: calc(var(--years) + var(--gap) * .15); width: calc(var(--rail) + var(--gap) * 1.7); overflow: clip; pointer-events: none; }
+.tl__course, .tl__track { position: absolute; top: 10px; bottom: 0; left: calc(50% - 1px); width: 2px; background: #D8E4E6; background: color-mix(in srgb, var(--teal-deep) 16%, #fff); }
+.tl__track { background: var(--teal); transform-origin: 50% 0; will-change: transform; }
+.tl__mark { position: absolute; left: calc(50% - 4.5px); width: 9px; height: 9px; margin-top: -4.5px; border-radius: 50%; background: var(--teal); transition: background-color .9s var(--ease); }
+.tl__mark.is-ahead { background: #92B4BA; background: color-mix(in srgb, var(--teal-deep) 45%, #fff); }
+.tl__ship { position: absolute; top: 0; left: 0; width: 100%; will-change: transform; }
+.tl__ship img { position: absolute; top: 0; left: calc((100% - var(--beam)) / 2); width: var(--beam); height: auto; max-width: none; }
+.tl__wake { position: absolute; left: 0; }
+
+@media (max-width: 1024px) {
+    .timeline { --years: 10.5rem; --rail: 92px; --beam: 54px; --gap: 1rem; }
+}
+@media (max-width: 640px) {
+    .timeline { --years: 0px; --rail: 34px; --beam: 26px; --gap: .9rem; }
+    .tl__row { grid-template: auto auto / var(--rail) auto minmax(0, 1fr); padding-bottom: 2.75rem; }
+    .tl__year { grid-area: 1 / 2; }
+    .tl__tag { grid-area: 1 / 3; padding: 0; }
+    .tl__body { grid-area: 2 / 2 / auto / span 2; padding-top: .5rem; }
+    .tl__era + .tl__row { padding-top: 1rem; }
+    .tl__way { left: calc(var(--gap) * -.85); }
+    .tl__mark { left: calc(50% - 3.5px); width: 7px; height: 7px; margin-top: -3.5px; }
+}
+@media print {
+    .tl__way { display: none; }
+    .tl__row { break-inside: avoid; }
+}
+
+/* ==================== certifications ==================== */
+/* ============================================================
+   CERTIFICATIONS — a register that stands still: one row per certificate, markup in renderCerts (js/main.js).
+   Name / what it is / scope / issuer / number / dates; a field without data leaves its place empty.
+   The three ISO rows are one integrated certification: they stand together, apart from the DOC rows.
+   ============================================================ */
+#certifications { padding: var(--sec-s) 0; }
+#certifications .lead { max-width: none; text-wrap: wrap; }
+@media screen {
+    #certifications { --ink: #fff; --text: #fff; --gray: rgb(255 255 255 / .84); --gray-light: rgb(255 255 255 / .74); --teal-deep: #8FD0D6; --line: rgb(255 255 255 / .24); padding: var(--sec) 0; background: var(--sea-night); color: #fff; }
+}
+
+.cert { display: grid; gap: .5rem 0; padding: 1.75rem 0; border-top: 1px solid var(--line); }
+.cert--doc + .cert--iso { margin-top: 2.5rem; }
+.cert h3 { font-size: var(--t-title); font-weight: 700; line-height: 1.3; letter-spacing: -.02em; white-space: nowrap; color: var(--ink); }
+.cert__what p { font-weight: 600; line-height: 1.55; color: var(--ink); }
+.cert__status { display: block; margin-top: .15rem; }
+.cert__what p, .cert__status, .cert__scope span { text-wrap: balance; }
+.cert__status, .cert__scope, .cert__fact { font-size: var(--t-meta); line-height: 1.6; color: var(--gray); }
+.cert__scope span { display: block; }
+.cert__fact { display: grid; grid-template-columns: 5rem 1fr; }
+.cert__fact dt { white-space: nowrap; color: var(--gray-light); }
+.cert__fact dd { font-weight: 600; white-space: nowrap; color: var(--ink); }
+.cert__facts { margin-top: .5rem; }
+
+/* tablet: the name leads, everything about it stands beside it */
+@media (min-width: 700px) {
+    .cert { grid-template-columns: minmax(13rem, 4fr) minmax(0, 6fr) minmax(0, 5fr); column-gap: 2rem; padding: 2rem 0; }
+    .cert h3 { grid-row: 1 / span 2; }
+    .cert__what { padding-top: .25rem; }
+    .cert__scope { grid-column: 2; }
+    .cert__facts { grid-column: 3; grid-row: 1 / span 2; margin: 0; padding-top: .25rem; }
+}
+
+/* wide: true columns; label above, value below, so that the values can be read down the page */
+@media (min-width: 1280px) {
+    .cert { grid-template-columns: minmax(0, 3fr) minmax(0, 3.8fr) minmax(0, 2.8fr) minmax(0, 5.4fr); column-gap: clamp(2rem, 3vw, 3.5rem); padding: 2.5rem 0; }
+    .cert--doc + .cert--iso { margin-top: 4.5rem; }
+    .cert h3 { grid-row: 1; }
+    .cert__scope { grid-column: 3; padding-top: .35rem; }
+    .cert__facts { display: grid; grid-template-columns: 4.25rem 4fr 5fr 5fr; column-gap: 1rem; grid-column: 4; grid-row: 1; }
+    .cert__fact { display: block; }
+    .cert__fact--issuer { grid-column: 1; }
+    .cert__fact--no { grid-column: 2; }
+    .cert__fact--issued { grid-column: 3; }
+    .cert__fact--expires { grid-column: 4; }
+}
+
+@media print {
+    .cert { break-inside: avoid; }
+}
+
+/* ==================== policy ==================== */
+/* ============================================================
+   POLICY — the approved texts (MM-00 F-5, F-6, F-8), wording under document control: typography only.
+   One white sheet per policy. On wide screens every line of a sheet stands on the same three columns:
+   number / Korean / English; title, introduction, clauses and signature share them.
+   ============================================================ */
+#policy { --pol-cols: 2.25rem minmax(0, 1fr); --pol-gap: 0rem; word-break: keep-all; }    /* the Korean text stays Korean in English mode */
+
+/* document data: one line of facts */
+.pol-meta { display: grid; gap: 1rem; margin: 0 0 2.5rem; }
+.pol-meta > div { display: grid; grid-template-columns: 8.25rem 1fr; column-gap: 1rem; }
+.pol-meta dt { font-size: var(--t-meta); line-height: 1.6; color: var(--gray-light); }
+.pol-meta dd { font-size: var(--t-meta); font-weight: 600; line-height: 1.6; color: var(--ink); }
+.pol-meta small { display: block; font-size: var(--t-note); font-weight: 500; color: var(--gray); }
+
+/* contents and print */
+.pol-toc { display: grid; gap: .5rem; margin: 0 0 2rem; }
+.pol-toc a { display: flex; align-items: center; gap: .9rem; min-height: 50px; padding: .7rem 1.35rem; border-radius: var(--r-pill); background: #fff; font-size: 1rem; font-weight: 600; line-height: 1.4; color: var(--ink); transition: background-color var(--t), color var(--t); }
+.pol-toc .num { flex: 0 0 auto; font-weight: 500; color: var(--gray-light); transition: color var(--t); }
+.pol-toc a:hover, .pol-toc a:hover .num { background: var(--teal-deep); color: #fff; }
+.pol-print { margin: 0 0 2.5rem; }
+.pol-print__btn { min-height: 44px; padding: .55rem 1.3rem; border: 1px solid rgba(13, 89, 101, .38); border-radius: var(--r-pill); background: transparent; font-size: var(--t-meta); font-weight: 600; line-height: 1.4; color: var(--teal-deep); transition: background-color var(--t), border-color var(--t), color var(--t); }
+.pol-print__btn:hover { border-color: var(--teal-deep); background: var(--teal-deep); color: #fff; }
+
+/* the sheet */
+.pol-doc { padding: clamp(2.5rem, 6.5vw, 6.5rem) clamp(1.375rem, 6.5vw, 6.5rem); border-radius: var(--r-lg); background: #fff; }
+.pol-doc + .pol-doc { margin-top: clamp(1.25rem, 2.5vw, 2.5rem); }
+.pol-doc__head { margin: 0 0 clamp(2.25rem, 4vw, 4rem); }
+.pol-doc__code { display: block; margin: 0 0 .6rem; font-size: var(--t-meta); font-weight: 600; line-height: 1.5; color: var(--teal-deep); }
+.pol-doc__title { font-size: var(--t-title); font-weight: 700; line-height: 1.35; letter-spacing: -.02em; color: var(--ink); }
+.pol-doc__title .en { display: block; margin-top: .5rem; font-size: var(--t-body); font-weight: 600; line-height: 1.5; letter-spacing: 0; color: var(--gray); }
+
+/* text */
+.pol-ko, .pol-lead { display: block; font-size: var(--t-body); line-height: 1.8; text-wrap: wrap; color: var(--ink); }    /* pretty and balance put a middle dot at the start of a line */
+#policy .lead { text-wrap: wrap; }
+.pol-en, .pol-lead--en { display: block; font-size: var(--t-meta); line-height: 1.75; text-wrap: pretty; color: var(--gray); word-break: normal; }
+.pol-en { margin-top: .5rem; }
+.pol-lead--en { margin: .75rem 0 0; }
+.pol-lead--en + .pol-list { margin-top: 1.75rem; }
+
+/* clauses; the six responsibilities of F-8 are set like them */
+.pol-list { counter-reset: pol; list-style: none; }
+.pol-list > li, .pol-grid > div { display: grid; grid-template-columns: var(--pol-cols); column-gap: var(--pol-gap); align-items: baseline; }
+.pol-list > li { counter-increment: pol; }
+.pol-list > li + li { margin-top: clamp(1.75rem, 2.4vw, 2.25rem); }
+.pol-list > li::before { content: counter(pol, decimal-leading-zero); }
+.pol-list > li::before, .pol-grid .num { font-size: var(--t-meta); font-weight: 500; line-height: 1.8; color: var(--gray-light); }
+.pol-list > li > *, .pol-grid > div > :not(.num) { grid-column: 2; }
+.pol-grid { margin: 2.25rem 0; }
+.pol-grid > div + div { margin-top: 1rem; }
+.pol-grid .pol-ko { font-weight: 600; }
+.pol-grid .pol-en { margin-top: .1rem; }
+.pol-sub { margin-top: 1.25rem; list-style: none; }
+.pol-sub li + li { margin-top: .75rem; }
+.pol-sub .pol-ko { position: relative; padding-left: 1.1rem; }
+.pol-sub .pol-ko::before { content: ''; position: absolute; top: .8em; left: .2rem; width: 4px; height: 4px; border-radius: 50%; background: var(--gray-light); print-color-adjust: exact; }
+.pol-sub .pol-en { margin-top: .1rem; padding-left: 1.1rem; }
+
+/* signature */
+.pol-sign { margin-top: clamp(3.5rem, 6vw, 6rem); color: var(--gray); }
+.pol-sign__date { max-width: 15.5rem; margin: 0 0 2rem; font-size: var(--t-meta); line-height: 1.7; }
+.pol-sign__cos { display: flex; flex-wrap: wrap; gap: 1.25rem 3.5rem; }
+.pol-sign__co { font-size: var(--t-body); font-weight: 700; line-height: 1.5; color: var(--ink); }
+.pol-sign__co-en, .pol-sign__ceo-en { font-size: var(--t-meta); line-height: 1.6; }
+.pol-sign__rule { display: block; height: 1px; margin: 1.75rem 0 1.5rem; background: var(--line); print-color-adjust: exact; }
+.pol-sign__ceo { font-size: var(--t-deck); font-weight: 700; line-height: 1.5; color: var(--ink); }
+
+@media (min-width: 641px) {
+    .pol-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1.5rem 2.5rem; }
+    .pol-meta > div { display: block; }
+    .pol-toc { display: flex; flex-wrap: wrap; }
+    .pol-print { display: flex; justify-content: flex-end; }
+    .pol-sign__date { max-width: none; }
+}
+
+/* the print button stands at the end of the section head */
+@media (min-width: 900px) {
+    #policy .section__head { margin: 0; padding-right: 15rem; }
+    .pol-print { margin: -44px 0 var(--head-gap); }
+}
+
+/* wide screens and paper: three columns */
+@media (min-width: 1025px), print {
+    #policy { --pol-no: 2.5rem; --pol-cols: var(--pol-no) minmax(0, 1fr) minmax(0, 1fr); --pol-gap: clamp(1.25rem, 2vw, 2rem); }
+    .pol-meta { margin-bottom: 3.5rem; }
+    .pol-doc__head, .pol-doc__body, .pol-sign { display: grid; grid-template-columns: var(--pol-cols); column-gap: var(--pol-gap); }
+    .pol-doc__code, .pol-doc__title, .pol-sign, .pol-doc__body > :not(.pol-lead) { grid-column: 1 / -1; }
+    .pol-doc__code { padding-left: calc(var(--pol-no) + var(--pol-gap)); }
+    .pol-doc__title { display: grid; grid-template-columns: var(--pol-cols); column-gap: var(--pol-gap); align-items: baseline; }
+    .pol-doc__title::before { content: ''; }
+    .pol-doc__title .en { margin: 0; font-size: var(--t-deck); }
+    .pol-lead { grid-column: 2; }
+    .pol-lead--en { grid-column: 3; margin: 0; padding-top: .1rem; }
+    .pol-list > li > .pol-en, .pol-grid > div > .pol-en { grid-column: 3; margin-top: 0; }
+    .pol-list > li > .pol-sub { grid-column: 2 / -1; }
+    .pol-sub li { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--pol-gap); align-items: baseline; }
+    .pol-sub .pol-en { margin-top: 0; padding-left: 0; }
+    .pol-sign__date { grid-column: 2; }
+    .pol-sign > :not(.pol-sign__date) { grid-column: 3; }
+    .pol-sign__cos { grid-row: 1; }
+}
+
+/* paper: every policy on its own page, Korean and English side by side */
+@media print {
+    body.print-policy :is(.nav, .hero, .kpi, .about, .section:not(#policy), .stats-dark, .footer, .back-top, .loading) { display: none !important; }
+    .pol-toc, .pol-print { display: none; }
+    #policy { --pol-no: 1.4rem; --pol-cols: var(--pol-no) minmax(0, 1fr) minmax(0, 1.12fr); --pol-gap: .9rem; padding: 0; background: none; }
+    #policy > .container { max-width: none; padding: 0; }
+    #policy .section__head { margin: 0 0 .9rem; padding: 0; }
+    #policy .section__head .eyebrow { margin: 0; font-size: .6875rem; }
+    #policy .section__head h2 { margin: 0; font-size: 1.375rem; }
+    #policy .section__head .lead { font-size: .75rem; }
+    .pol-meta { display: flex; flex-wrap: nowrap; justify-content: space-between; gap: 1rem; margin: 0 0 1.4rem; }
+    .pol-meta > div { display: block; }
+    .pol-meta :is(dt, dd, small) { font-size: .6875rem; line-height: 1.45; }
+    .pol-doc { padding: 0; border-radius: 0; }
+    .pol-doc + .pol-doc { margin: 0; break-before: page; }
+    .pol-doc__head { margin: 0 0 1rem; break-after: avoid; }
+    .pol-doc__code { margin: 0 0 .15rem; font-size: .75rem; }
+    .pol-doc__title { font-size: 1.0625rem; }
+    .pol-doc__title .en { font-size: .875rem; }
+    .pol-ko, .pol-lead { font-size: .75rem; line-height: 1.55; }
+    .pol-en, .pol-lead--en, .pol-list > li::before, .pol-grid .num, .pol-sign__date, .pol-sign__co-en, .pol-sign__ceo-en { font-size: .6875rem; line-height: 1.5; }
+    .pol-list > li, .pol-grid > div, .pol-sign { break-inside: avoid; }
+    .pol-list > li + li { margin-top: .6rem; }
+    .pol-grid { margin: 1.25rem 0; }
+    .pol-grid > div + div { margin-top: .35rem; }
+    .pol-sub { margin-top: .35rem; }
+    .pol-sub li { grid-template-columns: 1fr 1.12fr; }
+    .pol-sub li + li { margin-top: .1rem; }
+    .pol-sign { margin-top: 1.6rem; }
+    .pol-sign__date { max-width: 11.5rem; }
+    .pol-sign__co, .pol-sign__ceo { font-size: .875rem; }
+    .pol-sign__cos { gap: .5rem 1.75rem; }
+    .pol-sign__rule { margin: .8rem 0 .6rem; }
+}
+
+/* ==================== careers ==================== */
+/* ============================================================
+   CAREERS — two doors to the job sites, then the application form as the one strong block
+   ============================================================ */
+.careers-portal { display: grid; gap: 1.5rem; padding: clamp(1.75rem, 3.6vw, 3.5rem) clamp(1.5rem, 4vw, 4rem); border-radius: var(--r-lg); background: #fff; color: var(--ink); transition: background-color .35s var(--ease); }
+.careers-portal + .careers-portal { margin-top: .75rem; }
+.careers-portal:hover { background: #D7E9EA; background: color-mix(in srgb, var(--teal) 17%, #fff); }
+.careers-portal h3 { font-size: clamp(1.375rem, 2vw, 1.875rem); font-weight: 700; line-height: 1.25; letter-spacing: -.02em; }
+.careers-portal p { margin-top: .6rem; line-height: 1.6; color: var(--gray); }
+.careers-portal__state { display: grid; gap: .35rem; justify-items: start; }
+.careers-portal__badge { font-size: var(--t-body); font-weight: 600; color: var(--gray); }
+.careers-portal__cta { display: inline-flex; align-items: center; gap: .6rem; font-size: var(--t-body); font-weight: 700; line-height: 1.5; color: var(--teal-deep); }
+.careers-portal__cta .i { width: 1.25em; height: 1.25em; transition: transform .35s var(--ease); }
+.careers-portal:hover .careers-portal__cta .i { transform: translate(2px, -2px); }
+
+.contact-application { display: grid; gap: 1.75rem; margin-top: clamp(2.5rem, 4vw, 4rem); padding: clamp(2rem, 4.6vw, 4.5rem) clamp(1.5rem, 4vw, 4rem); border-radius: var(--r-lg); background: var(--teal-deep); color: #fff; }
+.contact-application__eyebrow { display: block; margin: 0 0 .5rem; font-size: var(--t-meta); font-weight: 600; line-height: 1.5; color: var(--on-dark-soft); }
+.contact-application h3 { font-size: clamp(2rem, 3.6vw, 3.25rem); font-weight: 700; line-height: 1.25; letter-spacing: -.025em; }
+.contact-application p { max-width: 34em; margin-top: .75rem; line-height: 1.6; color: var(--on-dark-soft); }
+.contact-application__download { min-height: 54px; padding-inline: clamp(1rem, 2vw, 1.75rem); background: #fff; color: var(--teal-deep); }
+.contact-application__download:hover { background: var(--bg-alt); }
+.contact-application__download:focus-visible { outline-color: #fff; border-radius: var(--r-pill); }
+.contact-application__download .i { width: 1.2em; height: 1.2em; }
+
+@media (min-width: 900px) {
+    .careers-portal, .contact-application { grid-template-columns: minmax(0, 1fr) auto; column-gap: 3rem; align-items: end; }
+    .careers-portal__state { justify-items: end; }
+    .contact-application { align-items: center; }
+}
+
+/* ==================== contact ==================== */
+/* CONTACT: the three addresses are the section. The heading stands beside them, the three mail services below them. */
+#contact { padding: var(--sec-s) 0; }
+.contact-panel .lane { display: block; margin: 0 0 .75rem; font-size: var(--t-body); font-weight: 500; color: var(--gray); }
+.contact-panel__addr { display: grid; justify-items: start; gap: clamp(.25rem, .8vw, .75rem); margin: 0 0 clamp(2.5rem, 4.4vw, 4rem); }
+.contact-panel__addr a { position: relative; padding: .12em 0 .16em; font-size: clamp(1.5rem, 3.6vw, 3.5rem); font-weight: 600; line-height: 1.3; letter-spacing: -.035em; white-space: nowrap; color: var(--ink); transition: color .5s var(--ease); }
+.contact-panel__addr a:is(:hover, :focus-visible) { color: var(--teal-deep); }
+
+/* a fine line, drawn slowly from the first letter to the last; it leaves to the right */
+.contact-panel__addr a::after { content: ''; position: absolute; left: 0; right: 0; bottom: .1em; height: 2px; background: var(--teal); transform: scaleX(0); transform-origin: 100% 50%; transition: transform 1s var(--ease-move); }
+.contact-panel__addr a:is(:hover, :focus-visible)::after { transform: scaleX(1); transform-origin: 0 50%; }
+html[data-motion="off"] .contact-panel__addr a::after { transition: none; }
+
+.mailpick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.mailpick__card { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: .75rem; align-items: center; min-height: 50px; padding: 1rem 1.25rem; border-radius: var(--r-card); background: var(--bg-alt); color: var(--ink); transition: background-color .5s var(--ease), color .5s var(--ease); }
+.mailpick__name { font-size: var(--t-body); font-weight: 600; line-height: 1.45; }
+.mailpick__desc { grid-column: 1; font-size: var(--t-meta); line-height: 1.45; color: var(--gray); transition: color .5s var(--ease); }
+.mailpick__arrow { grid-area: 1 / 2 / 3; width: 18px; height: 18px; color: var(--teal-deep); transition: color .5s var(--ease); }
+.mailpick__card:is(:hover, :focus-visible) { background: var(--teal-deep); color: #fff; }
+.mailpick__card:is(:hover, :focus-visible) :is(.mailpick__desc, .mailpick__arrow) { color: #fff; }
+.mailpick__card:focus-visible { border-radius: var(--r-card); }
+
+@media (min-width: 1100px) {
+    #contact .container { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: clamp(2rem, 4vw, 4rem); }
+}
+@media (max-width: 760px) {
+    .contact-panel__addr a { padding: .3em 0; }
+    .mailpick { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+}
+
+/* ==================== directions ==================== */
+/* DIRECTIONS: two offices, a large map and the words beside it; the second one is mirrored. The position fix is js/sections.js. */
+#directions { padding: var(--sec-s) 0; }
+.directions { display: grid; gap: clamp(4rem, 8vw, 8rem); }
+.direction { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: clamp(2.5rem, 6vw, 6.5rem); align-items: center; }
+.direction:nth-child(even) { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+.direction:nth-child(even) .direction__place { order: 2; }
+
+.direction__map { position: relative; aspect-ratio: 4 / 3; max-height: 640px; width: 100%; overflow: hidden; border-radius: var(--r-lg); background: #E4EBED; }
+.direction__map iframe { position: absolute; inset: 0; display: block; width: 100%; height: 100%; border: 0; filter: saturate(.72); }
+.direction__coord { margin: .8rem 0 0; font-size: var(--t-meta); line-height: 1.5; color: var(--gray); }
+
+.direction__info h3 { margin: 0 0 .9rem; font-size: clamp(1.75rem, 3vw, 2.75rem); font-weight: 700; line-height: 1.2; letter-spacing: -.025em; color: var(--ink); }
+.direction__addr { max-width: 24em; font-size: clamp(1.25rem, 1.6vw, 1.5rem); font-weight: 500; line-height: 1.5; letter-spacing: -.01em; color: var(--ink); text-wrap: balance; }
+.direction__lines { display: grid; gap: .25rem; margin: clamp(1.5rem, 2.4vw, 2.25rem) 0; }
+.direction__lines > div { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); align-items: baseline; }
+.direction__lines dt { font-size: var(--t-meta); color: var(--gray-light); }
+.direction__lines dd { display: grid; justify-items: start; font-size: var(--t-deck); font-weight: 600; line-height: 44px; color: var(--ink); }
+.direction__lines a { text-decoration: underline transparent 1px; text-underline-offset: 6px; transition: color var(--t), text-decoration-color .5s var(--ease); }
+.direction__lines a:is(:hover, :focus-visible) { color: var(--teal-deep); text-decoration-color: currentColor; }
+.direction__hours { font-size: var(--t-body); color: var(--gray); }
+.direction__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 1.75rem; }
+.direction__route-btn { background: var(--teal-deep); color: #fff; }
+.direction__route-btn:hover { background: var(--ink); }
+
+/* the position fix: two hairlines run over a pale cover and cross where the pin is, a ring closes there, everything goes */
+.direction__fix, .direction__fix > * { position: absolute; pointer-events: none; }
+.direction__fix { inset: 0; }
+.direction__cover { inset: 0; background: #E4EBED; }
+.direction__lat { left: 0; right: 0; top: 50%; height: 1px; background: var(--teal); }
+.direction__lon { top: 0; bottom: 0; left: 50%; width: 1px; background: var(--teal); }
+.direction__ring { top: 50%; left: 50%; width: 56px; height: 56px; margin: -27.5px 0 0 -27.5px; fill: none; stroke: var(--teal); stroke-width: 1.5; }
+
+@media (max-width: 900px) {
+    .direction, .direction:nth-child(even) { grid-template-columns: minmax(0, 1fr); row-gap: 1.75rem; }
+    .direction:nth-child(even) .direction__place { order: 0; }
+}
+@media (max-width: 640px) {
+    .direction__map { aspect-ratio: 1; }
+    .direction__actions .btn { flex: 1 1 auto; }
+}
+@media print {
+    .direction__fix { display: none; }
+    .direction__route-btn { border-color: var(--line); background: none; color: var(--ink); }
+    .contact-application { padding: 1.5rem 0 0; background: none; color: var(--ink); }
+    .contact-application :is(p, .contact-application__eyebrow) { color: var(--gray); }
+}
+
+/* ==================== footer ==================== */
+/* Footer: the ship sails away into the sunset (js/sections.js), the words stand on the dark water */
+.footer { position: relative; display: flex; align-items: flex-end; min-height: max(112svh, 58rem); padding: 60svh 0 clamp(1.5rem, 3.4svh, 2.5rem); overflow: hidden; background: #071D22; color: var(--on-dark); font-size: var(--t-meta); line-height: 1.6; }
+.footer .sea-still { object-position: 54% 39%; }
+.footer .sea-box::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgb(4 22 30 / .88) 0, rgb(4 22 30 / .76) 32%, rgb(4 22 30 / .52) 45%, rgb(4 22 30 / 0) 57%); }
+.footer .container { position: relative; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 3.4fr); gap: 2.5rem clamp(2rem, 5vw, 6rem); }
+.footer__logo { display: flex; gap: 1rem; margin-bottom: 1.4rem; }
+.footer__logo img { width: 56px; height: 56px; }
+.footer__tagline { max-width: 25em; line-height: 1.7; }
+.footer__grid { display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: clamp(1.5rem, 3vw, 3rem); }
+.footer h4 { margin-bottom: .7rem; font-size: var(--t-note); font-weight: 600; line-height: 1.6; color: var(--on-dark-soft); }
+.footer__grid div > a { display: block; width: fit-content; padding: .25rem 0; }
+.footer__grid a:hover { text-decoration: underline; text-underline-offset: .3em; }
+.footer a:focus-visible { outline-color: #fff; }
+.footer__row { display: flex; align-items: baseline; gap: .9rem; padding: .25rem 0; font-variant-numeric: tabular-nums; }
+.footer__k { flex: 0 0 3.25rem; font-size: var(--t-note); font-weight: 600; color: var(--on-dark-soft); }
+/* the right end stays free for the button that leads back to the top */
+.footer__bottom { grid-column: 1 / -1; padding: 1.25rem 4rem 0 0; border-top: 1px solid rgb(255 255 255 / .3); font-size: var(--t-note); color: var(--on-dark-soft); }
+.footer__bottom small { font-size: inherit; }
+.footer__aliases { margin-top: .3rem; }
+body.lang-en :is(.footer__ko, .footer__aliases) { display: none; }
+
+@media (max-width: 1100px) {
+    .footer .container { grid-template-columns: minmax(0, 1fr) minmax(0, 3.4fr); }
+}
+@media (max-width: 900px) {
+    .footer { min-height: 70rem; }
+    .footer .container { grid-template-columns: 1fr; gap: 2rem; }
+    .footer__top { display: flex; align-items: center; gap: 1.5rem; }
+    .footer__logo { flex: none; margin: 0; }
+}
+/* upright screens: sky, ship and sea take the first screen, the words begin below the ship */
+@media (max-aspect-ratio: 1/1) {
+    .footer { min-height: 100svh; padding-top: 48svh; }
+    .footer .sea-box { bottom: auto; height: 100svh; }
+    .footer .sea-still { object-position: 50% 26%; }
+    .footer .sea-box::after { background: linear-gradient(0deg, #071D22 0, rgb(4 22 30 / .84) 34%, rgb(4 22 30 / .66) 50%, rgb(4 22 30 / 0) 62%); }
+}
+@media (max-width: 640px) {
+    .footer__top { flex-direction: column; align-items: flex-start; gap: 1.1rem; }
+    .footer__logo img { width: 48px; height: 48px; }
+    .footer__grid { grid-template-columns: 1fr 1fr; gap: 1.75rem 1.25rem; }
+    .footer__grid > :last-child { grid-column: 1 / -1; }
+}
+@media (pointer: coarse) {
+    .footer__grid a { display: inline-flex; align-items: center; min-height: 44px; }
+    .footer__grid div > a { display: flex; padding: 0; }
+    .footer__row { padding: 0; min-height: 2rem; }
+}
+
+@media print {
+    .footer { display: block; min-height: 0; padding: 1.5rem 0 0; background: none; color: var(--ink); }
+    .footer .sea-box, .footer__logo { display: none; }
+    .footer .container { display: block; }
+    .footer__grid, .footer__bottom { margin-top: 1rem; }
+    :is(.footer h4, .footer__k, .footer__bottom) { color: var(--gray); }
+    .footer__bottom { border-color: var(--line); }
+}

@@ -6,24 +6,30 @@
       "ko": "기술관리",
       "en": "Technical Management"
     },
+    "team": {
+      "ko": "공무팀 · 서울 본사",
+      "en": "Marine Technical Team · Seoul"
+    },
     "description": {
-      "ko": "정비, 검사, 수리, 예비품 조달을 체계적으로 관리하여 선박의 안전성과 운항 효율을 높입니다.",
-      "en": "We manage maintenance, surveys, repairs, and spare parts systematically to improve vessel safety and operational efficiency."
+      "ko": "정비부터 검사·수리·조달까지 일괄 관리",
+      "en": "From maintenance to surveys, repairs and supplies"
     },
     "features": {
       "ko": [
-        "정기 정비 및 수리 계획 수립",
-        "선급 검사 및 관련 인증 관리",
-        "예비품 및 소모품 조달 관리",
-        "건조기 수리 및 긴급 수리 대응",
-        "성능 모니터링 및 최적화 컨설팅"
+        "정비·수리 계획",
+        "선급 검사·인증",
+        "입거 수리·선박 개조·긴급 수리",
+        "기부속·선용품 조달",
+        "에너지효율(SEEMP·EEXI·CII)",
+        "선비 예산·선주 보고"
       ],
       "en": [
         "Planned maintenance & repair",
-        "Class survey & certification",
-        "Spares & consumables procurement",
-        "Dry-docking & emergency repair",
-        "Performance monitoring & optimization"
+        "Class surveys & certification",
+        "Dry docking, conversion, urgent repairs",
+        "Spare parts & stores",
+        "Energy efficiency (SEEMP, EEXI, CII)",
+        "Budget & owner reports"
       ]
     },
     "image": "services/technical.webp"
@@ -35,24 +41,30 @@
       "ko": "선원관리",
       "en": "Crew Management"
     },
+    "team": {
+      "ko": "해상인사팀 · 부산사무소",
+      "en": "Crew Management Team · Busan"
+    },
     "description": {
-      "ko": "숙련된 선원 채용부터 교육, 배치까지 전문적인 인력 관리 서비스를 제공합니다. 국제 기준에 부합하는 역량 있는 선원을 확보하여 안전하고 효율적인 선박 운항을 지원합니다.",
-      "en": "Professional crew management from recruitment to training and deployment, supporting safe and efficient vessel operation with internationally competent crews."
+      "ko": "채용부터 교육·배승·급여까지 일괄 관리",
+      "en": "From recruitment to training, crewing and payroll"
     },
     "features": {
       "ko": [
-        "선원 채용 및 선발 관리",
-        "STCW 규정에 따른 교육 훈련",
-        "승선 배치 및 교대 계획 수립",
-        "선원 복리후생 및 급여 관리",
-        "의료 지원 및 응급상황 대응"
+        "선원 채용·선발",
+        "STCW 교육훈련",
+        "배승·교대 계획",
+        "급여·복리후생",
+        "의료·응급 지원",
+        "고충처리·정신건강"
       ],
       "en": [
         "Recruitment & selection",
-        "STCW-compliant training",
-        "Deployment & rotation planning",
-        "Welfare & payroll",
-        "Medical & emergency support"
+        "STCW training",
+        "Crewing & crew change",
+        "Payroll & welfare",
+        "Medical & emergency support",
+        "Complaints & mental health"
       ]
     },
     "image": "services/crew_management.webp"
@@ -61,27 +73,33 @@
     "id": "shqe",
     "icon": "shield-alt",
     "name": {
-      "ko": "SHQE (안전·보건·품질·환경)",
-      "en": "SHQE (Safety · Health · Quality · Environment)"
+      "ko": "안전품질관리(SHQE)",
+      "en": "Safety & Quality (SHQE)"
+    },
+    "team": {
+      "ko": "안전품질팀 · 서울 본사",
+      "en": "Safety & Quality Team · Seoul"
     },
     "description": {
-      "ko": "ISM·ISPS·MLC 및 ISO 기준을 바탕으로 안전·보건·품질·환경(SHQE) 통합 관리 체계를 운영합니다.",
-      "en": "We operate an integrated SHQE (Safety, Health, Quality, Environment) management system based on ISM, ISPS, MLC, and ISO standards."
+      "ko": "ISM·ISPS·MLC·ISO 통합 운영",
+      "en": "ISM, ISPS, MLC and ISO in one system"
     },
     "features": {
       "ko": [
-        "ISM·ISPS·MLC 절차 관리",
-        "ISO 9001·14001·45001 SHQE 통합 운영",
-        "PSC·Vetting 검사 준비",
-        "부적합사항 개선조치 관리",
-        "선박별 안전·환경 교육 및 점검"
+        "안전관리 절차·사이버 보안",
+        "PSC·RightShip·선급 검사 대비",
+        "위험성평가·Near Miss·변경관리",
+        "방선·동승 점검",
+        "부적합 시정조치",
+        "선내 교육·훈련"
       ],
       "en": [
-        "ISM·ISPS·MLC procedure management",
-        "ISO 9001·14001·45001 integrated SHQE",
-        "PSC·Vetting inspection preparation",
-        "Corrective action management",
-        "Vessel-specific safety & environmental training"
+        "Safety procedures & cyber security",
+        "PSC, RightShip & class readiness",
+        "Risk assessment, Near Miss, MOC",
+        "Ship visits & riding inspections",
+        "Corrective action",
+        "Training & drills on board"
       ]
     },
     "image": "services/vetting.webp"
@@ -91,26 +109,32 @@
     "icon": "hammer",
     "name": {
       "ko": "신조선 감리 및 인수",
-      "en": "Newbuilding Supervision"
+      "en": "Newbuilding Supervision & Delivery"
+    },
+    "team": {
+      "ko": "벌크선 3척 감리 중 · 2027년 인도 예정",
+      "en": "3 bulk carriers · Delivery 2027"
     },
     "description": {
-      "ko": "신조선 프로젝트의 전 과정을 감독하고 품질 보증을 위한 전문 기술 자문을 제공합니다. 설계 검토부터 최종 인도까지 모든 단계에서 고객의 이익을 대변합니다.",
-      "en": "End-to-end supervision of newbuilding projects with expert quality assurance, representing client interests from design review to final delivery."
+      "ko": "2002년부터 케미컬 탱커·벌크선 신조선 감리 수행",
+      "en": "Chemical tanker and bulk carrier newbuildings since 2002"
     },
     "features": {
       "ko": [
-        "설계 도면 검토 및 승인",
-        "건조 과정 모니터링 및 품질 관리",
-        "시운전 및 성능 시험 참관",
-        "인도 전 최종 검사 및 문제점 해결",
-        "보증 기간 중 기술 지원"
+        "도면 검토·승인",
+        "건조 공정·품질 점검",
+        "시운전·성능 시험 입회",
+        "인도 전 최종 검사",
+        "보증 기간 기술 지원",
+        "중고선 인수 전 검선"
       ],
       "en": [
         "Plan review & approval",
-        "Construction monitoring & QC",
-        "Sea trial attendance",
-        "Pre-delivery inspection",
-        "Warranty technical support"
+        "Construction & quality checks",
+        "Sea trials & performance tests",
+        "Final inspection before delivery",
+        "Support in the warranty period",
+        "Pre-purchase inspection"
       ]
     },
     "image": "services/new_building.webp"

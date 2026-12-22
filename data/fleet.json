@@ -13,27 +13,24 @@
         "ko": "벌크선 관리",
         "en": "Bulk Carrier Management"
       },
-      "image": "fleet/bulk_capesize.png",
+      "image": "fleet/sj-colombo-side.webp",
+      "imageAlt": { "ko": "크레인 4기를 갖춘 벌크선 SJ COLOMBO 우현 측면", "en": "Bulk carrier SJ COLOMBO with four cranes, starboard side" },
       "description": {
-        "ko": "대형 Cape급 벌크선부터 Handy급 벌크선까지, 선종별 운항 특성과 화물 특성을 고려한 안정적인 선박관리 서비스를 제공합니다.",
-        "en": "From large Cape-class to Handy-class bulk carriers, we provide stable ship management services tailored to each vessel's operational and cargo characteristics."
+        "ko": "Capesize · Ultramax · Supramax",
+        "en": "Capesize · Ultramax · Supramax"
       },
       "features": {
         "ko": [
-          "선적·양하 작업 리스크 사전 검토",
-          "항만별 입출항 제한사항 및 운항 조건 검토",
-          "Cargo hold, Hatch cover, Ballast system 관리",
-          "선체 구조 및 화물 손상 예방",
-          "Port stay 최적화 및 운항 효율 관리",
-          "PSC, RightShip, Class inspection 대응"
+          "선적·양하 리스크 검토",
+          "항만 입출항 조건 검토",
+          "화물창·해치커버·선박평형수 관리",
+          "PSC·RightShip·선급 검사 대응"
         ],
         "en": [
-          "Pre-assessment of loading & discharging risks",
-          "Port-specific entry/exit and operational restriction reviews",
-          "Cargo hold, hatch cover & ballast system management",
-          "Hull structure & cargo damage prevention",
-          "Port stay optimization & operational efficiency",
-          "PSC, RightShip & Class inspection readiness"
+          "Loading & discharging risk review",
+          "Port entry & operating conditions",
+          "Holds, hatch covers & ballast water",
+          "PSC, RightShip & class"
         ]
       }
     },
@@ -43,27 +40,24 @@
         "ko": "자동차운반선 관리",
         "en": "PCC / PCTC Management"
       },
-      "image": "fleet/car_carrier_green.png",
+      "image": "fleet/ah-shin-side.webp",
+      "imageAlt": { "ko": "선측 램프를 갖춘 자동차운반선 AH SHIN 우현 측면", "en": "Car carrier AH SHIN with a side ramp, starboard side" },
       "description": {
-        "ko": "자동차운반선의 화물 특성, 램프 운용, 고박 안전, 전기차 화재 리스크를 반영한 전문 관리체계를 운영합니다.",
-        "en": "We operate a specialized management system for car carriers, addressing cargo characteristics, ramp operation, lashing safety, and EV fire risks."
+        "ko": "적재능력 4,000~7,500대급",
+        "en": "About 4,000 to 7,500 car units"
       },
       "features": {
         "ko": [
-          "차량 및 중량화물 적재 안전관리",
-          "Electric Vehicle 화재 대응절차 관리",
-          "Rampway, Deck, Lashing point 손상 예방",
-          "특수화물 선적 전 Risk Assessment 지원",
-          "Deck height, Ramp SWL, Cargo flow 사전 검토",
-          "PSC, Flag, Class 및 Vetting 대응 선박관리"
+          "램프·갑판·고박장치 관리",
+          "전기차 화재 대응",
+          "특수화물 위험성평가",
+          "PSC·기국·선급·Vetting 대응"
         ],
         "en": [
-          "Vehicle & heavy cargo loading safety",
-          "Electric Vehicle fire response procedures",
-          "Rampway, deck & lashing point damage prevention",
-          "Pre-loading Risk Assessment for special cargo",
-          "Deck height, Ramp SWL & cargo flow pre-review",
-          "PSC, Flag, Class & Vetting compliance management"
+          "Ramps, decks & lashing gear",
+          "EV fire response",
+          "Special cargo risk assessment",
+          "PSC, flag, class & vetting"
         ]
       }
     }
@@ -79,12 +73,21 @@
       "class": "DNV"
     },
     {
+      "name": "GMT ASTRO",
+      "owner": "SAMJOO MARITIME CO., LTD.",
+      "type": "PCC",
+      "flag": "PANAMA",
+      "dwt": 16101,
+      "built": "1987-10",
+      "class": "DNV"
+    },
+    {
       "name": "HAE SHIN",
       "owner": "SAMJOO MARITIME CO., LTD.",
       "type": "PCC",
       "flag": "PANAMA",
       "dwt": 17183,
-      "built": "1993-09",
+      "built": "1994-01",
       "class": "DNV"
     },
     {
@@ -115,29 +118,29 @@
       "class": "NK"
     },
     {
-      "name": "GMT ASTRO",
-      "owner": "SAMJOO MARITIME CO., LTD.",
-      "type": "PCC",
-      "flag": "PANAMA",
-      "dwt": 16101,
-      "built": "1986-05",
-      "class": "DNV"
-    },
-    {
       "name": "G POSEIDON",
       "owner": "GMT",
       "type": "PCTC",
       "flag": "PANAMA",
-      "dwt": 28365,
-      "built": "2010-06",
+      "dwt": 27003,
+      "built": "2011-03",
       "class": "DNV"
+    },
+    {
+      "name": "BT TREVIA",
+      "owner": "DAEBO L&S",
+      "type": "BULK",
+      "flag": "PANAMA",
+      "dwt": 63582,
+      "built": "2016-11",
+      "class": "KR"
     },
     {
       "name": "SJ ASIA",
       "owner": "SAMJOO MARITIME CO., LTD.",
       "type": "BULK",
       "flag": "KOREA",
-      "dwt": 174674,
+      "dwt": 177477,
       "built": "2005-07",
       "class": "KR"
     },
@@ -147,7 +150,7 @@
       "type": "BULK",
       "flag": "KOREA",
       "dwt": 55940,
-      "built": "2010-02",
+      "built": "2008-11",
       "class": "KR"
     },
     {
@@ -160,21 +163,12 @@
       "class": "KR"
     },
     {
-      "name": "DAEBO GLADSTONE",
-      "owner": "DAEBO L&S",
+      "name": "SJ GLORY",
+      "owner": "SAMJOO MARINE CO., LTD.",
       "type": "BULK",
-      "flag": "PANAMA",
-      "dwt": 81399,
-      "built": "2013-01",
-      "class": "KR"
-    },
-    {
-      "name": "BT TREVIA",
-      "owner": "DAEBO L&S",
-      "type": "BULK",
-      "flag": "PANAMA",
-      "dwt": 63582,
-      "built": "2016-11",
+      "flag": "KOREA",
+      "dwt": 180120,
+      "built": "2010-02",
       "class": "KR"
     }
   ],

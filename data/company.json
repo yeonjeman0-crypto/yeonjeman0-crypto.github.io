@@ -1,6 +1,6 @@
 {
   "name": {
-    "ko": "SAMJOO SM CO., LTD. / DORIKO LIMITED",
+    "ko": "삼주에스엠(주) / (주)도리코",
     "en": "SAMJOO SM CO., LTD. / DORIKO LIMITED"
   },
   "tagline": {
@@ -12,8 +12,8 @@
     "en": "Beyond Management. Built on Trust."
   },
   "description": {
-    "ko": "현장 중심의 안전관리와 기술지원으로 관리 선박의 안정 운항을 지원합니다.",
-    "en": "We support stable vessel operations through field-driven safety management and technical support."
+    "ko": "자동차운반선 7척·벌크선 5척 선박관리, 신조\u00a0벌크선\u00a03척\u00a0감리",
+    "en": "Managing 7 car carriers and 5 bulk carriers, supervising 3 bulk carrier newbuildings"
   },
   "ceo": {
     "name": {
@@ -26,27 +26,27 @@
     },
     "pullquote": {
       "ko": "선박을 관리하는 회사를 넘어, 선박의 안전성과 운항 신뢰성을 책임지는 파트너가 되겠습니다.",
-      "en": "Beyond managing vessels — a partner accountable for the safety and operational reliability of every ship."
+      "en": "We aim to be more than a ship manager: a partner accountable for the safety and operational reliability of every vessel."
     },
     "message": {
       "ko": [
         "SAMJOO SM CO., LTD.와 DORIKO LIMITED는 선박관리의 본질인 안전운항, 기술관리, 선원관리, 품질경영을 바탕으로 고객 선주사의 안정적인 해상운송을 지원하는 선박관리 전문기업입니다.",
-        "해운 산업은 국제 규제 강화, 친환경 운항 요구, 디지털 전환, 선원 관리 환경 변화 등 빠르게 변화하고 있습니다. 이러한 환경 속에서 당사는 현장 중심의 관리 체계와 국제 기준에 부합하는 안전품질 시스템을 기반으로 벌크선과 자동차운반선의 안정적인 운항을 위해 최선을 다하고 있습니다.",
-        "당사는 선박과 육상 조직의 긴밀한 소통, 체계적인 기술 지원, 선제적인 리스크 관리, 지속적인 개선 활동을 통해 고객에게 실질적인 가치를 제공하겠습니다.",
-        "앞으로도 당사는 축적된 경험과 전문성을 바탕으로 안전하고 신뢰받는 선박관리 서비스를 제공하며, 지속 가능한 해운 산업의 발전에 기여하겠습니다.",
+        "해운 산업의 여건은 국제 규제 강화, 친환경 운항 요구, 디지털 전환, 선원 수급 환경의 변화로 빠르게 달라지고 있습니다. 이러한 환경 속에서 현장 중심의 관리 체계와 국제 기준에 부합하는 안전품질 시스템을 기반으로 벌크선과 자동차운반선의 안정적인 운항을 위해 최선을 다하고 있습니다.",
+        "선박과 육상 조직의 긴밀한 소통, 체계적인 기술 지원, 선제적인 리스크 관리, 지속적인 개선 활동을 통해 고객에게 실질적인 가치를 제공하겠습니다.",
+        "앞으로도 축적된 경험과 전문성을 바탕으로 안전하고 신뢰받는 선박관리 서비스를 제공하며, 지속 가능한 해운 산업의 발전에 기여하겠습니다.",
         "감사합니다."
       ],
       "en": [
-        "SAMJOO SM CO., LTD. and DORIKO LIMITED provide ship management services supporting the stable maritime transportation of shipowner clients through safe navigation, technical management, crew management, and quality assurance.",
-        "The shipping industry is rapidly evolving — driven by stricter international regulations, growing demand for eco-friendly operations, digital transformation, and shifts in the crew management landscape. We commit ourselves to the safe and stable operation of bulk carriers and PCTCs through a field-driven management system and a safety & quality framework aligned with international standards.",
-        "Through close communication between ship and shore, systematic technical support, proactive risk management, and continuous improvement, we deliver tangible value to our clients.",
-        "Going forward, we will continue to provide safe and trustworthy ship management services built on accumulated experience and expertise, contributing to the sustainable advancement of the maritime industry.",
+        "SAMJOO SM CO., LTD. and DORIKO LIMITED are specialist ship management companies. We support reliable sea transport for our shipowner clients through the fundamentals of ship management: safe operation, technical management, crew management and quality management.",
+        "The shipping industry is changing quickly, with stricter international regulations, demand for environmentally sound operation, digitalization and a changing crewing environment. We are committed to the safe and stable operation of bulk carriers and car carriers through hands-on management and a safety and quality system that meets international standards.",
+        "Through close communication between ship and shore, systematic technical support, proactive risk management and continual improvement, we will deliver tangible value to our clients.",
+        "We will continue to provide safe and dependable ship management services based on our experience and expertise, and contribute to the sustainable development of the shipping industry.",
         "Thank you."
       ]
     }
   },
   "kpi": [
-    { "value": "12", "labelEn": "Vessels Under Management", "labelKo": "관리 선박", "desc": "벌크선 5척 · PCTC 7척", "descEn": "5 Bulkers · 7 PCTCs" },
+    { "value": "12", "labelEn": "Vessels Under Management", "labelKo": "관리 선박", "desc": "벌크선 5척 · PCC/PCTC 7척", "descEn": "5 Bulkers · 7 PCC/PCTCs" },
     { "value": "5/7", "labelEn": "Fleet Composition", "labelKo": "선종 구성", "desc": "벌크선 5척 · PCC/PCTC 7척", "descEn": "5 Bulkers · 7 PCC/PCTCs" },
     { "value": "ISM", "labelEn": "Safety Management", "labelKo": "안전관리", "desc": "ISM 기반 안전품질 운영", "descEn": "ISM-based safety operations" },
     { "value": "ISO", "labelEn": "SHQE System", "labelKo": "안전·보건·품질·환경", "desc": "ISO 9001 · 14001 · 45001", "descEn": "ISO 9001 · 14001 · 45001" },
@@ -57,24 +57,24 @@
       "id": "seoul",
       "name": { "ko": "서울 본사", "en": "Seoul Headquarters" },
       "address": {
-        "ko": "서울특별시 중구 서소문로 89, 순화빌딩 9층",
-        "en": "Soonhwa Bldg. 9F, 89 Seosomun-ro, Jung-gu, Seoul, Korea"
+        "ko": "서울특별시 중구 서소문로 89, 순화빌딩 9층 909호",
+        "en": "Room 909, 9th Fl., Soonhwa Bldg., 89 Seosomun-ro, Jung-gu, Seoul, Republic of Korea"
       },
       "mapQuery": "서울 중구 서소문로 89 순화빌딩",
       "tel": "+82-2-2021-7400",
       "fax": "+82-2-757-5642",
       "emails": ["samjoosm@samjoosm.com", "smt@doriko.com", "doriko@doriko.com"],
       "hours": {
-        "ko": "평일 09:00 - 18:00 · 24시간 응급상황 지원",
-        "en": "Weekdays 09:00 - 18:00 · 24/7 Emergency Support"
+        "ko": "평일 09:00~18:00 · 24시간 비상 대응",
+        "en": "Weekdays 09:00 - 18:00 (KST) · 24/7 emergency support"
       }
     },
     {
       "id": "busan",
-      "name": { "ko": "부산 사무소", "en": "Busan Office" },
+      "name": { "ko": "부산사무소", "en": "Busan Office" },
       "address": {
         "ko": "부산광역시 중구 중앙대로 102, 6층 607호 (중앙동, 팬오션빌딩)",
-        "en": "607, 6F, Panocean Bldg, 102, Jungang-daero, Jung-gu, Busan, Republic of Korea"
+        "en": "Room 607, 6th Fl., Pan Ocean Bldg., 102 Jungang-daero, Jung-gu, Busan, Republic of Korea"
       },
       "formerAddress": {
         "ko": "부산광역시 동구 중앙대로180번길 6-12, DK빌딩 6층",
@@ -86,8 +86,8 @@
       "fax": "+82-51-441-8906",
       "emails": ["samjoosm@samjoosm.com", "smt@doriko.com", "doriko@doriko.com"],
       "hours": {
-        "ko": "평일 09:00 - 18:00 · 24시간 응급상황 지원",
-        "en": "Weekdays 09:00 - 18:00 · 24/7 Emergency Support"
+        "ko": "평일 09:00~18:00 · 24시간 비상 대응",
+        "en": "Weekdays 09:00 - 18:00 (KST) · 24/7 emergency support"
       }
     }
   ]

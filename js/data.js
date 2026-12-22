@@ -5,7 +5,7 @@
 window.SAMJOO_DATA = {
   "company": {
     "name": {
-      "ko": "SAMJOO SM CO., LTD. / DORIKO LIMITED",
+      "ko": "삼주에스엠(주) / (주)도리코",
       "en": "SAMJOO SM CO., LTD. / DORIKO LIMITED"
     },
     "tagline": {
@@ -17,8 +17,8 @@ window.SAMJOO_DATA = {
       "en": "Beyond Management. Built on Trust."
     },
     "description": {
-      "ko": "현장 중심의 안전관리와 기술지원으로 관리 선박의 안정 운항을 지원합니다.",
-      "en": "We support stable vessel operations through field-driven safety management and technical support."
+      "ko": "자동차운반선 7척·벌크선 5척 선박관리, 신조 벌크선 3척 감리",
+      "en": "Managing 7 car carriers and 5 bulk carriers, supervising 3 bulk carrier newbuildings"
     },
     "ceo": {
       "name": {
@@ -31,21 +31,21 @@ window.SAMJOO_DATA = {
       },
       "pullquote": {
         "ko": "선박을 관리하는 회사를 넘어, 선박의 안전성과 운항 신뢰성을 책임지는 파트너가 되겠습니다.",
-        "en": "Beyond managing vessels — a partner accountable for the safety and operational reliability of every ship."
+        "en": "We aim to be more than a ship manager: a partner accountable for the safety and operational reliability of every vessel."
       },
       "message": {
         "ko": [
           "SAMJOO SM CO., LTD.와 DORIKO LIMITED는 선박관리의 본질인 안전운항, 기술관리, 선원관리, 품질경영을 바탕으로 고객 선주사의 안정적인 해상운송을 지원하는 선박관리 전문기업입니다.",
-          "해운 산업은 국제 규제 강화, 친환경 운항 요구, 디지털 전환, 선원 관리 환경 변화 등 빠르게 변화하고 있습니다. 이러한 환경 속에서 당사는 현장 중심의 관리 체계와 국제 기준에 부합하는 안전품질 시스템을 기반으로 벌크선과 자동차운반선의 안정적인 운항을 위해 최선을 다하고 있습니다.",
-          "당사는 선박과 육상 조직의 긴밀한 소통, 체계적인 기술 지원, 선제적인 리스크 관리, 지속적인 개선 활동을 통해 고객에게 실질적인 가치를 제공하겠습니다.",
-          "앞으로도 당사는 축적된 경험과 전문성을 바탕으로 안전하고 신뢰받는 선박관리 서비스를 제공하며, 지속 가능한 해운 산업의 발전에 기여하겠습니다.",
+          "해운 산업의 여건은 국제 규제 강화, 친환경 운항 요구, 디지털 전환, 선원 수급 환경의 변화로 빠르게 달라지고 있습니다. 이러한 환경 속에서 현장 중심의 관리 체계와 국제 기준에 부합하는 안전품질 시스템을 기반으로 벌크선과 자동차운반선의 안정적인 운항을 위해 최선을 다하고 있습니다.",
+          "선박과 육상 조직의 긴밀한 소통, 체계적인 기술 지원, 선제적인 리스크 관리, 지속적인 개선 활동을 통해 고객에게 실질적인 가치를 제공하겠습니다.",
+          "앞으로도 축적된 경험과 전문성을 바탕으로 안전하고 신뢰받는 선박관리 서비스를 제공하며, 지속 가능한 해운 산업의 발전에 기여하겠습니다.",
           "감사합니다."
         ],
         "en": [
-          "SAMJOO SM CO., LTD. and DORIKO LIMITED provide ship management services supporting the stable maritime transportation of shipowner clients through safe navigation, technical management, crew management, and quality assurance.",
-          "The shipping industry is rapidly evolving — driven by stricter international regulations, growing demand for eco-friendly operations, digital transformation, and shifts in the crew management landscape. We commit ourselves to the safe and stable operation of bulk carriers and PCTCs through a field-driven management system and a safety & quality framework aligned with international standards.",
-          "Through close communication between ship and shore, systematic technical support, proactive risk management, and continuous improvement, we deliver tangible value to our clients.",
-          "Going forward, we will continue to provide safe and trustworthy ship management services built on accumulated experience and expertise, contributing to the sustainable advancement of the maritime industry.",
+          "SAMJOO SM CO., LTD. and DORIKO LIMITED are specialist ship management companies. We support reliable sea transport for our shipowner clients through the fundamentals of ship management: safe operation, technical management, crew management and quality management.",
+          "The shipping industry is changing quickly, with stricter international regulations, demand for environmentally sound operation, digitalization and a changing crewing environment. We are committed to the safe and stable operation of bulk carriers and car carriers through hands-on management and a safety and quality system that meets international standards.",
+          "Through close communication between ship and shore, systematic technical support, proactive risk management and continual improvement, we will deliver tangible value to our clients.",
+          "We will continue to provide safe and dependable ship management services based on our experience and expertise, and contribute to the sustainable development of the shipping industry.",
           "Thank you."
         ]
       }
@@ -55,8 +55,8 @@ window.SAMJOO_DATA = {
         "value": "12",
         "labelEn": "Vessels Under Management",
         "labelKo": "관리 선박",
-        "desc": "벌크선 5척 · PCTC 7척",
-        "descEn": "5 Bulkers · 7 PCTCs"
+        "desc": "벌크선 5척 · PCC/PCTC 7척",
+        "descEn": "5 Bulkers · 7 PCC/PCTCs"
       },
       {
         "value": "5/7",
@@ -95,8 +95,8 @@ window.SAMJOO_DATA = {
           "en": "Seoul Headquarters"
         },
         "address": {
-          "ko": "서울특별시 중구 서소문로 89, 순화빌딩 9층",
-          "en": "Soonhwa Bldg. 9F, 89 Seosomun-ro, Jung-gu, Seoul, Korea"
+          "ko": "서울특별시 중구 서소문로 89, 순화빌딩 9층 909호",
+          "en": "Room 909, 9th Fl., Soonhwa Bldg., 89 Seosomun-ro, Jung-gu, Seoul, Republic of Korea"
         },
         "mapQuery": "서울 중구 서소문로 89 순화빌딩",
         "tel": "+82-2-2021-7400",
@@ -107,19 +107,19 @@ window.SAMJOO_DATA = {
           "doriko@doriko.com"
         ],
         "hours": {
-          "ko": "평일 09:00 - 18:00 · 24시간 응급상황 지원",
-          "en": "Weekdays 09:00 - 18:00 · 24/7 Emergency Support"
+          "ko": "평일 09:00~18:00 · 24시간 비상 대응",
+          "en": "Weekdays 09:00 - 18:00 (KST) · 24/7 emergency support"
         }
       },
       {
         "id": "busan",
         "name": {
-          "ko": "부산 사무소",
+          "ko": "부산사무소",
           "en": "Busan Office"
         },
         "address": {
           "ko": "부산광역시 중구 중앙대로 102, 6층 607호 (중앙동, 팬오션빌딩)",
-          "en": "607, 6F, Panocean Bldg, 102, Jungang-daero, Jung-gu, Busan, Republic of Korea"
+          "en": "Room 607, 6th Fl., Pan Ocean Bldg., 102 Jungang-daero, Jung-gu, Busan, Republic of Korea"
         },
         "formerAddress": {
           "ko": "부산광역시 동구 중앙대로180번길 6-12, DK빌딩 6층",
@@ -135,8 +135,8 @@ window.SAMJOO_DATA = {
           "doriko@doriko.com"
         ],
         "hours": {
-          "ko": "평일 09:00 - 18:00 · 24시간 응급상황 지원",
-          "en": "Weekdays 09:00 - 18:00 · 24/7 Emergency Support"
+          "ko": "평일 09:00~18:00 · 24시간 비상 대응",
+          "en": "Weekdays 09:00 - 18:00 (KST) · 24/7 emergency support"
         }
       }
     ]
@@ -156,27 +156,27 @@ window.SAMJOO_DATA = {
           "ko": "벌크선 관리",
           "en": "Bulk Carrier Management"
         },
-        "image": "fleet/bulk_capesize.png",
+        "image": "fleet/sj-colombo-side.webp",
+        "imageAlt": {
+          "ko": "크레인 4기를 갖춘 벌크선 SJ COLOMBO 우현 측면",
+          "en": "Bulk carrier SJ COLOMBO with four cranes, starboard side"
+        },
         "description": {
-          "ko": "대형 Cape급 벌크선부터 Handy급 벌크선까지, 선종별 운항 특성과 화물 특성을 고려한 안정적인 선박관리 서비스를 제공합니다.",
-          "en": "From large Cape-class to Handy-class bulk carriers, we provide stable ship management services tailored to each vessel's operational and cargo characteristics."
+          "ko": "Capesize · Ultramax · Supramax",
+          "en": "Capesize · Ultramax · Supramax"
         },
         "features": {
           "ko": [
-            "선적·양하 작업 리스크 사전 검토",
-            "항만별 입출항 제한사항 및 운항 조건 검토",
-            "Cargo hold, Hatch cover, Ballast system 관리",
-            "선체 구조 및 화물 손상 예방",
-            "Port stay 최적화 및 운항 효율 관리",
-            "PSC, RightShip, Class inspection 대응"
+            "선적·양하 리스크 검토",
+            "항만 입출항 조건 검토",
+            "화물창·해치커버·선박평형수 관리",
+            "PSC·RightShip·선급 검사 대응"
           ],
           "en": [
-            "Pre-assessment of loading & discharging risks",
-            "Port-specific entry/exit and operational restriction reviews",
-            "Cargo hold, hatch cover & ballast system management",
-            "Hull structure & cargo damage prevention",
-            "Port stay optimization & operational efficiency",
-            "PSC, RightShip & Class inspection readiness"
+            "Loading & discharging risk review",
+            "Port entry & operating conditions",
+            "Holds, hatch covers & ballast water",
+            "PSC, RightShip & class"
           ]
         }
       },
@@ -186,27 +186,27 @@ window.SAMJOO_DATA = {
           "ko": "자동차운반선 관리",
           "en": "PCC / PCTC Management"
         },
-        "image": "fleet/car_carrier_green.png",
+        "image": "fleet/ah-shin-side.webp",
+        "imageAlt": {
+          "ko": "선측 램프를 갖춘 자동차운반선 AH SHIN 우현 측면",
+          "en": "Car carrier AH SHIN with a side ramp, starboard side"
+        },
         "description": {
-          "ko": "자동차운반선의 화물 특성, 램프 운용, 고박 안전, 전기차 화재 리스크를 반영한 전문 관리체계를 운영합니다.",
-          "en": "We operate a specialized management system for car carriers, addressing cargo characteristics, ramp operation, lashing safety, and EV fire risks."
+          "ko": "적재능력 4,000~7,500대급",
+          "en": "About 4,000 to 7,500 car units"
         },
         "features": {
           "ko": [
-            "차량 및 중량화물 적재 안전관리",
-            "Electric Vehicle 화재 대응절차 관리",
-            "Rampway, Deck, Lashing point 손상 예방",
-            "특수화물 선적 전 Risk Assessment 지원",
-            "Deck height, Ramp SWL, Cargo flow 사전 검토",
-            "PSC, Flag, Class 및 Vetting 대응 선박관리"
+            "램프·갑판·고박장치 관리",
+            "전기차 화재 대응",
+            "특수화물 위험성평가",
+            "PSC·기국·선급·Vetting 대응"
           ],
           "en": [
-            "Vehicle & heavy cargo loading safety",
-            "Electric Vehicle fire response procedures",
-            "Rampway, deck & lashing point damage prevention",
-            "Pre-loading Risk Assessment for special cargo",
-            "Deck height, Ramp SWL & cargo flow pre-review",
-            "PSC, Flag, Class & Vetting compliance management"
+            "Ramps, decks & lashing gear",
+            "EV fire response",
+            "Special cargo risk assessment",
+            "PSC, flag, class & vetting"
           ]
         }
       }
@@ -222,12 +222,21 @@ window.SAMJOO_DATA = {
         "class": "DNV"
       },
       {
+        "name": "GMT ASTRO",
+        "owner": "SAMJOO MARITIME CO., LTD.",
+        "type": "PCC",
+        "flag": "PANAMA",
+        "dwt": 16101,
+        "built": "1987-10",
+        "class": "DNV"
+      },
+      {
         "name": "HAE SHIN",
         "owner": "SAMJOO MARITIME CO., LTD.",
         "type": "PCC",
         "flag": "PANAMA",
         "dwt": 17183,
-        "built": "1993-09",
+        "built": "1994-01",
         "class": "DNV"
       },
       {
@@ -258,29 +267,29 @@ window.SAMJOO_DATA = {
         "class": "NK"
       },
       {
-        "name": "GMT ASTRO",
-        "owner": "SAMJOO MARITIME CO., LTD.",
-        "type": "PCC",
-        "flag": "PANAMA",
-        "dwt": 16101,
-        "built": "1986-05",
-        "class": "DNV"
-      },
-      {
         "name": "G POSEIDON",
         "owner": "GMT",
         "type": "PCTC",
         "flag": "PANAMA",
-        "dwt": 28365,
-        "built": "2010-06",
+        "dwt": 27003,
+        "built": "2011-03",
         "class": "DNV"
+      },
+      {
+        "name": "BT TREVIA",
+        "owner": "DAEBO L&S",
+        "type": "BULK",
+        "flag": "PANAMA",
+        "dwt": 63582,
+        "built": "2016-11",
+        "class": "KR"
       },
       {
         "name": "SJ ASIA",
         "owner": "SAMJOO MARITIME CO., LTD.",
         "type": "BULK",
         "flag": "KOREA",
-        "dwt": 174674,
+        "dwt": 177477,
         "built": "2005-07",
         "class": "KR"
       },
@@ -290,7 +299,7 @@ window.SAMJOO_DATA = {
         "type": "BULK",
         "flag": "KOREA",
         "dwt": 55940,
-        "built": "2010-02",
+        "built": "2008-11",
         "class": "KR"
       },
       {
@@ -303,21 +312,12 @@ window.SAMJOO_DATA = {
         "class": "KR"
       },
       {
-        "name": "DAEBO GLADSTONE",
-        "owner": "DAEBO L&S",
+        "name": "SJ GLORY",
+        "owner": "SAMJOO MARINE CO., LTD.",
         "type": "BULK",
-        "flag": "PANAMA",
-        "dwt": 81399,
-        "built": "2013-01",
-        "class": "KR"
-      },
-      {
-        "name": "BT TREVIA",
-        "owner": "DAEBO L&S",
-        "type": "BULK",
-        "flag": "PANAMA",
-        "dwt": 63582,
-        "built": "2016-11",
+        "flag": "KOREA",
+        "dwt": 180120,
+        "built": "2010-02",
         "class": "KR"
       }
     ],
@@ -331,119 +331,143 @@ window.SAMJOO_DATA = {
   "services": [
     {
       "id": "technical",
-      "image": "services/technical.webp",
       "icon": "tools",
       "name": {
         "ko": "기술관리",
         "en": "Technical Management"
       },
+      "team": {
+        "ko": "공무팀 · 서울 본사",
+        "en": "Marine Technical Team · Seoul"
+      },
       "description": {
-        "ko": "정비, 검사, 수리, 예비품 조달을 체계적으로 관리하여 선박의 안전성과 운항 효율을 높입니다.",
-        "en": "We manage maintenance, surveys, repairs, and spare parts systematically to improve vessel safety and operational efficiency."
+        "ko": "정비부터 검사·수리·조달까지 일괄 관리",
+        "en": "From maintenance to surveys, repairs and supplies"
       },
       "features": {
         "ko": [
-          "정기 정비 및 수리 계획 수립",
-          "선급 검사 및 관련 인증 관리",
-          "예비품 및 소모품 조달 관리",
-          "건조기 수리 및 긴급 수리 대응",
-          "성능 모니터링 및 최적화 컨설팅"
+          "정비·수리 계획",
+          "선급 검사·인증",
+          "입거 수리·선박 개조·긴급 수리",
+          "기부속·선용품 조달",
+          "에너지효율(SEEMP·EEXI·CII)",
+          "선비 예산·선주 보고"
         ],
         "en": [
           "Planned maintenance & repair",
-          "Class survey & certification",
-          "Spares & consumables procurement",
-          "Dry-docking & emergency repair",
-          "Performance monitoring & optimization"
+          "Class surveys & certification",
+          "Dry docking, conversion, urgent repairs",
+          "Spare parts & stores",
+          "Energy efficiency (SEEMP, EEXI, CII)",
+          "Budget & owner reports"
         ]
-      }
+      },
+      "image": "services/technical.webp"
     },
     {
       "id": "crew",
-      "image": "services/crew_management.webp",
       "icon": "users",
       "name": {
         "ko": "선원관리",
         "en": "Crew Management"
       },
+      "team": {
+        "ko": "해상인사팀 · 부산사무소",
+        "en": "Crew Management Team · Busan"
+      },
       "description": {
-        "ko": "숙련된 선원 채용부터 교육, 배치까지 전문적인 인력 관리 서비스를 제공합니다. 국제 기준에 부합하는 역량 있는 선원을 확보하여 안전하고 효율적인 선박 운항을 지원합니다.",
-        "en": "Professional crew management from recruitment to training and deployment, supporting safe and efficient vessel operation with internationally competent crews."
+        "ko": "채용부터 교육·배승·급여까지 일괄 관리",
+        "en": "From recruitment to training, crewing and payroll"
       },
       "features": {
         "ko": [
-          "선원 채용 및 선발 관리",
-          "STCW 규정에 따른 교육 훈련",
-          "승선 배치 및 교대 계획 수립",
-          "선원 복리후생 및 급여 관리",
-          "의료 지원 및 응급상황 대응"
+          "선원 채용·선발",
+          "STCW 교육훈련",
+          "배승·교대 계획",
+          "급여·복리후생",
+          "의료·응급 지원",
+          "고충처리·정신건강"
         ],
         "en": [
           "Recruitment & selection",
-          "STCW-compliant training",
-          "Deployment & rotation planning",
-          "Welfare & payroll",
-          "Medical & emergency support"
+          "STCW training",
+          "Crewing & crew change",
+          "Payroll & welfare",
+          "Medical & emergency support",
+          "Complaints & mental health"
         ]
-      }
+      },
+      "image": "services/crew_management.webp"
     },
     {
       "id": "shqe",
-      "image": "services/vetting.webp",
       "icon": "shield-alt",
       "name": {
-        "ko": "SHQE (안전·보건·품질·환경)",
-        "en": "SHQE (Safety · Health · Quality · Environment)"
+        "ko": "안전품질관리(SHQE)",
+        "en": "Safety & Quality (SHQE)"
+      },
+      "team": {
+        "ko": "안전품질팀 · 서울 본사",
+        "en": "Safety & Quality Team · Seoul"
       },
       "description": {
-        "ko": "ISM·ISPS·MLC 및 ISO 기준을 바탕으로 안전·보건·품질·환경(SHQE) 통합 관리 체계를 운영합니다.",
-        "en": "We operate an integrated SHQE (Safety, Health, Quality, Environment) management system based on ISM, ISPS, MLC, and ISO standards."
+        "ko": "ISM·ISPS·MLC·ISO 통합 운영",
+        "en": "ISM, ISPS, MLC and ISO in one system"
       },
       "features": {
         "ko": [
-          "ISM·ISPS·MLC 절차 관리",
-          "ISO 9001·14001·45001 SHQE 통합 운영",
-          "PSC·Vetting 검사 준비",
-          "부적합사항 개선조치 관리",
-          "선박별 안전·환경 교육 및 점검"
+          "안전관리 절차·사이버 보안",
+          "PSC·RightShip·선급 검사 대비",
+          "위험성평가·Near Miss·변경관리",
+          "방선·동승 점검",
+          "부적합 시정조치",
+          "선내 교육·훈련"
         ],
         "en": [
-          "ISM·ISPS·MLC procedure management",
-          "ISO 9001·14001·45001 integrated SHQE",
-          "PSC·Vetting inspection preparation",
-          "Corrective action management",
-          "Vessel-specific safety & environmental training"
+          "Safety procedures & cyber security",
+          "PSC, RightShip & class readiness",
+          "Risk assessment, Near Miss, MOC",
+          "Ship visits & riding inspections",
+          "Corrective action",
+          "Training & drills on board"
         ]
-      }
+      },
+      "image": "services/vetting.webp"
     },
     {
       "id": "newbuilding",
-      "image": "services/new_building.webp",
       "icon": "hammer",
       "name": {
         "ko": "신조선 감리 및 인수",
-        "en": "Newbuilding Supervision"
+        "en": "Newbuilding Supervision & Delivery"
+      },
+      "team": {
+        "ko": "벌크선 3척 감리 중 · 2027년 인도 예정",
+        "en": "3 bulk carriers · Delivery 2027"
       },
       "description": {
-        "ko": "신조선 프로젝트의 전 과정을 감독하고 품질 보증을 위한 전문 기술 자문을 제공합니다. 설계 검토부터 최종 인도까지 모든 단계에서 고객의 이익을 대변합니다.",
-        "en": "End-to-end supervision of newbuilding projects with expert quality assurance, representing client interests from design review to final delivery."
+        "ko": "2002년부터 케미컬 탱커·벌크선 신조선 감리 수행",
+        "en": "Chemical tanker and bulk carrier newbuildings since 2002"
       },
       "features": {
         "ko": [
-          "설계 도면 검토 및 승인",
-          "건조 과정 모니터링 및 품질 관리",
-          "시운전 및 성능 시험 참관",
-          "인도 전 최종 검사 및 문제점 해결",
-          "보증 기간 중 기술 지원"
+          "도면 검토·승인",
+          "건조 공정·품질 점검",
+          "시운전·성능 시험 입회",
+          "인도 전 최종 검사",
+          "보증 기간 기술 지원",
+          "중고선 인수 전 검선"
         ],
         "en": [
           "Plan review & approval",
-          "Construction monitoring & QC",
-          "Sea trial attendance",
-          "Pre-delivery inspection",
-          "Warranty technical support"
+          "Construction & quality checks",
+          "Sea trials & performance tests",
+          "Final inspection before delivery",
+          "Support in the warranty period",
+          "Pre-purchase inspection"
         ]
-      }
+      },
+      "image": "services/new_building.webp"
     }
   ],
   "organization": {
@@ -502,7 +526,7 @@ window.SAMJOO_DATA = {
         },
         "division": "smd",
         "location": {
-          "ko": "부산 사무소",
+          "ko": "부산사무소",
           "en": "Busan Office"
         }
       },
@@ -522,42 +546,37 @@ window.SAMJOO_DATA = {
   },
   "history": [
     {
-      "year": {
-        "ko": "현재",
-        "en": "PRESENT"
-      },
-      "title": {
-        "ko": "전 관리 선박 스타링크 설치 완료",
-        "en": "Starlink Installation Completed Across the Managed Fleet"
-      },
-      "desc": {
-        "ko": "선내 인터넷 이용을 위한 스타링크(Starlink)를 전 관리 선박에 설치 완료",
-        "en": "Completed installation of Starlink across all managed vessels to support onboard internet access"
-      },
-      "completed": true,
-      "highlight": true
-    },
-    {
       "year": "2027",
       "title": {
         "ko": "신조 벌크선 3척 인도 예정",
-        "en": "Delivery of Three New Bulk Carriers Planned"
+        "en": "Three New Bulk Carriers to Be Delivered"
       },
       "desc": {
-        "ko": "SJ DUET, SJ EVER, SJ FORTUNE의 2027년 인도 예정. 현재 건조 감리 및 기술관리를 수행하며 선대 편입을 준비 중",
-        "en": "SJ DUET, SJ EVER and SJ FORTUNE are scheduled for delivery in 2027. Construction supervision and technical management are underway in preparation for fleet entry"
+        "ko": "SJ DUET · SJ EVER · SJ FORTUNE",
+        "en": "SJ DUET · SJ EVER · SJ FORTUNE"
       },
       "planned": true
+    },
+    {
+      "year": "2026.12",
+      "title": {
+        "ko": "SJ GLORY 관리 개시",
+        "en": "SJ GLORY under Management"
+      },
+      "desc": {
+        "ko": "180,120 DWT Capesize 벌크선",
+        "en": "180,120 DWT Capesize bulk carrier"
+      }
     },
     {
       "year": "2026.10",
       "title": {
         "ko": "삼주에스엠 ISO 통합인증 취득",
-        "en": "SAMJOO SM Obtains Integrated ISO Certification"
+        "en": "Integrated ISO Certification for SAMJOO SM"
       },
       "desc": {
-        "ko": "삼주에스엠(주), 한국선급(KR) 인증 취득(2026.10.26) — 선박관리 및 안전관리 서비스",
-        "en": "SAMJOO SM CO., LTD. obtained the following certifications from Korean Register (KR) on October 26, 2026, for ship management and safety management services."
+        "ko": "한국선급(KR), 2026.10.26",
+        "en": "Korean Register (KR), October 26, 2026"
       },
       "standards": [
         {
@@ -581,118 +600,149 @@ window.SAMJOO_DATA = {
             "en": "Occupational health and safety management"
           }
         }
-      ],
-      "completed": true
+      ]
+    },
+    {
+      "year": "2026.08",
+      "title": {
+        "ko": "전 관리 선박 스타링크 설치 완료",
+        "en": "Starlink Installed on All Managed Vessels"
+      },
+      "desc": {
+        "ko": "선내 인터넷, 2026.08 기준",
+        "en": "Internet on board, as of August 2026"
+      }
     },
     {
       "year": "2026.04.15",
       "title": {
-        "ko": "통합경영시스템 회사 방침 개정·시행",
-        "en": "Revised Integrated Management Policies Implemented"
+        "ko": "회사 방침 개정·시행",
+        "en": "Revised Corporate Policies"
       },
       "desc": {
-        "ko": "주 매뉴얼 MM-00 Rev. 1.2에 따른 안전·보건·품질·환경보호, 마약·알코올 통제 및 윤리경영 방침 개정·시행",
-        "en": "Implemented revised safety, health, quality and environmental protection, drug and alcohol control, and ethical management policies under Main Manual MM-00 Rev. 1.2"
+        "ko": "안전·보건·품질·환경, 마약·알코올, 윤리경영(MM-00)",
+        "en": "Safety, health, quality and environment, drug and alcohol, ethics (MM-00)"
       }
     },
     {
       "year": "2026.04",
       "title": {
         "ko": "SAMJOO MARITIME 자회사 편입",
-        "en": "Incorporated as Subsidiary of SAMJOO MARITIME"
+        "en": "Subsidiaries of SAMJOO MARITIME"
       },
       "desc": {
-        "ko": "2026년 4월 15일부로 SAMJOO SM CO., LTD. 및 DORIKO LIMITED가 SAMJOO MARITIME의 자회사로 편입",
-        "en": "Effective April 15, 2026, SAMJOO SM CO., LTD. and DORIKO LIMITED incorporated as subsidiaries of SAMJOO MARITIME"
+        "ko": "SAMJOO SM CO., LTD. · DORIKO LIMITED, 2026.04.15",
+        "en": "SAMJOO SM CO., LTD. · DORIKO LIMITED, April 15, 2026"
+      }
+    },
+    {
+      "year": "2024",
+      "title": {
+        "ko": "벌크선 2척 관리 개시",
+        "en": "Two Bulk Carriers under Management"
       },
-      "highlight": true
+      "desc": {
+        "ko": "중고선 인수",
+        "en": "Second-hand vessels taken over"
+      }
     },
     {
       "year": "2023-2024",
       "title": {
-        "ko": "ESG 경영 체계 완성",
-        "en": "ESG Management Framework Established"
+        "ko": "ESG 관리 체계 수립",
+        "en": "ESG Management Framework"
       },
       "desc": {
-        "ko": "ESG 프레임워크 구축 완료, PSC 검사 맞춤형 프로그램 개발, 선종별 특화 안전교육 시행",
-        "en": "Completed ESG framework, developed PSC tailored programs, implemented vessel-specific safety training"
+        "ko": "PSC 대비 프로그램, 선종별 안전교육",
+        "en": "PSC preparation programs, safety training by ship type"
+      }
+    },
+    {
+      "year": "2022.09",
+      "title": {
+        "ko": "삼주에스엠 설립",
+        "en": "SAMJOO SM CO., LTD. Founded"
+      },
+      "desc": {
+        "ko": "2022.09.08",
+        "en": "September 8, 2022"
       }
     },
     {
       "year": "2020-2021",
       "title": {
-        "ko": "혁신 기술 도입 및 사업 확장",
-        "en": "Technology Innovation & Business Expansion"
+        "ko": "자동차운반선 5척 관리 개시",
+        "en": "Five Car Carriers under Management"
       },
       "desc": {
-        "ko": "로봇 선체 청소 시스템(HULLWIPER) 도입, 중고 벌크선 및 PCTC 관리 서비스 확대",
-        "en": "Introduced HULLWIPER robotic hull cleaning system, expanded second-hand bulker and PCTC management services"
+        "ko": "중고선 인수(2021), 로봇 선체 청소 HullWiper 도입(2020)",
+        "en": "Second-hand vessels taken over (2021), HullWiper robotic hull cleaning (2020)"
       }
     },
     {
       "year": "2015",
       "title": {
-        "ko": "자체 선박관리 소프트웨어 개발",
-        "en": "Proprietary Ship Management Software Developed"
+        "ko": "선박관리 소프트웨어 개발",
+        "en": "Ship Management Software Developed"
       },
       "desc": {
-        "ko": "독자적 선박관리 소프트웨어 'VAS' 개발 및 시스템화 완료",
-        "en": "Completed development and systematization of proprietary ship management software 'VAS'"
+        "ko": "VAS",
+        "en": "VAS"
       }
     },
     {
       "year": "2009",
       "title": {
-        "ko": "대규모 신조선 프로젝트 수행",
-        "en": "Large-scale Newbuilding Project"
+        "ko": "케미컬 탱커 8척 신조선 감리",
+        "en": "Eight Chemical Tanker Newbuildings Supervised"
       },
       "desc": {
-        "ko": "13,000 DWT급 케미컬 탱커 8척 신조 감리 및 인수 관리",
-        "en": "Supervised construction and delivery of eight 13,000 DWT chemical tankers"
+        "ko": "13,000 DWT급",
+        "en": "13,000 DWT class"
       }
     },
     {
-      "year": "2005-2008",
+      "year": "2004-2008",
       "title": {
-        "ko": "선박 복구 및 운항 관리",
-        "en": "Vessel Recovery Operations"
+        "ko": "화재·침수 자동차운반선 복원",
+        "en": "Fire- and Flood-Damaged Car Carriers Restored"
       },
       "desc": {
-        "ko": "화재·침수 피해 선박의 성공적인 복구 및 운항 관리 수행",
-        "en": "Successfully restored and managed fire/flood damaged vessels"
+        "ko": "2004년·2007년 복원, 2008년까지 관리",
+        "en": "Restored in 2004 and 2007, managed until 2008"
       }
     },
     {
       "year": "2004",
       "title": {
-        "ko": "선박 개조 프로젝트",
-        "en": "Vessel Conversion Projects"
+        "ko": "벌크선의 시멘트 운반선 개조",
+        "en": "Bulk Carrier Converted into a Cement Carrier"
       },
       "desc": {
-        "ko": "PCC 및 벌크선의 시멘트 운반선 특수 개조 작업 성공적 수행",
-        "en": "Successfully converted PCCs and bulkers into specialized cement carriers"
+        "ko": "11,880 DWT, 공압식 하역장치 탑재",
+        "en": "11,880 DWT, pneumatic discharging system fitted"
       }
     },
     {
       "year": "2002",
       "title": {
-        "ko": "전문 경력의 시작",
-        "en": "Beginning of Expertise"
+        "ko": "케미컬 탱커 신조선 감리",
+        "en": "Chemical Tanker Newbuilding Supervised"
       },
       "desc": {
-        "ko": "케미컬 탱커 신조선 감독 프로젝트를 통한 선박관리 전문성 구축",
-        "en": "Established ship management expertise through chemical tanker newbuilding supervision"
+        "ko": "자동차운반선 내항선 개조 병행",
+        "en": "Car carrier converted for coastal service"
       }
     },
     {
-      "year": "2000",
+      "year": "2000.12",
       "title": {
-        "ko": "선박관리 전문 역량 구축",
-        "en": "Foundation of Ship Management Expertise"
+        "ko": "도리코 설립",
+        "en": "DORIKO LIMITED Founded"
       },
       "desc": {
-        "ko": "선박관리 전문 기업으로 출범, 해운업계 전문 서비스 기반 구축",
-        "en": "Launched as a specialized ship management company"
+        "ko": "2000.12.29",
+        "en": "December 29, 2000"
       }
     }
   ],
@@ -700,34 +750,42 @@ window.SAMJOO_DATA = {
     {
       "code": "DOC-DNV",
       "name": "DOC (DNV)",
-      "labelKo": "ISM Code 적합증서 — DNV 발행",
-      "labelEn": "Document of Compliance — issued by DNV",
+      "labelKo": "ISM Code 안전관리적합증서",
+      "labelEn": "ISM Code Document of Compliance",
       "icon": "file-shield",
       "category": "doc",
       "scope": {
-        "ko": "BULK CARRIER · VEHICLE CARRIER",
-        "en": "BULK CARRIER · VEHICLE CARRIER"
+        "ko": "OTHER CARGO SHIP",
+        "en": "OTHER CARGO SHIP"
       },
       "issuer": "DNV",
       "certNo": "",
       "issued": "",
-      "expires": ""
+      "expires": "",
+      "status": {
+        "ko": "도리코 보유 · 자동차운반선 선대",
+        "en": "Held by DORIKO · Car carrier fleet"
+      }
     },
     {
       "code": "DOC-KR",
       "name": "DOC (KR)",
-      "labelKo": "ISM Code 적합증서 — KR 발행",
-      "labelEn": "Document of Compliance — issued by KR",
+      "labelKo": "ISM Code 안전관리적합증서",
+      "labelEn": "ISM Code Document of Compliance",
       "icon": "file-shield",
       "category": "doc",
       "scope": {
-        "ko": "BULK CARRIER · VEHICLE CARRIER",
-        "en": "BULK CARRIER · VEHICLE CARRIER"
+        "ko": "BULK CARRIER",
+        "en": "BULK CARRIER"
       },
       "issuer": "KR",
       "certNo": "",
       "issued": "",
-      "expires": ""
+      "expires": "",
+      "status": {
+        "ko": "삼주에스엠 보유 · 벌크선 선대",
+        "en": "Held by SAMJOO SM · Bulk carrier fleet"
+      }
     },
     {
       "code": "ISO9001",
@@ -773,7 +831,7 @@ window.SAMJOO_DATA = {
       "code": "ISO45001",
       "name": "ISO 45001:2018",
       "labelKo": "안전보건경영시스템",
-      "labelEn": "Occupational Health & Safety",
+      "labelEn": "Occupational Health & Safety Management System",
       "icon": "hard-hat",
       "category": "iso",
       "scope": {
