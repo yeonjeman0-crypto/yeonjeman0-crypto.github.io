@@ -1,5 +1,6 @@
 /**
- * Fountain pen: draws the ship on the paper at the end of the services (js/sections.js).
+ * Fountain pen: draws the ship on the paper at the end of the services (js/sections.js) and writes the company's logo above her.
+ * When the ink is dry both turn from ink to colour together (css/sections.css).
  *
  *   ShipPen.follow(drawing, { s, from, to, paper, words })   once per frame. s: place on the way of the page; the pen starts at from and is
  *       done before to; paper 0…1: how much of the paper is there; words: element the pen keeps clear of.
@@ -8,6 +9,7 @@
  * images/sections/ship-lines.webp is the drawing and stays what is seen in the end. pen-strokes.json holds the way of the nib in
  * coordinates of that picture (ms since the last point, x, y) and which part of it each stroke is; pen-strokes.webp tells which
  * stroke draws which pixel. Every pixel gets the moment at which the nib is nearest to it; a frame paints only what has become due.
+ * pen-logo.json and pen-logo.webp are the same for the logo, in coordinates of images/brand/samjoo-logo.webp.
  */
 (() => {
     'use strict';
@@ -18,8 +20,11 @@
     const LYING = { file: 'pen-shadow-rest.webp', size: [420, 420], tip: [43.4, 376.6], cm: 13.5 };       // lying on it
     const COME = 1, GO = 1.5;                   // seconds before the first and after the last stroke
     const WET = [0.16, 0.45];                   // the ink dries in two steps
+    const OVER = 0.75;                          // from the ship to the logo
+    const COLOUR = 1.2;                         // seconds from the last stroke to the colours (css: is-coloured); GO is longer
     const STEP = 0.05;                          // of the table of angles, seconds
-    const HURRY = [2.2, 1.2];                    // how much quicker at most while the page moves on; the same on the way to the paper and in a line along the whole ship
+    const PACE = 1.15;                          // of the hand against the times in the files
+    const HURRY = [2.2, 1.2, 3];                 // how much quicker at most while the page moves on; the same on the way to the paper and in a line along the whole ship; in the logo
     const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
     const soft = v => { const t = clamp(v); return t * t * t * (t * (6 * t - 15) + 10); };
     const mix = (a, b, t) => a + (b - a) * t;
@@ -40,20 +45,28 @@
     }
     function load() {
         kit ??= Promise.all([
-            file('pen-strokes.json').then(answer => answer.json()),
-            ...['pen-strokes.webp', 'ship-lines.webp'].map(pixels), ...[PEN.file, SHADOW.file, LYING.file].map(picture),
-        ]).then(([plan, map, lines]) => { files = { ...read(plan), map, lines }; }).catch(() => { broken = true; });
+            ...['pen-strokes.json', 'pen-logo.json'].map(name => file(name).then(answer => answer.json())),
+            ...['pen-strokes.webp', 'ship-lines.webp', 'pen-logo.webp', '../brand/samjoo-logo.webp'].map(pixels), ...[PEN.file, SHADOW.file, LYING.file].map(picture),
+        ]).then(([ship, logo, ...maps]) => { files = read([ship, logo], maps); }).catch(() => { broken = true; });
     }
-    function read({ size, base, strokes, way }) {
-        const n = way.length / 3, t = new Float32Array(n), x = new Float32Array(n), y = new Float32Array(n), air = new Float32Array(n);
-        for (let i = 0, ms = 0; i < n; i++) { ms += way[i * 3]; t[i] = ms / 1000; x[i] = way[i * 3 + 1]; y[i] = way[i * 3 + 2]; }
+    // Both ways one after the other: the points of the logo follow those of the ship, each in the coordinates of its own picture.
+    function read(plans, maps) {
+        const n = plans.reduce((sum, { way }) => sum + way.length / 3, 0), t = new Float32Array(n), x = new Float32Array(n), y = new Float32Array(n), air = new Float32Array(n);
+        const parts = [];
+        let i = 0, ms = 0;
+        plans.forEach(({ size, base, strokes, way }, k) => {
+            const first = i;
+            if (k) ms += OVER * 1000;
+            for (let m = 0; m < way.length; m += 3, i++) { ms += way[m]; t[i] = ms / 1000; x[i] = way[m + 1]; y[i] = way[m + 2]; }
+            parts.push({ size, base, first, last: i - 1, time: ms / 1000, strokes: strokes.map(([a, b]) => [a + first, b + first]), map: maps[k * 2], lines: maps[k * 2 + 1] });
+        });
         // between two strokes the pen is lifted, the higher the wider the jump
-        for (let i = 1; i < strokes.length; i++) {
+        for (const { strokes } of parts) for (let i = 1; i < strokes.length; i++) {
             const a = strokes[i - 1][1], b = strokes[i][0], high = Math.min(1, 0.3 + Math.hypot(x[b] - x[a], y[b] - y[a]) / 500);
             for (let k = a + 1; k < b; k++) air[k] = high * Math.sin(Math.PI * (t[k] - t[a]) / (t[b] - t[a]));
         }
-        const long = strokes.filter(([a, b]) => Math.abs(x[b] - x[a]) > size[0] * 0.8).map(([a, b]) => [t[a], t[b]]);
-        return { size, base, strokes, long, t, x, y, air, last: n - 1, time: t[n - 1] };
+        const [ship] = parts, long = ship.strokes.filter(([a, b]) => Math.abs(x[b] - x[a]) > ship.size[0] * 0.8).map(([a, b]) => [t[a], t[b]]);
+        return { parts, long, t, x, y, air };
     }
 
     /* ---------- one drawing ---------- */
@@ -64,24 +77,29 @@
     const image = ({ file }) => `<img src="${FOLDER}${file}" alt="">`;
 
     function start(drawing, words) {
-        const canvas = document.createElement('canvas');
-        canvas.className = 'services__ink';
+        const logo = drawing.parentElement.querySelector('.services__logo');
+        const inks = [drawing, logo].map((holder, part) => {
+            const canvas = document.createElement('canvas');
+            canvas.className = 'services__ink';
+            return { holder, part, canvas, ink: canvas.getContext('2d') };
+        });
         const line = make('services__line');
         const pen = make('services__pen', image(SHADOW) + image(LYING) + image(PEN));
         pen.style.visibility = 'hidden';
         pen.setAttribute('aria-hidden', 'true');
-        drawing.append(canvas, line);
+        drawing.append(inks[0].canvas, line);
+        logo.append(inks[1].canvas);
         drawing.after(pen);
         leaves.disconnect();
         leaves.observe(drawing);
         const [shadow, lying, body] = pen.children;
-        return { drawing, words, canvas, line, pen, shadow, lying, body, ink: canvas.getContext('2d'), now: -COME, state: 'waiting', rate: 1, speed: 0, still: 0 };
+        return { drawing, logo, words, inks, line, pen, shadow, lying, body, now: -COME, state: 'waiting', rate: PACE, speed: 0, still: 0 };
     }
 
-    // The ink: the drawing in the size of the screen and its pixels in the order in which they are drawn. In portions: the sea goes on meanwhile.
-    function* soak(j) {
-        const { size: [W, H], map, lines, strokes, base, t, x, y } = files;
-        const w = j.canvas.width = Math.round(j.w * j.dots), h = j.canvas.height = Math.round(w * H / W);
+    // The ink: the picture in the size of the screen and its pixels in the order in which they are drawn. In portions: the sea goes on meanwhile.
+    function* soak(j, one) {
+        const { t, x, y } = files, { size: [W, H], map, lines, strokes } = files.parts[one.part];
+        const w = one.canvas.width = Math.round(j.spots[one.part].k * W * j.dots), h = one.canvas.height = Math.round(w * H / W);
         const sheet = document.createElement('canvas');
         const paper = sheet.getContext('2d', { willReadFrequently: true });
         sheet.width = map.width; sheet.height = map.height;
@@ -92,6 +110,11 @@
         paper.imageSmoothingQuality = 'high';
         paper.drawImage(lines, 0, 0, w, h);
         yield;
+        if (one.part) {                                         // the logo in ink
+            paper.globalCompositeOperation = 'source-in';
+            paper.fillStyle = getComputedStyle(one.holder).color;
+            paper.fillRect(0, 0, w, h);
+        }
         const full = paper.getImageData(0, 0, w, h);
         yield;
         const inked = [], due = [], kx = W / w, ky = H / h, cell = map.width / w, near = cell > 1.5 ? [0, -cell / 3, cell / 3] : [0];
@@ -116,21 +139,21 @@
         }
         yield;
         // sorted by the millisecond
-        const starts = new Uint32Array(Math.ceil(files.time * 1000) + 2);
+        const starts = new Uint32Array(Math.ceil(files.parts.at(-1).time * 1000) + 2);
         for (const ms of due) starts[ms + 1]++;
         for (let i = 1; i < starts.length; i++) starts[i] += starts[i - 1];
         const free = starts.slice(), order = new Uint32Array(inked.length);
         due.forEach((ms, i) => { order[free[ms]++] = inked[i]; });
-        Object.assign(j, { full: full.data, order, until: starts, shown: j.ink.createImageData(w, h), done: [0, 0, 0] });
-        j.base = [t[strokes[base][0]], strokes[base]];
+        Object.assign(one, { full: full.data, order, until: starts, shown: one.ink.createImageData(w, h), done: [0, 0, 0] });
     }
     // done: how many pixels are wet, half dry and dry. Only the part of the canvas that changed is written.
-    function paint(j) {
-        const { full, order, until, shown, done } = j, w = j.canvas.width;
+    const paint = j => j.inks.forEach(one => { if (one.done) wet(one, j.now); });
+    function wet(one, now) {
+        const { full, order, until, shown, done } = one, w = one.canvas.width;
         const upto = seconds => until[clamp(Math.floor(seconds * 1000) + 1, 0, until.length - 1)];
         let x0 = w, y0 = Infinity, x1 = -1, y1 = -1;
         [0, ...WET].forEach((age, k) => {
-            const end = j.now - age < 0 ? 0 : upto(j.now - age);
+            const end = now - age < 0 ? 0 : upto(now - age);
             const more = [1.3, 1.12, 1][k], dark = [0.55, 0.8, 1][k];
             for (let i = done[k]; i < end; i++) {
                 const p = order[i], c = p * 4, px = p % w, py = (p - px) / w;
@@ -139,35 +162,39 @@
             }
             done[k] = Math.max(done[k], end);
         });
-        if (x1 >= 0) j.ink.putImageData(shown, 0, 0, x0, y0, x1 - x0 + 1, y1 - y0 + 1);
+        if (x1 >= 0) one.ink.putImageData(shown, 0, 0, x0, y0, x1 - x0 + 1, y1 - y0 + 1);
     }
 
     /* ---------- the way of the pen on this screen ---------- */
     function nib(j, now) {                                      // in pixels of the paper, with the height above it
-        const { t, x, y, air, last, time } = files;
-        const on = (px, py, up) => ({ x: j.left + px * j.k, y: j.top + py * j.k, up });
+        const { t, x, y, air, parts } = files, { last, time } = j, next = parts[1].first;
+        const at = i => { const { left, top, k } = j.spots[Number(i >= next)]; return { x: left + x[i] * k, y: top + y[i] * k }; };
         if (now <= 0) {
-            const q = soft(1 + now / COME), a = on(x[0], y[0], 0);
+            const q = soft(1 + now / COME), a = at(0);
             return { x: a.x + j.come.x * (1 - q), y: a.y + j.come.y * (1 - q), up: 1.7 * (1 - soft((1 + now / COME - 0.45) / 0.55)) };
         }
         if (now >= time) {
-            const q = soft((now - time) / GO), a = on(x[last], y[last], 0);
+            const q = soft((now - time) / GO), a = at(last);
             return { x: mix(a.x, j.rest.x, q), y: mix(a.y, j.rest.y, q) - Math.sin(Math.PI * q) * j.long * 0.06, up: 1.6 * Math.sin(Math.PI * Math.min(1, (now - time) / GO * 0.94)) };
         }
         let k = j.key ?? 0;
         if (t[k] > now) k = 0;
         while (k < last - 1 && t[k + 1] <= now) k++;
         j.key = k;
-        const q = (now - t[k]) / (t[k + 1] - t[k] || 1);
-        return on(mix(x[k], x[k + 1], q), mix(y[k], y[k + 1], q), mix(air[k], air[k + 1], q));
+        const q = (now - t[k]) / (t[k + 1] - t[k] || 1), a = at(k), b = at(k + 1);
+        if (k + 1 === next) { const s = soft(q); return { x: mix(a.x, b.x, s), y: mix(a.y, b.y, s) - Math.sin(Math.PI * s) * j.long * 0.05, up: 1.5 * Math.sin(Math.PI * s) }; }
+        return { x: mix(a.x, b.x, q), y: mix(a.y, b.y, q), up: mix(air[k], air[k + 1], q) };
     }
 
     function* measure(j) {
-        const { drawing, words } = j, sheet = drawing.parentElement;
+        const { drawing, logo, words } = j, sheet = drawing.parentElement;
         const zero = sheet.getBoundingClientRect(), box = drawing.getBoundingClientRect(), index = sheet.parentElement.querySelector('.services__index').getBoundingClientRect();
         const wide = sheet.clientWidth;
         Object.assign(j, { w: drawing.clientWidth, left: box.left - zero.left, top: box.top - zero.top, dots: Math.min(devicePixelRatio || 1, 3), wide, high: sheet.clientHeight });
-        j.k = j.w / files.size[0];
+        const place = logo.getBoundingClientRect(), [ship, name] = files.parts, written = logo.style.visibility !== 'hidden';
+        j.spots = [{ left: j.left, top: j.top, k: j.w / ship.size[0] }, { left: place.left - zero.left, top: place.top - zero.top, k: place.width / name.size[0] }];
+        ({ last: j.last, time: j.time } = written ? name : ship);
+        j.base = [files.t[ship.strokes[ship.base][0]], ship.strokes[ship.base]];
         const L = j.long = clamp(120 + 0.25 * j.w, 205, 480);
         const put = (element, { size, tip }, scale) => {        // the tip lies on 0, 0 and is what the picture turns on
             element.style.width = `${(size[0] * scale).toFixed(1)}px`;
@@ -185,16 +212,17 @@
             for (const r of range.getClientRects()) if (r.width > 4) lines.push([r.left - zero.left, r.top - zero.top, r.right - zero.left, r.bottom - zero.top]);
         });
 
-        // where the pen comes to rest: below the drawing, else between the words and the drawing, else outside the picture
-        const foot = j.top + drawing.offsetHeight, below = index.top - zero.top - foot, low = Math.max(...lines.map(r => r[3])), above = j.top - low;
+        // where the pen comes to rest: below the drawing, else between the words and the logo, else outside the picture
+        const foot = j.top + drawing.offsetHeight, below = index.top - zero.top - foot, low = Math.max(...lines.map(r => r[3])), above = (written ? j.spots[1].top : j.top) - low;
         const needs = a => L * (Math.sin(a * Math.PI / 180) + 0.125);
         const flat = [8, 6, 4, 3].find(a => needs(a) + 30 < below);
-        const place = (a, middle) => { const r = a * Math.PI / 180; return { a, x: j.left + j.w - L * Math.cos(r) - 0.04 * L, y: middle + L * Math.sin(r) / 2 }; };
-        j.rest = flat ? place(flat, foot + below / 2) : above > needs(20) + 60 ? place(20, low + above * 0.56) : { a: 40, x: wide + 40, y: foot, gone: true };
+        const lie = (a, middle) => { const r = a * Math.PI / 180; return { a, x: j.left + j.w - L * Math.cos(r) - 0.04 * L, y: middle + L * Math.sin(r) / 2 }; };
+        j.rest = flat ? lie(flat, foot + below / 2) : above > needs(20) + 40 ? lie(20, low + above * 0.52) : { a: 40, x: wide + 40, y: foot, gone: true };
         j.come = { x: Math.min(0.26 * j.w, wide * 0.3), y: -0.05 * j.w - 20 };
 
         // angle of the barrel, every STEP seconds: about 43 degrees, turned away in time where it would cover words
-        const wanted = 43, count = Math.ceil((COME + files.time) / STEP) + 1, choice = Array.from({ length: 24 }, (_, i) => 16 + i * 2);
+        const wanted = 43, count = Math.ceil((COME + j.time) / STEP) + 1, choice = Array.from({ length: 30 }, (_, i) => 4 + i * 2);
+        const bar = 14 + (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 0);
         const hits = [], free = [];
         for (let i = 0; i < count; i++) {
             if (!(i % 12)) yield;
@@ -204,7 +232,8 @@
                 let sum = 0;
                 for (let l = 0.06; l <= 1.03; l += 0.06) {
                     const px = p.x + c * l * L, py = p.y - s * l * L, room = (l < 0.3 ? 0.04 : 0.062) * L + 8 + l * L * 0.04;
-                    if (lines.some(r => px > r[0] - room && px < r[2] + room && py > r[1] - room && py < r[3] + room)) sum++;
+                    if (py < bar) sum += 3;                     // under the bar of the page
+                    else if (lines.some(r => px > r[0] - room && px < r[2] + room && py > r[1] - room && py < r[3] + room)) sum++;
                 }
                 return sum;
             }));
@@ -233,7 +262,7 @@
             for (let i = 0; i < count; i++) { let sum = 0; for (let m = -3; m <= 3; m++) sum += raw[clamp(i + m, 0, count - 1)]; angles[i] = sum / 7; }
         }
         // the hand moves the nib more than the far end of the barrel: it stays behind a little and swings after
-        const rate = 120, lean = new Float32Array(Math.ceil((COME + files.time) * rate) + 2);
+        const rate = 120, lean = new Float32Array(Math.ceil((COME + j.time) * rate) + 2);
         let hx = null, hy = 0, swing = 0;
         for (let i = 0; i < lean.length; i++) {
             const now = i / rate - COME, p = nib(j, now), r = angleAt(angles, now) * Math.PI / 180, share = 1 - Math.exp(-1 / rate / 0.055);
@@ -244,7 +273,7 @@
             lean[i] = angleAt(angles, now) + swing;
         }
         j.lean = lean; j.rateOfLean = rate;
-        yield* soak(j);
+        for (const one of j.inks) { one.done = null; if (written || !one.part) yield* soak(j, one); }
     }
     const angleAt = (angles, now) => { const i = clamp((now + COME) / STEP, 0, angles.length - 1.001), k = i | 0; return mix(angles[k], angles[k + 1], i - k); };
     function leanAt(j, now) {
@@ -254,9 +283,9 @@
 
     /* ---------- a moment ---------- */
     function pose(j) {
-        const { now } = j, after = clamp((now - files.time) / GO);
+        const { now } = j, after = clamp((now - j.time) / GO);
         const p = nib(j, now);
-        const a = after ? mix(leanAt(j, files.time), j.rest.a, soft(after * 1.05)) : leanAt(j, now);
+        const a = after ? mix(leanAt(j, j.time), j.rest.a, soft(after * 1.05)) : leanAt(j, now);
         const turn = `rotate(${(PEN.angle - a).toFixed(3)}deg)`, size = 1 + 0.018 * p.up, off = p.up * j.long * 0.032;
         const lies = soft((after - 0.5) / 0.5);
         j.body.style.transform = `translate3d(${p.x.toFixed(2)}px, ${(p.y - p.up * j.long * 0.008).toFixed(2)}px, 0) ${turn} scale(${size.toFixed(4)})`;
@@ -264,31 +293,32 @@
         j.shadow.style.opacity = (0.3 * (1 - 0.3 * Math.min(1, p.up)) * (1 - lies)).toFixed(3);
         j.lying.style.opacity = (0.42 * lies).toFixed(3);
         j.pen.style.opacity = soft((now + COME) / 0.55).toFixed(3);
-        const [begin, [a0, b0]] = j.base, { t, x, size: [W] } = files;
-        let drawn = now >= t[b0] ? 1 : 0;
-        if (!drawn && now > begin) drawn = 1 - ((p.x - j.left) / j.k) / W;
+        const [begin, [, end]] = j.base;
+        let drawn = now >= files.t[end] ? 1 : 0;
+        if (!drawn && now > begin) drawn = 1 - (p.x - j.left) / j.w;
         if (drawn !== j.drawn) { j.drawn = drawn; j.line.style.transform = `scaleX(${clamp(drawn).toFixed(4)})`; }
     }
     function finish(j) {                                        // the picture itself takes over from the canvas
         j.state = 'done';
-        j.now = files.time + GO;
+        j.now = j.time + GO;
         paint(j);
         pose(j);
         j.drawing.classList.add('is-inked');
+        if (!j.drawing.classList.contains('is-coloured')) j.drawing.classList.add('is-coloured', 'is-painted');      // nobody has seen it drawn: all at once
         j.pen.style.visibility = j.rest.gone ? 'hidden' : '';
         j.pen.classList.add('is-lying');
         return true;
     }
     function reset(j) {
         j.state = 'waiting';
-        Object.assign(j, { now: -COME, rate: 1, speed: 0, still: 0, drawn: -1, key: 0, behind: false });
-        j.drawing.classList.remove('is-penned', 'is-inked');
+        Object.assign(j, { now: -COME, rate: PACE, speed: 0, still: 0, drawn: -1, key: 0, behind: false });
+        j.drawing.classList.remove('is-penned', 'is-inked', 'is-coloured', 'is-painted');
         j.pen.classList.remove('is-lying');
         j.pen.style.visibility = 'hidden';
-        if (j.done) { j.done.fill(0); j.shown.data.fill(0); j.ink.clearRect(0, 0, j.canvas.width, j.canvas.height); }
+        for (const { done, shown, ink, canvas } of j.inks) if (done) { done.fill(0); shown.data.fill(0); ink.clearRect(0, 0, canvas.width, canvas.height); }
     }
     function fit(j, clock) {                                    // a new size: once it has come to rest
-        const sheet = j.drawing.parentElement, now = `${j.drawing.clientWidth} ${sheet.clientWidth} ${sheet.clientHeight} ${devicePixelRatio}`;
+        const sheet = j.drawing.parentElement, now = `${j.drawing.clientWidth} ${sheet.clientWidth} ${sheet.clientHeight} ${devicePixelRatio} ${j.logo.style.cssText}`;
         if (now === j.fitted) return;
         if (j.fitted && now !== j.seen) { j.seen = now; j.since = clock; return; }
         if (j.fitted && clock - j.since < 0.2) return;
@@ -311,6 +341,7 @@
         }
         if (given) { if (paper > 0.02) return false; given = false; }
         job ??= start(drawing, words);
+        job.words = words;                                      // in another language
         const j = job, clock = performance.now() / 1000, dt = Math.min(clock - (j.clock ?? clock), 0.1);
         const way = (s - (j.s ?? s)) / (dt || 1);
         j.clock = clock; j.s = s;
@@ -332,13 +363,14 @@
         j.y = scrollY;
         const moves = j.still < 0.12;
         if (!moves) j.speed = 0;
-        const left = files.time - j.now, stay = moves && (s > to || j.speed > 0.12) ? Math.max(to - s, 0.01) / Math.max(j.speed, 0.12) : Infinity;
-        const most = HURRY[Number(j.now < 0 || files.long.some(([a, b]) => j.now > a - 0.25 && j.now < b))], goal = clamp(left / stay, 1, most);
+        const left = j.time - j.now, stay = moves && (s > to || j.speed > 0.12) ? Math.max(to - s, 0.01) / Math.max(j.speed, 0.12) : Infinity;
+        const most = HURRY[j.now > files.parts[0].time ? 2 : Number(j.now < 0 || files.long.some(([a, b]) => j.now > a - 0.25 && j.now < b))], goal = clamp(left / stay, PACE, most);
         j.rate += (goal - j.rate) * (1 - Math.exp(-dt / (goal < j.rate ? 0.1 : 0.2)));
-        j.now += dt * (j.now < files.time ? j.rate : 1);
+        j.now += dt * (j.now < j.time ? j.rate : 1);
         paint(j);
-        if (!drawing.classList.contains('is-inked') && j.now > files.time + WET[1] + 0.02) drawing.classList.add('is-inked');
-        if (j.now >= files.time + GO) return finish(j);
+        if (!drawing.classList.contains('is-inked') && j.now > j.time + WET[1] + 0.02) drawing.classList.add('is-inked');
+        if (j.now > j.time + COLOUR) drawing.classList.add('is-coloured');
+        if (j.now >= j.time + GO) return finish(j);
         pose(j);
         return true;
     }

@@ -506,7 +506,22 @@ button.vessel-ship__name:hover { color: var(--teal-deep); text-decoration-color:
     .services__drawing:not(.is-penned) > .services__line, .is-inked > .services__line { visibility: hidden; }
     .services__ink { position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0; }
     .services__line { position: absolute; left: 0; right: 0; top: 100%; border-bottom: 1.5px solid var(--ink); transform: scaleX(0); transform-origin: 100% 0; }
-    .services__pen { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
+    /* the logo above her, written by the same pen: i is the logo in ink, for the time without the pen */
+    .services__logo { position: absolute; left: 0; top: 0; color: var(--ink); -webkit-mask: linear-gradient(90deg, #000 47%, transparent 53%) 100% 0 / 214% 100% no-repeat; mask: linear-gradient(90deg, #000 47%, transparent 53%) 100% 0 / 214% 100% no-repeat; }
+    .services__logo > * { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+    .services__logo > i { background: currentColor; -webkit-mask: url("../images/brand/samjoo-logo.webp") 0 0 / 100% 100%; mask: url("../images/brand/samjoo-logo.webp") 0 0 / 100% 100%; }
+    .is-drawn ~ .services__logo { -webkit-mask-position: 0 0; mask-position: 0 0; transition: mask-position 2.6s cubic-bezier(.4, 0, .4, 1), -webkit-mask-position 2.6s cubic-bezier(.4, 0, .4, 1); }
+    .is-penned ~ .services__logo { -webkit-mask: none; mask: none; }
+    .is-penned ~ .services__logo > .services__ink { opacity: 1; }
+    .is-penned ~ .services__logo > i { visibility: hidden; }
+    /* then both turn from ink to colour, from the left to the right and slowly; the ship is the one of the stage, cut off where the drawing ends */
+    .services__colour, .services__logo > img { position: absolute; z-index: 1; inset: 0; overflow: hidden; visibility: hidden; -webkit-mask: linear-gradient(90deg, #000 33.4%, rgb(0 0 0 / .84) 42%, rgb(0 0 0 / .5) 50%, rgb(0 0 0 / .16) 58%, transparent 66.6%) 100% 0 / 300% 100% no-repeat; mask: linear-gradient(90deg, #000 33.4%, rgb(0 0 0 / .84) 42%, rgb(0 0 0 / .5) 50%, rgb(0 0 0 / .16) 58%, transparent 66.6%) 100% 0 / 300% 100% no-repeat; }
+    :is(.is-coloured, .is-drawn) > .services__colour, :is(.is-coloured, .is-drawn) ~ .services__logo > img { visibility: visible; -webkit-mask-position: 0 0; mask-position: 0 0; transition: mask-position 7s cubic-bezier(.4, 0, .5, 1), -webkit-mask-position 7s cubic-bezier(.4, 0, .5, 1); }
+    .services__drawing.is-drawn > .services__colour, .services__drawing.is-drawn ~ .services__logo > img { transition-delay: 2.8s; }
+    .services__drawing.is-inked.is-coloured > img, .services__drawing.is-coloured ~ .services__logo > .services__ink { opacity: 0; transition: opacity 2s ease-in-out 5s; }
+    .services__drawing.is-drawn > img, .services__drawing.is-drawn ~ .services__logo > i { opacity: 0; transition: opacity 2s ease-in-out 7.8s; }
+    .services__drawing.is-inked.is-painted > :is(img, div), .services__drawing.is-inked.is-painted ~ .services__logo > :is(img, canvas) { transition: none; }
+    .services__pen { position: absolute; z-index: 1; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
     .services__pen img { position: absolute; left: 0; top: 0; max-width: none; will-change: transform; }
     .services__pen.is-lying img { will-change: auto; }
 }
