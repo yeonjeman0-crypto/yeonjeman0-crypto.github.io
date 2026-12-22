@@ -352,9 +352,10 @@ function renderFleet() {
         const code = flagCode[f.toUpperCase()];
         return code ? `<img src="https://flagcdn.com/24x18/${code}.png" srcset="https://flagcdn.com/48x36/${code}.png 2x" alt="" class="flag-icon">` : '';
     };
-    // 선박 정측면 그림: 가장 긴 배를 100 % 로 한 같은 축척 (전장은 js/fleet-ships.js). 그림이 없는 선박은 글자만 표시
+    // 선박 정측면 그림: 가장 긴 배를 100 % 로 한 같은 축척 (전장은 js/fleet-ships.js, 항해 화면에 없는 선박은 여기). 전장이 없는 선박은 글자만 표시
+    const LIST_ONLY = { 'bt-trevia': 199.9, 'sj-busan': 186.48 };   // m
     const slugOf = v => v.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-    const lengthOf = v => window.FLEET_SHIPS?.[slugOf(v)]?.beam?.L || 0;
+    const lengthOf = v => window.FLEET_SHIPS?.[slugOf(v)]?.beam?.L || LIST_ONLY[slugOf(v)] || 0;
     const longest = Math.max(...state.fleet.vessels.map(lengthOf)) || 1;
     const onStage = new Set([...document.querySelectorAll('.fleet-stage__pick span')].map(el => el.textContent));
     const words = window.I18N[state.lang];
@@ -606,6 +607,60 @@ function setupPolicyPrint() {
         setTimeout(clear, 3000); // afterprint 미지원 브라우저 대비
         window.print();
     });
+}
+
+// 방침 전문은 접어 두고 제목을 누르면 펼침. 인쇄 때와 스크립트가 없을 때는 전문이 그대로 보임 (css/sections.css policy)
+function setupPolicyFold() {
+    const docs = [...document.querySelectorAll('#policy .pol-doc')].map(doc => {
+        const text = doc.querySelector('.pol-doc__body'), title = doc.querySelector('.pol-doc__title');
+        text.id = `${doc.id}-text`;
+        title.id = `${doc.id}-title`;
+        const [upper, lower] = ['upper', 'lower'].map(place => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.id = `${doc.id}-${place}`;
+            btn.className = 'link-btn pol-doc__fold';
+            btn.innerHTML = `<span></span>${window.icon('chevron-down')}`;
+            btn.setAttribute('aria-controls', text.id);
+            btn.setAttribute('aria-labelledby', `${btn.id} ${title.id}`);
+            return btn;
+        });
+        doc.querySelector('.pol-doc__head').append(upper);
+        text.append(lower);
+        const fold = open => {
+            // 본문 검색(Ctrl+F)에는 접힌 글도 걸림. 이 기능이 없는 브라우저는 일반 숨김
+            if (open) text.removeAttribute('hidden');
+            else text.setAttribute('hidden', 'onbeforematch' in document.body ? 'until-found' : '');
+            doc.classList.toggle('is-folded', !open);
+            for (const btn of [upper, lower]) {
+                btn.setAttribute('aria-expanded', String(open));
+                const label = btn.querySelector('span');
+                label.dataset.i18n = open ? 'policy.less' : 'policy.more';
+                label.textContent = window.I18N[state.lang][label.dataset.i18n];
+            }
+        };
+        const unfold = () => {
+            fold(true);
+            if (movesOn()) text.animate({ opacity: [0, 1] }, { duration: 600, easing: 'cubic-bezier(.45, 0, .55, 1)' });
+        };
+        // 제목 줄 전체가 단추 (글자를 끌어 고르는 동안은 제외)
+        doc.addEventListener('click', e => {
+            if (text.contains(e.target) || !upper.contains(e.target) && String(window.getSelection())) return;
+            if (text.hasAttribute('hidden')) unfold(); else fold(false);
+        });
+        lower.addEventListener('click', () => {
+            fold(false);
+            doc.scrollIntoView({ behavior: 'instant', block: 'start' });
+            upper.focus({ preventScroll: true });
+        });
+        text.addEventListener('beforematch', () => fold(true));
+        fold(false);
+        return { doc, fold };
+    });
+    // 방침 주소(#shqe, #drug, #ethics)로 들어오면 그 방침은 펼친 상태
+    const asked = () => docs.find(({ doc }) => `#${doc.id}` === location.hash)?.fold(true);
+    asked();
+    window.addEventListener('hashchange', asked);
 }
 
 function setupMailpick() {
@@ -920,6 +975,7 @@ async function init() {
 
     setLanguage(state.lang);
     setupPolicyPrint();
+    setupPolicyFold();
     setupMailpick();
     window.Voyage?.start();
     setupReveal();
