@@ -21,15 +21,15 @@ window.I18N = {
         'why.4': '품질경영', 'why.4d': '품질·환경·안전보건 통합 관리',
 
         'commit.eyebrow': 'Operational Framework', 'commit.title': '운영 관리 체계',
-        'commit.lead': '선박 보고와 육상 후속 조치',
-        'commit.s1': '안전관리 체계', 'commit.s1d': 'ISM Code에 따른 선박·육상 안전관리',
+        'commit.lead': '선박 보고와 \u2063육상 후속 조치',
+        'commit.s1': '안전관리 체계', 'commit.s1d': 'ISM Code에 따른 \u2063선박·육상 안전관리',
         'commit.s2': '비상 대응', 'commit.s2d': '비상 연락 체계, 비상대책위원회 운영',
-        'commit.s3': '위험 관리', 'commit.s4': '안전관리책임자', 'commit.s4d': '선박·최고경영진 간 직접 소통 창구', 'commit.s3d': '위험성평가(RA)·Near Miss·변경관리(MOC)',
+        'commit.s3': '위험 관리', 'commit.s4': '안전관리책임자', 'commit.s4d': '선박·최고경영진 간 \u2063직접 소통 창구', 'commit.s3d': '위험성평가(RA), Near Miss, 변경관리(MOC)',
 
         'owners.title': '선주사',
 
         'nb.title': '신조 벌크선 3척 건조 중',
-        'nb.desc': '건조 초기부터 감리·기술관리 직접 수행',
+        'nb.desc': '건조 초기부터 \u2063감리·기술관리 직접 수행',
         'nb.k1': '선종', 'nb.k2': '척수', 'nb.k3': '담당 업무', 'nb.k4': '인도 예정', 'nb.k5': '선명',
         'nb.v2': '3척', 'nb.v3': '신조선 감리', 'nb.v4': '2027년',
 
@@ -43,7 +43,7 @@ window.I18N = {
         'safety.s3d': 'STCW 교육·증서 확인, 레이더·ARPA·ECDIS 교육',
         'safety.flow.title': 'ISM 안전관리 절차',
         'safety.flow.1': '점검', 'safety.flow.1d': '선박·육상 위험요인 점검',
-        'safety.flow.2': '보고', 'safety.flow.2d': '비상상황·결함·Near Miss 보고',
+        'safety.flow.2': '보고', 'safety.flow.2d': '비상상황·결함·Near Miss \u2063보고',
         'safety.flow.3': '시정', 'safety.flow.3d': '시정·예방 조치',
         'safety.flow.4': '개선', 'safety.flow.4d': '관리 체계 개선',
 
@@ -61,7 +61,7 @@ window.I18N = {
         'about.mission': '미션', 'about.vision': '비전',
         'about.m1': '안정된 선박관리', 'about.m2': '존경받는 회사', 'about.m3': '장수하는 기업',
         'about.v1': '직원 인화', 'about.v2': '투명·정직한 경영', 'about.v3': '고객 신뢰 구축',
-        'about.quote.line1': '선박관리의 본질은 안전\u2060·기술\u2060·선원\u2060·품질입니다.',
+        'about.quote.line1': '선박관리의 본질은 \u2063안전·기술·선원·품질입니다.',
         'about.quote.by': 'SAMJOO SM CO., LTD. / DORIKO LIMITED',
 
         'ceo.eyebrow': 'CEO Message', 'ceo.title': '대표이사 인사말',
@@ -122,7 +122,7 @@ window.I18N = {
         'contact.lead': '이메일',
         'application.kicker': '해상직원 지원 양식',
         'application.title': '해상직원 입사지원서',
-        'application.desc': '승선경력증명서와 함께 이메일 제출. 전형: 서류, 면담, 선내 공용어, 신체검사',
+        'application.desc': '승선경력증명서와\u00a0함께 이메일 제출. 전형: 서류, 면담, 선내 공용어, 신체검사',
         'application.download': '입사지원서 다운로드',
         'contact.gmail': '새 메일 작성', 'contact.outlook': '새 메일 작성', 'contact.naver': '새 메일 작성',
         'contact.subject.default': '[채용 문의] SAMJOO SM / DORIKO',
@@ -139,7 +139,7 @@ window.I18N = {
     en: {
         'nav.group.company': 'Company', 'nav.group.business': 'Business', 'nav.group.shqe': 'Safety · Compliance', 'nav.group.connect': 'Careers · Contact',
         'nav.about': 'About Us', 'nav.why': 'Core Strengths', 'nav.fleet': 'Our Fleet', 'nav.services': 'Our Services',
-        'nav.esg': 'Environmental, Social and Governance', 'nav.safety': 'Safety Management', 'nav.careers': 'Crew Recruitment', 'nav.application': 'Crew Application Form', 'nav.contact': 'Contact', 'nav.directions': 'Directions',
+        'nav.esg': 'Environmental, Social \u2063and Governance', 'nav.safety': 'Safety Management', 'nav.careers': 'Crew Recruitment', 'nav.application': 'Crew Application Form', 'nav.contact': 'Contact', 'nav.directions': 'Directions',
         'label.home': 'SAMJOO SM CO., LTD. / DORIKO LIMITED, home', 'label.skip': 'Skip to content', 'label.menu.main': 'Main menu', 'label.menu': 'Menu', 'label.lang': 'Change language KO / EN', 'label.top': 'Back to top',
         'meta.title': 'SAMJOO SM·DORIKO Ship Management | Seoul · Busan, Korea',
         'meta.desc': 'SAMJOO SM CO., LTD. and DORIKO LIMITED. {n} car carriers and bulk carriers under management. Technical management, crew management, safety & quality and newbuilding supervision. Seoul Headquarters and Busan Office, Korea.',
@@ -153,30 +153,30 @@ window.I18N = {
         'why.4': 'Quality Management', 'why.4d': 'Integrated quality, environmental, health and safety management',
 
         'commit.eyebrow': '운영 관리 체계', 'commit.title': 'Operational Framework',
-        'commit.lead': 'Shipboard reporting and follow-up ashore',
-        'commit.s1': 'Safety Management System', 'commit.s1d': 'Ship and shore safety management under the ISM Code',
+        'commit.lead': 'Shipboard reporting \u2063and follow-up ashore',
+        'commit.s1': 'Safety Management System', 'commit.s1d': 'Ship and shore safety management \u2063under the ISM Code',
         'commit.s2': 'Emergency Response', 'commit.s2d': 'Emergency contact network, Emergency Control Committee',
-        'commit.s3': 'Risk Management', 'commit.s4': 'Designated Person', 'commit.s4d': 'Direct access to top management for the ships', 'commit.s3d': 'Risk assessment (RA), Near Miss, management of change (MOC)',
+        'commit.s3': 'Risk Management', 'commit.s4': 'Designated Person', 'commit.s4d': 'Direct access to top management \u2063for the ships', 'commit.s3d': 'Risk assessment (RA), Near Miss, management of\u00a0change (MOC)',
 
         'owners.title': 'Shipowners',
 
-        'nb.title': 'Three Bulk Carriers under Construction',
-        'nb.desc': 'In-house supervision and technical management from the early stages of construction',
+        'nb.title': 'Three Bulk Carriers \u2063under Construction',
+        'nb.desc': 'In-house supervision \u2063and technical management \u2063from the early stages of construction',
         'nb.k1': 'Type', 'nb.k2': 'Number', 'nb.k3': 'Our role', 'nb.k4': 'Planned delivery', 'nb.k5': 'Vessel names',
-        'nb.v2': '3 vessels', 'nb.v3': 'Newbuilding supervision', 'nb.v4': '2027',
+        'nb.v2': '3\u00a0vessels', 'nb.v3': 'Newbuilding supervision', 'nb.v4': '2027',
 
         'safety.eyebrow': '안전 관리', 'safety.title': 'Safety Management',
         'safety.lead': 'ISM Code · SAPA · STCW',
         'safety.s1': 'ISM Safety Management',
-        'safety.s1d': 'Reporting, inspection and corrective action, regular onboard inspections, annual joint emergency drills',
+        'safety.s1d': 'Reporting,\u00a0inspection and corrective action, \u2063regular onboard inspections, \u2063annual joint emergency drills',
         'safety.s2': 'Safety & Health Compliance',
-        'safety.s2d': 'Checks on duties under the Serious Accidents Punishment Act (SAPA), accident prevention',
+        'safety.s2d': 'Checks on duties under the \u2063Serious Accidents Punishment Act (SAPA), \u2063accident prevention',
         'safety.s3': 'Training',
-        'safety.s3d': 'STCW training and certificate checks, radar, ARPA and ECDIS training',
-        'safety.flow.title': 'ISM Safety Management Cycle',
-        'safety.flow.1': 'Check', 'safety.flow.1d': 'Risks on board and ashore',
-        'safety.flow.2': 'Report', 'safety.flow.2d': 'Emergencies, deficiencies and near misses',
-        'safety.flow.3': 'Correct', 'safety.flow.3d': 'Corrective and preventive actions',
+        'safety.s3d': 'STCW training and\u00a0certificate checks, \u2063radar, ARPA and ECDIS training',
+        'safety.flow.title': 'ISM Safety \u2063Management Cycle',
+        'safety.flow.1': 'Check', 'safety.flow.1d': 'Risks on board \u2063and ashore',
+        'safety.flow.2': 'Report', 'safety.flow.2d': 'Emergencies, deficiencies \u2063and near misses',
+        'safety.flow.3': 'Correct', 'safety.flow.3d': 'Corrective \u2063and preventive actions',
         'safety.flow.4': 'Improve', 'safety.flow.4d': 'System improvement',
 
         'hero.eyebrow': 'SHIP MANAGEMENT · SEOUL · BUSAN',
@@ -192,7 +192,7 @@ window.I18N = {
         'about.mission': 'Mission', 'about.vision': 'Vision',
         'about.m1': 'Reliable Ship Management', 'about.m2': 'Respected Company', 'about.m3': 'Enduring Company',
         'about.v1': 'Team Harmony', 'about.v2': 'Transparent & Honest Management', 'about.v3': 'Client Trust',
-        'about.quote.line1': 'Ship management rests on four fundamentals: safety, technical management, crew and quality.',
+        'about.quote.line1': 'Ship management rests on four fundamentals: \u2063safety, technical management, \u2063crew and quality.',
         'about.quote.by': 'SAMJOO SM CO., LTD. / DORIKO LIMITED',
 
         'ceo.eyebrow': '대표이사 인사말', 'ceo.title': 'CEO Message',
@@ -214,7 +214,7 @@ window.I18N = {
         'services.eyebrow': '주요 서비스', 'services.title': 'Our Services',
         'services.lead': 'Technical · Crew · Safety & Quality · Newbuilding',
 
-        'esg.eyebrow': '환경·사회·지배구조', 'esg.title': 'Environmental, Social and Governance',
+        'esg.eyebrow': '환경·사회·지배구조', 'esg.title': 'Environmental, Social \u2063and Governance',
         'esg.lead': 'Pollution prevention · Seafarers’ rights · Ethics',
         'esg.env': 'Environment (E)', 'esg.soc': 'Social Responsibility (S)', 'esg.gov': 'Governance (G)',
         'esg.env.desc': 'Zero spill target, MARPOL compliance',
@@ -246,15 +246,15 @@ window.I18N = {
         'careers.seanet.sub': 'SAMJOO SM vacancies',
         'careers.koswec.badge': 'Job list', 'careers.koswec.btn': 'Sea-going vacancies',
         'careers.koswec.title': 'KOSWEC',
-        'careers.koswec.sub': 'Korea Seafarer’s Welfare & Employment Center',
+        'careers.koswec.sub': 'Korea Seafarer’s Welfare \u2063& Employment Center',
 
         'contact.lane.owner': 'Recruitment Inquiries',
         'contact.eyebrow': '문의', 'contact.title': 'Contact',
         'contact.lead': 'E-mail',
         'application.kicker': 'Application form',
         'application.title': 'Crew Application Form',
-        'application.desc': 'Form in Korean. E-mail it with a certificate of sea service. Selection: documents, interview, working language, medical examination',
-        'application.download': 'Download application form',
+        'application.desc': 'Form in Korean. E-mail it with\u00a0a\u00a0certificate of sea service. Selection: documents, interview, working language, medical examination',
+        'application.download': 'Download \u2063application form',
         'contact.gmail': 'New message', 'contact.outlook': 'New message', 'contact.naver': 'New message',
         'contact.subject.default': '[Recruitment Inquiry] SAMJOO SM / DORIKO',
         'contact.body.default': 'Dear SAMJOO SM CO., LTD. / DORIKO LIMITED Team,\n\n[Please type your inquiry here]\n\nBest regards,',
@@ -264,18 +264,51 @@ window.I18N = {
         'directions.openMap': 'Google Maps',
         'directions.route': 'NAVER Map',
 
-        'footer.desc': 'Ship management for car carriers and bulk carriers · Newbuilding supervision',
+        'footer.desc': 'Ship management for\u00a0car\u00a0carriers and\u00a0bulk\u00a0carriers · Newbuilding supervision',
         'footer.menu': 'Menu', 'footer.company': 'Company', 'footer.contact': 'Contact'
     }
 };
 
-// HTML escape + 브랜드명 nowrap 래핑 (한글 줄에서 영문 브랜드 사이 끊김 방지)
-window._escAndProtectBrand = function (s) {
-    var esc = String(s).replace(/[&<>"']/g, function (c) {
-        return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+// ============================================================
+// Lines: a short text stands on one line, or it goes on in the next one between two parts of its meaning (css/style.css, .phrase)
+// ============================================================
+// never broken: names, fixed terms, numbers with their unit, dates; an abbreviation or a year in brackets stays with its word
+var FIXED = new RegExp('(?:' + [
+    'SAMJOO (?:MARITIME|MARINE|SM)(?: CO\\., LTD\\.)?(?!\\w)', 'DORIKO (?:LIMITED|LTD\\.?)', 'SJ [A-Z]+',
+    '\\bISO\\s+(?:9001|14001|45001)(?::\\d{4})?\\b', 'ISM Code', 'ISPS Code', 'STCW / MLC', 'PCC / PCTC', 'MM-00(?: Rev\\. \\d+\\.\\d+)?', 'Near Miss', 'Zero spill',
+    '\\d[\\d,]* (?:DWT|(?:car|bulk) carriers?)', '[가-힣]+ \\d+척', '\\d{4}년 \\d{1,2}월', '[A-Z][a-z]+ (?:\\d{1,2}, )?\\d{4}(?!\\d)', '취득 예정|설치 완료|준비 중', '\\d+시간 전', '필요 시', '환경 보호', '[가-힣]+ 수 [있없][가-힣]*', '\\(zero spill\\)', 'pre-inspections',
+    '[\\w’-]+(?= \\((?:\\d{4}|[A-Z]{1,5})\\))',
+].join('|') + ')(?: \\((?:\\d{4}|[A-Z]{1,5})\\))?', 'g');
+
+// A middle dot, a slash, a bracket and a per cent sign hold on to their neighbours (U+2060); only in a row of more than 16 letters may a
+// line end, and then after the dot or the slash
+function joined(text) {
+    return text.replace(/\.(?=[가-힣])/g, '.\u2060').replace(/\S*[·/(%)]\S*/g, function (word) {
+        return word.replace(/(\S)(?=[·/(])/g, '$1\u2060').replace(word.length > 16 ? /([)%])(?=[^\s.,)\u2060])/g : /([·/)%])(?=[^\s.,)\u2060])/g, '$1\u2060');
     });
-    return esc.replace(/SAMJOO SM CO\., LTD\.|SAMJOO MARITIME|SAMJOO SM(?!\w)|DORIKO LIMITED|DORIKO LTD\.?|\bISO\s+(?:9001|14001|45001)(?::\d{4})?\b|ISM Code|ISPS Code|STCW \/ MLC|MM-00(?: Rev\. \d+\.\d+)?|\d{4}년 \d{1,2}월|취득 예정|설치 완료|개정·시행|준비 중/g,
-        '<span class="nowrap">$&</span>');
+}
+// for running text: HTML escape, names and dots
+window._escAndProtectBrand = function (s) {
+    return joined(String(s)).replace(/[&<>"']/g, function (c) {
+        return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    }).replace(FIXED, '<span class="nowrap">$&</span>');
+};
+
+// where a line may end, the strongest place first and never inside brackets: a mark set in the text (U+2063); a sentence, a slash, a bar;
+// a spaced middle dot; a comma. A no-break space there means: not here
+var ENDS = [/\u2063/g, /(?:[^D]\.|[/|]) (?![^(]*\))/g, / · (?![^(]*\))/g, /, (?![^(]*\))/g];
+function phrases(text, level) {
+    for (; level < ENDS.length; level++) {
+        var parts = text.replace(ENDS[level], '$&\u2063').split(/\u2063+/);
+        if (parts.length > 1) return parts.map(function (part) {
+            return '<span class="phrase">' + phrases(part.trim().replace(/ (?=[·/|]$)/, '\u00a0'), level + 1) + '</span>' + (/ $/.test(part) ? ' ' : '');
+        }).join('');
+    }
+    return window._escAndProtectBrand(text.replace(/\uE000/g, ' '));
+}
+// for short texts
+window._inPhrases = function (s) {
+    return phrases(String(s).replace(FIXED, function (name) { return name.replace(/ /g, '\uE000'); }), 0);
 };
 
 window.applyI18n = function (lang) {
@@ -285,8 +318,9 @@ window.applyI18n = function (lang) {
     document.querySelectorAll('[data-i18n]').forEach(function (el) {
         var key = el.getAttribute('data-i18n');
         if (dict[key] === undefined) return;
-        var val = dict[key];
-        el.innerHTML = window._escAndProtectBrand(val);
+        var html = window._inPhrases(dict[key]);
+        // links and buttons may lay out their children in a row: the phrases go there in one box
+        el.innerHTML = el.matches('a, button') && html.indexOf('class="phrase"') > 0 ? '<span class="phrases">' + html + '</span>' : html;
     });
     document.querySelectorAll('[data-i18n-label]').forEach(function (el) {
         var label = dict[el.getAttribute('data-i18n-label')];

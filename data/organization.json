@@ -5,35 +5,35 @@
   "divisions": [
     {
       "id": "smd",
-      "name": { "ko": "선박관리본부 · DP", "en": "Ship Management Division · DP" }
+      "name": { "ko": "선박관리본부 · DP", "en": "Ship Management \u2063Division · DP" }
     },
     {
       "id": "bsd",
-      "name": { "ko": "경영지원실", "en": "Business Support Department" }
+      "name": { "ko": "경영지원실", "en": "Business Support \u2063Department" }
     }
   ],
   "teams": [
     {
       "id": "SQT",
-      "name": { "ko": "안전품질팀", "en": "Safety & Quality Team" },
+      "name": { "ko": "안전품질팀", "en": "Safety & \u2063Quality Team" },
       "division": "smd",
       "location": { "ko": "서울 본사", "en": "Seoul Headquarters" }
     },
     {
       "id": "MTT",
-      "name": { "ko": "공무팀", "en": "Marine Technical Team" },
+      "name": { "ko": "공무팀", "en": "Marine \u2063Technical Team" },
       "division": "smd",
       "location": { "ko": "서울 본사", "en": "Seoul Headquarters" }
     },
     {
       "id": "CMT",
-      "name": { "ko": "해상인사팀", "en": "Crew Management Team" },
+      "name": { "ko": "해상인사팀", "en": "Crew \u2063Management Team" },
       "division": "smd",
       "location": { "ko": "부산사무소", "en": "Busan Office" }
     },
     {
       "id": "BST",
-      "name": { "ko": "경영지원팀", "en": "Business Support Team" },
+      "name": { "ko": "경영지원팀", "en": "Business \u2063Support Team" },
       "division": "bsd",
       "location": { "ko": "서울 본사", "en": "Seoul Headquarters" }
     }
