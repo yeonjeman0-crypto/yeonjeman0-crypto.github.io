@@ -221,13 +221,26 @@ function bindStaticData() {
         if (Array.isArray(v)) v = v.join(' ');
         if (typeof v === 'object') v = L(v);
         if (!v) return;
-        const str = String(v);
-        if (/SAMJOO|DORIKO/.test(str) && typeof window._escAndProtectBrand === 'function') {
-            el.innerHTML = window._escAndProtectBrand(str);
-        } else {
-            el.textContent = str;
-        }
+        el.innerHTML = window._inPhrases(v);
     });
+}
+
+// js/sections.js gives every word of the CEO's sentence a box of its own and takes them away again: the phrases are put back
+function keepPhrases() {
+    const quote = document.querySelector('.ceo__quote');
+    new MutationObserver((_, observer) => {
+        const text = L(state.company?.ceo?.pullquote);
+        if (!text || quote.querySelector('.phrase')) return;
+        const words = [...quote.children];
+        if (!words.length) quote.innerHTML = window._inPhrases(text);
+        else quote.replaceChildren(...text.split('\u2063').flatMap(part => {
+            const phrase = document.createElement('span');
+            phrase.className = 'phrase';
+            phrase.append(...words.splice(0, part.trim().split(/\s+/).length).flatMap((word, i) => (i ? [' ', word] : [word])));
+            return [phrase, ' '];
+        }));
+        observer.takeRecords();      // its own change is no reason to run again
+    }).observe(quote, { childList: true });
 }
 
 // ============================================================
@@ -275,7 +288,7 @@ function renderKPI() {
         {
             value: String(f.owners.length),
             label: ko ? '선주사' : 'Shipowners',
-            desc: f.owners.map(([o, c]) => `<span class="nowrap">${shortOwner(o)} ${c}</span>`).join(' · '),
+            desc: f.owners.map(([o, c]) => `${shortOwner(o)} ${c}`).join(' · '),
         },
         {
             value: String(f.classes.length),
@@ -293,8 +306,8 @@ function renderKPI() {
     grid.innerHTML = cards.map(k => `
         <div class="kpi__card">
             <div class="kpi__num">${k.value}</div>
-            <div class="kpi__label">${k.label}</div>
-            <div class="kpi__desc">${k.desc}</div>
+            <div class="kpi__label">${window._inPhrases(k.label)}</div>
+            <div class="kpi__desc">${window._inPhrases(k.desc)}</div>
         </div>`).join('');
 }
 
@@ -313,7 +326,7 @@ function renderCeoMessage() {
     if (!state.company?.ceo?.message) return;
     const paragraphs = state.company.ceo.message[state.lang] || state.company.ceo.message.ko;
     const target = document.getElementById('ceoMessage');
-    target.innerHTML = paragraphs.map(p => `<p>${p}</p>`).join('');
+    target.innerHTML = paragraphs.map(p => `<p>${window._escAndProtectBrand(p)}</p>`).join('');
     syncCeoToggle(target.classList.contains('expanded'));
 
     const stamp = document.getElementById('ceoStampFleet');
@@ -333,11 +346,12 @@ function renderFleet() {
     document.getElementById('fleetSummary').innerHTML = `
         <ul class="fleet-sum" aria-label="${ko ? '선대 구성' : 'Fleet composition'}">
             <li><strong>${s.total}</strong><span>${ko ? '총 관리 선박' : 'Total Vessels'}</span></li>
-            <li class="fleet-sum__bulk"><strong>${s.bulk}</strong><span>${ko ? '벌크선' : 'Bulk Carriers'}&nbsp;<em>· ${s.ratioBulk}%</em></span></li>
-            <li class="fleet-sum__pctc"><strong>${s.pctc}</strong><span>${ko ? '자동차운반선' : 'Car Carriers'}&nbsp;<em>· ${s.ratioPctc}%</em></span></li>
+            <li class="fleet-sum__bulk"><strong>${s.bulk}</strong><span><em>${ko ? '벌크선' : 'Bulk Carriers'} ·</em> <em>${s.ratioBulk}%</em></span></li>
+            <li class="fleet-sum__pctc"><strong>${s.pctc}</strong><span><em>${ko ? '자동차운반선' : 'Car Carriers'} ·</em> <em>${s.ratioPctc}%</em></span></li>
         </ul>
         <div class="fleet-bar" style="grid-template-columns:${s.bulk}fr ${s.pctc}fr" aria-hidden="true"><i></i><i></i></div>`;
 
+    const text = value => window._inPhrases(L(value));
     const operatorByCat = { bulk: 'SAMJOO SM', pctc: 'DORIKO' };
     document.getElementById('fleetCats').innerHTML = state.fleet.categories.map(c => {
         const op = operatorByCat[c.id];
@@ -347,9 +361,9 @@ function renderFleet() {
                 ${op ? `<span class="fleet__cat-op">${op}</span>` : ''}
                 <img src="images/${c.image}" alt="${L(c.imageAlt)}" loading="lazy" decoding="async">
             </div>
-            <h3>${L(c.name)}</h3>
-            <p>${L(c.description)}</p>
-            <ul>${L(c.features).map(f => `<li>${f}</li>`).join('')}</ul>
+            <h3>${text(c.name)}</h3>
+            <p>${text(c.description)}</p>
+            <ul>${L(c.features).map(f => `<li>${text(f)}</li>`).join('')}</ul>
         </article>`;
     }).join('');
 
@@ -396,18 +410,20 @@ function renderFleet() {
 
 function renderServices() {
     if (!state.services) return;
+    const text = value => window._inPhrases(L(value));
     document.getElementById('servicesGrid').innerHTML = state.services.map(s => `
         <article class="service service--${s.id}" id="service-${s.id}">
-            <h3>${L(s.name)}</h3>
-            <p class="service__team">${L(s.team)}</p>
-            <p class="service__desc">${L(s.description)}</p>
-            <ul class="service__features">${L(s.features).map(f => `<li>${f}</li>`).join('')}</ul>
+            <h3>${text(s.name)}</h3>
+            <p class="service__team">${text(s.team)}</p>
+            <p class="service__desc">${text(s.description)}</p>
+            <ul class="service__features">${L(s.features).map(f => `<li>${text(f)}</li>`).join('')}</ul>
         </article>`).join('');
 }
 
 function renderOrg() {
     if (!state.org) return;
     const root = document.getElementById('orgChart');
+    const text = value => window._inPhrases(L(value));
     // h4 (eyebrow) — 항상 영문 고정 (디자인: 작은 대문자 태그)
     const divLabelEn = { smd: 'Ship Management Division', bsd: 'Business Support Department' };
 
@@ -426,13 +442,13 @@ function renderOrg() {
         <div class="org__branch" style="--org-n:${Math.max(b.teams.length, 1)}">
             <div class="org__box org__box--division">
                 <h4 aria-level="3">${divLabelEn[b.div.id]}</h4>
-                <p>${L(b.div.name)}</p>
+                <p>${text(b.div.name)}</p>
             </div>
             <div class="org__teams">
                 ${b.teams.map(t => `
                 <div class="org__box org__box--team">
                     <span class="org__code">${t.id}</span>
-                    <p>${L(t.name)}</p>
+                    <p>${text(t.name)}</p>
                     <span class="org__loc">${L(t.location)}</span>
                 </div>`).join('')}
             </div>
@@ -443,7 +459,7 @@ function renderOrg() {
         <div class="org__row org__row--ceo" style="--org-n:${total};--org-shift:${shift}">
             <div class="org__box org__box--ceo">
                 <h4 aria-level="3">Chief Executive Officer</h4>
-                <p>${L(state.org.ceo.title)}</p>
+                <p>${text(state.org.ceo.title)}</p>
             </div>
         </div>
         <div class="org__branches" style="--org-n:${total}">
@@ -454,8 +470,7 @@ function renderOrg() {
 
 function renderHistory() {
     if (!state.history) return;
-    // 회사명, ISO 번호, 짧은 상태 문구는 한 묶음으로 읽히게 한다.
-    const protectText = window._escAndProtectBrand;
+    const text = value => window._inPhrases(L(value));
     const ko = state.lang === 'ko';
     // 연대 그룹으로 묶어 시대 단위로 읽히게
     const decadeOf = (y) => Math.floor(parseInt(String(y).slice(0, 4), 10) / 10) * 10;
@@ -474,14 +489,14 @@ function renderHistory() {
                 : '';
         const standards = h.standards?.length ? `
             <ul class="tl__standards">${h.standards.map(s => `
-                <li><span class="tl__standard-code">${protectText(s.code)}</span><span>${protectText(L(s.name))}</span></li>
+                <li><span class="tl__standard-code">${text(s.code)}</span><span>${text(s.name)}</span></li>
             `).join('')}</ul>` : '';
         return marker + `
         <article class="tl__row${h.planned ? ' is-planned' : h.highlight ? ' is-now' : ''}">
             <div class="tl__year">${year}</div>
             <div class="tl__body">
-                <h3>${protectText(L(h.title))}</h3>
-                <p>${protectText(L(h.desc))}</p>
+                <h3>${text(h.title)}</h3>
+                <p>${text(h.desc)}</p>
                 ${standards}
             </div>
             ${tag && `<div class="tl__tag">${tag}</div>`}
@@ -494,7 +509,7 @@ function renderCerts() {
     if (!state.certs) return;
     // 증서 기록부 — 증서 한 건이 한 행 (열 구성: css/sections.css)
     const ko = state.lang === 'ko';
-    const esc = window._escAndProtectBrand;
+    const text = window._inPhrases;
     document.getElementById('certGrid').innerHTML = state.certs.map(c => {
         // 증서번호·발행일·만료일은 채워졌을 때만 노출 (미기입 필드는 조용히 생략)
         const facts = [
@@ -508,11 +523,11 @@ function renderCerts() {
         <div class="cert cert--${c.category}">
             <h3>${c.name}</h3>
             <div class="cert__what">
-                <p>${ko ? c.labelKo : c.labelEn}</p>
-                ${status ? `<span class="cert__status">${esc(status)}</span>` : ''}
+                <p>${text(ko ? c.labelKo : c.labelEn)}</p>
+                ${status ? `<span class="cert__status">${text(status)}</span>` : ''}
             </div>
-            <div class="cert__scope">${L(c.scope).split(' · ').map(text => `<span>${esc(text)}</span>`).join(' ')}</div>
-            <dl class="cert__facts">${facts.map(([id, label, value]) => `<div class="cert__fact cert__fact--${id}"><dt>${label}</dt> <dd>${esc(value)}</dd></div>`).join(' ')}</dl>
+            <div class="cert__scope">${L(c.scope).split(' · ').map(one => `<span>${text(one)}</span>`).join(' ')}</div>
+            <dl class="cert__facts">${facts.map(([id, label, value]) => `<div class="cert__fact cert__fact--${id}"><dt>${label}</dt> <dd>${text(value)}</dd></div>`).join(' ')}</dl>
         </div>`;
     }).join('');
 }
@@ -522,16 +537,15 @@ function renderWhyEvidence() {
     if (!state.fleet?.vessels) return;
     const f = fleetFacts();
     const ko = state.lang === 'ko';
-    const grouped = pairs => pairs.map(([name, count]) => `<span class="nowrap">${window._escAndProtectBrand(`${name} ${count}`)}</span>`).join(' · ');
     const rows = {
-        'evi-1': window._escAndProtectBrand(ko ? 'ISM Code DOC · 도리코(DNV) · 삼주에스엠(KR)' : 'ISM Code DOC · DORIKO (DNV) · SAMJOO SM (KR)'),
-        'evi-2': (ko ? '선급 ' : 'Class ') + grouped(f.classes),
-        'evi-3': window._escAndProtectBrand(ko ? '해상인사팀 · 부산사무소 · STCW / MLC' : 'Crew Management Team · Busan Office · STCW / MLC'),
-        'evi-4': window._escAndProtectBrand(ko ? 'ISO 통합인증 · 삼주에스엠(KR)' : 'Integrated ISO certification · SAMJOO SM (KR)'),
+        'evi-1': ko ? 'ISM Code DOC · 도리코(DNV) · 삼주에스엠(KR)' : 'ISM Code DOC · DORIKO (DNV) · SAMJOO SM (KR)',
+        'evi-2': (ko ? '선급 ' : 'Class ') + f.classes.map(([name, count]) => `${name} ${count}`).join(' · '),
+        'evi-3': ko ? '해상인사팀 · 부산사무소 · STCW / MLC' : 'Crew Management Team · Busan Office · STCW / MLC',
+        'evi-4': ko ? 'ISO 통합인증 · 삼주에스엠(KR)' : 'Integrated ISO certification · SAMJOO SM (KR)',
     };
     Object.entries(rows).forEach(([id, text]) => {
         const el = document.getElementById(id);
-        if (el) el.innerHTML = text.replace(/ · /g, '\u00a0· ');          // 가운뎃점이 줄 첫머리에 오지 않게
+        if (el) el.innerHTML = window._inPhrases(text);
     });
 }
 
@@ -566,13 +580,13 @@ function renderDirections() {
             </div>
             <div class="direction__info">
                 <h3>${L(o.name)}</h3>
-                <p class="direction__addr">${addr.replace(/(로|길|빌딩) (?=\d)/g, '$1\u00A0').replace(/\w+-\w+/g, '<span class="nowrap">$&</span>')}</p>
+                <p class="direction__addr">${window._inPhrases(addr)}</p>
                 <dl class="direction__lines">
                     <div><dt>TEL</dt><dd><a href="tel:${o.tel}">${o.tel}</a></dd></div>
                     <div><dt>FAX</dt><dd>${o.fax}</dd></div>
                     <div><dt>EMAIL</dt><dd>${emailLinks}</dd></div>
                 </dl>
-                <p class="direction__hours">${L(o.hours).replace('24/7 ', '24/7\u00A0')}</p>
+                <p class="direction__hours">${window._inPhrases(L(o.hours))}</p>
                 <div class="direction__actions">
                     <a class="btn direction__route-btn"
                        href="https://map.naver.com/p/search/${q}"
@@ -592,13 +606,12 @@ function renderDirections() {
 
 // 방침만 인쇄 — 본문 외 섹션을 숨기는 클래스를 인쇄 동안만 붙인다
 function setupPolicyPrint() {
-    // 방침 원문과 강조 태그를 유지하면서 인증명·규약명 안의 줄바꿈만 막는다.
+    // 방침 원문과 강조 태그를 유지하면서 인증명·규약명·숫자와 단위, 가운뎃점 앞뒤의 줄바꿈만 막는다.
     document.querySelectorAll('#policy .pol-ko, #policy .pol-en, #policy .pol-lead').forEach(root => {
         const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
         const nodes = [];
         while (walker.nextNode()) nodes.push(walker.currentNode);
         nodes.forEach(node => {
-            if (!/ISO\s+(?:9001|14001|45001)|ISM Code|ISPS Code|MM-00/.test(node.textContent)) return;
             const template = document.createElement('template');
             template.innerHTML = window._escAndProtectBrand(node.textContent);
             node.replaceWith(template.content);
@@ -976,6 +989,7 @@ async function init() {
         console.error('[INIT] data load failed:', err);
     }
 
+    keepPhrases();
     setLanguage(state.lang);
     setupPolicyPrint();
     setupPolicyFold(entryHash);

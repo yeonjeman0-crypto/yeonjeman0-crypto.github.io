@@ -18,7 +18,7 @@
       "ko": [
         "정비·수리 계획",
         "선급 검사·인증",
-        "입거 수리·선박 개조·긴급 수리",
+        "입거 수리·\u2063선박 개조·\u2063긴급 수리",
         "기부속·선용품 조달",
         "에너지효율(SEEMP·EEXI·CII)",
         "선비 예산·선주 보고"
@@ -28,7 +28,7 @@
         "Class surveys & certification",
         "Dry docking, conversion, urgent repairs",
         "Spare parts & stores supply",
-        "Energy efficiency (SEEMP, EEXI, CII)",
+        "Energy efficiency \u2063(SEEMP, EEXI, CII)",
         "Budgets & reports to owners"
       ]
     },
@@ -82,7 +82,7 @@
     },
     "description": {
       "ko": "ISM·ISPS·MLC·ISO 통합 운영",
-      "en": "ISM, ISPS, MLC and ISO in one system"
+      "en": "ISM, ISPS, MLC and ISO \u2063in one system"
     },
     "features": {
       "ko": [
@@ -98,7 +98,7 @@
         "PSC, RightShip & class readiness",
         "Risk assessment, Near Miss, MOC",
         "Ship visits & sailing inspections",
-        "Corrective action on non-conformities",
+        "Corrective action \u2063on non-conformities",
         "Training & drills on board"
       ]
     },
@@ -109,15 +109,15 @@
     "icon": "hammer",
     "name": {
       "ko": "신조선 감리 및 인수",
-      "en": "Newbuilding Supervision & Delivery"
+      "en": "Newbuilding \u2063Supervision & Delivery"
     },
     "team": {
       "ko": "벌크선 3척 감리 중 · 2027년 인도 예정",
       "en": "3 bulk carriers · Delivery 2027"
     },
     "description": {
-      "ko": "2002년부터 케미컬 탱커·벌크선 신조선 감리 수행",
-      "en": "Supervising chemical tanker and bulk carrier newbuildings since 2002"
+      "ko": "2002년부터 케미컬 탱커·벌크선 \u2063신조선 감리 수행",
+      "en": "Supervising chemical tanker \u2063and bulk carrier newbuildings \u2063since 2002"
     },
     "features": {
       "ko": [

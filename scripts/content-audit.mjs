@@ -144,7 +144,8 @@ if (datasets.fleet && datasets.company) {
 }
 
 // The Korean words written in the page are the ones of the dictionary: search engines, link previews and visitors without
-// JavaScript read them. The approved policy texts are left out: they are kept as they were issued.
+// JavaScript read them. The approved policy texts are left out: they are kept as they were issued. The marks for the lines
+// (U+2060, U+2063) do not count.
 try {
   const context = { window: {}, document: { documentElement: {}, querySelectorAll: () => [] } };
   vm.runInNewContext(await readFile(path.join(ROOT, 'js/i18n.js'), 'utf8'), context, { filename: 'js/i18n.js' });
@@ -152,11 +153,11 @@ try {
   for (const key of Object.keys(ko)) if (!(key in en)) issues.push(`js/i18n.js: "${key}" has no English words`);
   for (const key of Object.keys(en)) if (!(key in ko)) issues.push(`js/i18n.js: "${key}" has no Korean words`);
   const page = await readFile(path.join(ROOT, 'index.html'), 'utf8');
-  const plain = text => text.replace(/&nbsp;/g, '\u00a0').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+  const plain = text => text.replace(/[\u2060\u2063]/g, '').replace(/&nbsp;/g, '\u00a0').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
   for (const [, , key, text] of page.matchAll(/<(\w+)[^<>]*\sdata-i18n="([^"]+)"[^<>]*>([^<]*)<\/\1>/g)) {
     if (key.startsWith('pol.')) continue;
     if (!(key in ko)) issues.push(`index.html: "${key}" is not in the dictionary`);
-    else if (plain(text).trim() !== ko[key]) issues.push(`index.html: "${key}" says "${plain(text).trim().slice(0, 40)}", the dictionary "${ko[key].slice(0, 40)}"`);
+    else if (plain(text).trim() !== plain(ko[key])) issues.push(`index.html: "${key}" says "${plain(text).trim().slice(0, 40)}", the dictionary "${ko[key].slice(0, 40)}"`);
   }
 } catch (error) {
   issues.push(`js/i18n.js: could not compare the words (${error.message})`);

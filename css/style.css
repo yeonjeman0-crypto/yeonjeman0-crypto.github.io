@@ -36,10 +36,10 @@
 
     /* Type: seven sizes, one face */
     --font-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    --t-hero: clamp(2.5rem, min(5.6vw, 9vh), 6rem);
+    --t-hero: clamp(2.75rem, min(6.5vw, 10.5vh), 7rem);
     --t-figure: clamp(4.25rem, 10.4vw, 10.25rem);
-    --t-display: clamp(2.375rem, 4.6vw, 4.5rem);
-    --t-title: clamp(1.375rem, 1.9vw, 1.75rem);
+    --t-display: clamp(min(2.75rem, 11vw), 5.6vw, 5.5rem);
+    --t-title: clamp(1.4375rem, 2vw, 1.875rem);
     --t-deck: clamp(1.1875rem, 1.5vw, 1.4375rem);
     --t-body: 1.0625rem;
     --t-meta: .9375rem;
@@ -98,8 +98,42 @@ a, button { -webkit-tap-highlight-color: transparent; }
 button { font-family: inherit; cursor: pointer; }
 p, li { text-wrap: pretty; }
 h1, h2, h3 { text-wrap: balance; }
+/* the parts of a short text (js/i18n.js): a line ends between two of them; one that is longer than the line is broken inside */
+.phrase { display: inline-block !important; max-width: 100%; text-wrap: balance; }
+.phrases, .phrase { text-decoration: inherit; }
+#policy :is(.pol-ko, .pol-lead), #ceo .ceo__text p { text-wrap: pretty; }      /* the dots are joined to the words: none comes to the start of a line */
+/* one part of the sentence on one line, on small phones and in the wider system font as well */
+#ceo .ceo__quote { font-size: clamp(min(1.875rem, 6.7vw), 3.5vw, 3.375rem); }
+body.lang-en #ceo .ceo__quote { font-size: clamp(min(1.75rem, 6.4vw), 2.9vw, 2.8rem); }
+#fleet .fleet__cat ul { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.5em), 1fr)); }
+#fleet .fleet-sum { grid-template-columns: repeat(2, minmax(max-content, 1.5fr)) 7fr; }
+#fleet .fleet-sum li { padding-right: .75rem; }
+@media (max-width: 640px) { #fleet .fleet-sum { grid-template-columns: minmax(max-content, 3fr) 7fr; } }
+@media (max-width: 699px) { body.lang-en #commitment .stats-dark__grid { column-gap: .75rem; } }
+#safety .safety-cycle__title { max-width: 10em; }
+/* the register: owner and date on one line, the picture gives way where the table is narrow */
+#fleet .vessel-table td { white-space: nowrap; }
+@media (min-width: 861px) and (max-width: 960px) {
+    #fleet .vessel-table { --slot: clamp(94px, 46vw - 302px, 132px); }
+    #fleet .vessel-table :is(th, td):not(:last-child) { padding-right: .75rem; }
+    #fleet .vessel-table :is(th, td):nth-child(5) { padding-right: 1.25rem; }
+}
+@media (min-width: 901px) and (max-width: 1060px) {
+    body.lang-en #orgChart .org__box { padding-inline: .75rem; }
+    body.lang-en #orgChart .org__box p { font-size: min(1.25rem, 1.9vw); }
+}
+@media (min-width: 1280px) { body.lang-en #certifications .cert { grid-template-columns: minmax(0, 2.7fr) minmax(0, 3.8fr) minmax(0, 3.2fr) minmax(0, 5.3fr); } }
+@media (min-width: 901px) and (max-width: 1100px) { footer.footer .container { grid-template-columns: minmax(12.75rem, 1fr) minmax(0, 3.4fr); } }
+@media (max-width: 480px) { body.lang-en #commitment .stats-dark__desc { font-size: var(--t-meta); } }
+@media (max-width: 389px) { #commitment .stats-dark__desc { font-size: var(--t-meta); } }
+/* the smallest phones: nothing is cut at the edge */
+@media (max-width: 350px) {
+    #directions .direction__lines a { font-size: 1rem; }
+    #fleet .vessel-table { --slot: 132px; }
+    #fleet .vessel-table tbody tr { grid-template-columns: 5rem 5.4rem 3.4rem 1fr; column-gap: .35rem; font-size: .8125rem; }
+}
 ::selection { background: rgba(22, 123, 133, .22); color: var(--ink); }
-.nowrap { white-space: nowrap; }
+.nowrap { display: inline !important; white-space: nowrap; }
 .i { flex: 0 0 auto; width: 1.05em; height: 1.05em; vertical-align: -.15em; }
 :is(a, button, [tabindex]):focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; border-radius: 4px; }
 *::-webkit-scrollbar { width: 10px; height: 10px; }
@@ -120,9 +154,9 @@ h1, h2, h3 { text-wrap: balance; }
 .section__head { margin: 0 0 var(--head-gap); }
 .eyebrow { display: block; margin: 0 0 .8rem; font-size: var(--t-meta); font-weight: 600; line-height: 1.5; color: var(--teal-deep); }
 body.lang-en :is(.section__head .eyebrow, .mv__tag) { display: none; }      /* the second language of the heading: for the Korean page */
-.section__head h2 { max-width: 18em; margin: 0 0 1rem; font-size: var(--t-display); font-weight: 700; line-height: 1.18; letter-spacing: -.025em; color: var(--ink); }
-body.lang-en .section__head h2 { line-height: 1.08; letter-spacing: -.03em; }
-.lead { max-width: 34em; margin: 0; font-size: var(--t-deck); font-weight: 500; line-height: 1.55; color: var(--gray); text-wrap: wrap; }
+.section__head h2 { max-width: 18em; margin: 0 0 1rem; font-size: var(--t-display); font-weight: 800; line-height: 1.12; letter-spacing: -.04em; color: var(--ink); }
+body.lang-en .section__head h2 { line-height: 1.02; }
+.lead { max-width: 34em; margin: 0; font-size: var(--t-deck); font-weight: 500; line-height: 1.55; color: var(--gray); text-wrap: balance; }
 
 /* ------------------------------------------------------------
    4. HEADER

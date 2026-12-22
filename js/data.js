@@ -17,7 +17,7 @@ window.SAMJOO_DATA = {
       "en": "Beyond Management. Built on Trust."
     },
     "description": {
-      "ko": "자동차운반선 7척·벌크선 5척 선박관리, 신조 벌크선 3척 감리",
+      "ko": "자동차운반선 7척·벌크선 5척 선박관리, 신조 벌크선 3척 감리",
       "en": "Managing 7 car carriers and 5 bulk carriers, supervising 3 bulk carrier newbuildings"
     },
     "ceo": {
@@ -30,8 +30,8 @@ window.SAMJOO_DATA = {
         "en": "Chief Executive Officer"
       },
       "pullquote": {
-        "ko": "선박을 관리하는 회사를 넘어, 선박의 안전성과 운항 신뢰성을 책임지는 파트너가 되겠습니다.",
-        "en": "We aim to be more than a ship manager: a partner accountable for the safety and operational reliability of every vessel."
+        "ko": "선박을 관리하는 회사를 넘어, \u2063선박의 안전성과 운항 신뢰성을 \u2063책임지는 파트너가 되겠습니다.",
+        "en": "We aim to be more than a ship manager: \u2063a partner accountable for the safety \u2063and operational reliability of every vessel."
       },
       "message": {
         "ko": [
@@ -174,8 +174,8 @@ window.SAMJOO_DATA = {
           ],
           "en": [
             "Loading & discharging risk review",
-            "Port entry & departure requirements",
-            "Holds, hatch covers & ballast water",
+            "Port entry \u2063& departure requirements",
+            "Holds, hatch covers \u2063& ballast water",
             "PSC, RightShip & class"
           ]
         }
@@ -348,7 +348,7 @@ window.SAMJOO_DATA = {
         "ko": [
           "정비·수리 계획",
           "선급 검사·인증",
-          "입거 수리·선박 개조·긴급 수리",
+          "입거 수리·\u2063선박 개조·\u2063긴급 수리",
           "기부속·선용품 조달",
           "에너지효율(SEEMP·EEXI·CII)",
           "선비 예산·선주 보고"
@@ -358,7 +358,7 @@ window.SAMJOO_DATA = {
           "Class surveys & certification",
           "Dry docking, conversion, urgent repairs",
           "Spare parts & stores supply",
-          "Energy efficiency (SEEMP, EEXI, CII)",
+          "Energy efficiency \u2063(SEEMP, EEXI, CII)",
           "Budgets & reports to owners"
         ]
       },
@@ -412,7 +412,7 @@ window.SAMJOO_DATA = {
       },
       "description": {
         "ko": "ISM·ISPS·MLC·ISO 통합 운영",
-        "en": "ISM, ISPS, MLC and ISO in one system"
+        "en": "ISM, ISPS, MLC and ISO \u2063in one system"
       },
       "features": {
         "ko": [
@@ -428,7 +428,7 @@ window.SAMJOO_DATA = {
           "PSC, RightShip & class readiness",
           "Risk assessment, Near Miss, MOC",
           "Ship visits & sailing inspections",
-          "Corrective action on non-conformities",
+          "Corrective action \u2063on non-conformities",
           "Training & drills on board"
         ]
       },
@@ -439,15 +439,15 @@ window.SAMJOO_DATA = {
       "icon": "hammer",
       "name": {
         "ko": "신조선 감리 및 인수",
-        "en": "Newbuilding Supervision & Delivery"
+        "en": "Newbuilding \u2063Supervision & Delivery"
       },
       "team": {
         "ko": "벌크선 3척 감리 중 · 2027년 인도 예정",
         "en": "3 bulk carriers · Delivery 2027"
       },
       "description": {
-        "ko": "2002년부터 케미컬 탱커·벌크선 신조선 감리 수행",
-        "en": "Supervising chemical tanker and bulk carrier newbuildings since 2002"
+        "ko": "2002년부터 케미컬 탱커·벌크선 \u2063신조선 감리 수행",
+        "en": "Supervising chemical tanker \u2063and bulk carrier newbuildings \u2063since 2002"
       },
       "features": {
         "ko": [
@@ -482,14 +482,14 @@ window.SAMJOO_DATA = {
         "id": "smd",
         "name": {
           "ko": "선박관리본부 · DP",
-          "en": "Ship Management Division · DP"
+          "en": "Ship Management \u2063Division · DP"
         }
       },
       {
         "id": "bsd",
         "name": {
           "ko": "경영지원실",
-          "en": "Business Support Department"
+          "en": "Business Support \u2063Department"
         }
       }
     ],
@@ -498,7 +498,7 @@ window.SAMJOO_DATA = {
         "id": "SQT",
         "name": {
           "ko": "안전품질팀",
-          "en": "Safety & Quality Team"
+          "en": "Safety & \u2063Quality Team"
         },
         "division": "smd",
         "location": {
@@ -510,7 +510,7 @@ window.SAMJOO_DATA = {
         "id": "MTT",
         "name": {
           "ko": "공무팀",
-          "en": "Marine Technical Team"
+          "en": "Marine \u2063Technical Team"
         },
         "division": "smd",
         "location": {
@@ -522,7 +522,7 @@ window.SAMJOO_DATA = {
         "id": "CMT",
         "name": {
           "ko": "해상인사팀",
-          "en": "Crew Management Team"
+          "en": "Crew \u2063Management Team"
         },
         "division": "smd",
         "location": {
@@ -534,7 +534,7 @@ window.SAMJOO_DATA = {
         "id": "BST",
         "name": {
           "ko": "경영지원팀",
-          "en": "Business Support Team"
+          "en": "Business \u2063Support Team"
         },
         "division": "bsd",
         "location": {
@@ -549,7 +549,7 @@ window.SAMJOO_DATA = {
       "year": "2027",
       "title": {
         "ko": "신조 벌크선 3척 인도 예정",
-        "en": "Three New Bulk Carriers to Be Delivered"
+        "en": "Three New Bulk Carriers \u2063to Be Delivered"
       },
       "desc": {
         "ko": "SJ DUET · SJ EVER · SJ FORTUNE",
@@ -561,18 +561,18 @@ window.SAMJOO_DATA = {
       "year": "2026.12",
       "title": {
         "ko": "SJ GLORY 관리 개시",
-        "en": "SJ GLORY under Management"
+        "en": "SJ GLORY \u2063under Management"
       },
       "desc": {
         "ko": "180,120 DWT Capesize 벌크선",
-        "en": "180,120 DWT Capesize bulk carrier"
+        "en": "180,120 DWT \u2063Capesize bulk carrier"
       }
     },
     {
       "year": "2026.10",
       "title": {
-        "ko": "삼주에스엠 ISO 통합인증 취득",
-        "en": "Integrated ISO Certification for SAMJOO SM"
+        "ko": "삼주에스엠 \u2063ISO 통합인증 취득",
+        "en": "Integrated ISO Certification \u2063for SAMJOO SM"
       },
       "desc": {
         "ko": "한국선급(KR), 2026.10.26",
@@ -597,7 +597,7 @@ window.SAMJOO_DATA = {
           "code": "ISO 45001",
           "name": {
             "ko": "안전보건경영",
-            "en": "Occupational health and safety management"
+            "en": "Occupational health \u2063and safety management"
           }
         }
       ]
@@ -606,7 +606,7 @@ window.SAMJOO_DATA = {
       "year": "2026.08",
       "title": {
         "ko": "전 관리 선박 스타링크 설치 완료",
-        "en": "Starlink Installed on All Managed Vessels"
+        "en": "Starlink Installed \u2063on All Managed Vessels"
       },
       "desc": {
         "ko": "선내 인터넷, 2026.08 기준",
@@ -621,14 +621,14 @@ window.SAMJOO_DATA = {
       },
       "desc": {
         "ko": "안전·보건·품질·환경, 마약·알코올, 윤리경영(MM-00)",
-        "en": "Safety, health, quality and environment, drug and alcohol, ethics (MM-00)"
+        "en": "Safety, health, quality and environment, \u2063drug and alcohol, \u2063ethics (MM-00)"
       }
     },
     {
       "year": "2026.04",
       "title": {
-        "ko": "SAMJOO MARITIME 자회사 편입",
-        "en": "Subsidiaries of SAMJOO MARITIME"
+        "ko": "SAMJOO MARITIME \u2063자회사 편입",
+        "en": "Subsidiaries \u2063of SAMJOO MARITIME"
       },
       "desc": {
         "ko": "SAMJOO SM CO., LTD. · DORIKO LIMITED, 2026.04.15",
@@ -639,11 +639,11 @@ window.SAMJOO_DATA = {
       "year": "2024",
       "title": {
         "ko": "벌크선 2척 관리 개시",
-        "en": "Two Bulk Carriers under Management"
+        "en": "Two Bulk Carriers \u2063under Management"
       },
       "desc": {
         "ko": "중고선 인수",
-        "en": "Second-hand vessels taken over"
+        "en": "Second-hand vessels \u2063taken over"
       }
     },
     {
@@ -672,10 +672,10 @@ window.SAMJOO_DATA = {
       "year": "2020-2021",
       "title": {
         "ko": "자동차운반선 5척 관리 개시",
-        "en": "Five Car Carriers under Management"
+        "en": "Five Car Carriers \u2063under Management"
       },
       "desc": {
-        "ko": "중고선 인수(2021), 로봇 선체 청소 HullWiper 도입(2020)",
+        "ko": "중고선 인수(2021), 로봇\u00a0선체\u00a0청소 HullWiper\u00a0도입(2020)",
         "en": "Second-hand vessels taken over (2021), HullWiper robotic hull cleaning (2020)"
       }
     },
@@ -683,7 +683,7 @@ window.SAMJOO_DATA = {
       "year": "2015",
       "title": {
         "ko": "선박관리 소프트웨어 개발",
-        "en": "Ship Management Software Developed"
+        "en": "Ship Management \u2063Software Developed"
       },
       "desc": {
         "ko": "VAS",
@@ -694,7 +694,7 @@ window.SAMJOO_DATA = {
       "year": "2009",
       "title": {
         "ko": "케미컬 탱커 8척 신조선 감리",
-        "en": "Eight Chemical Tanker Newbuildings Supervised"
+        "en": "Eight Chemical Tanker \u2063Newbuildings Supervised"
       },
       "desc": {
         "ko": "13,000 DWT급",
@@ -705,7 +705,7 @@ window.SAMJOO_DATA = {
       "year": "2004-2008",
       "title": {
         "ko": "화재·침수 자동차운반선 복원",
-        "en": "Fire- and Flood-Damaged Car Carriers Restored"
+        "en": "Fire- and Flood-Damaged \u2063Car Carriers Restored"
       },
       "desc": {
         "ko": "2004년·2007년 복원, 2008년까지 관리",
@@ -715,8 +715,8 @@ window.SAMJOO_DATA = {
     {
       "year": "2004",
       "title": {
-        "ko": "벌크선의 시멘트 운반선 개조",
-        "en": "Bulk Carrier Converted into a Cement Carrier"
+        "ko": "벌크선의 \u2063시멘트 운반선 개조",
+        "en": "Bulk Carrier Converted \u2063into a Cement Carrier"
       },
       "desc": {
         "ko": "11,880 DWT, 공압식 하역장치 탑재",
@@ -727,11 +727,11 @@ window.SAMJOO_DATA = {
       "year": "2002",
       "title": {
         "ko": "케미컬 탱커 신조선 감리",
-        "en": "Chemical Tanker Newbuilding Supervised"
+        "en": "Chemical Tanker \u2063Newbuilding Supervised"
       },
       "desc": {
         "ko": "자동차운반선 내항선 개조 병행",
-        "en": "Car carrier converted for coastal service"
+        "en": "Car carrier converted \u2063for coastal service"
       }
     },
     {
@@ -751,7 +751,7 @@ window.SAMJOO_DATA = {
       "code": "DOC-DNV",
       "name": "DOC (DNV)",
       "labelKo": "ISM Code 안전관리적합증서",
-      "labelEn": "ISM Code Document of Compliance",
+      "labelEn": "ISM Code \u2063Document of Compliance",
       "icon": "file-shield",
       "category": "doc",
       "scope": {
@@ -771,7 +771,7 @@ window.SAMJOO_DATA = {
       "code": "DOC-KR",
       "name": "DOC (KR)",
       "labelKo": "ISM Code 안전관리적합증서",
-      "labelEn": "ISM Code Document of Compliance",
+      "labelEn": "ISM Code \u2063Document of Compliance",
       "icon": "file-shield",
       "category": "doc",
       "scope": {
@@ -796,7 +796,7 @@ window.SAMJOO_DATA = {
       "category": "iso",
       "scope": {
         "ko": "선박관리 및 안전관리 서비스",
-        "en": "Ship management and safety management services"
+        "en": "Ship management \u2063and safety management services"
       },
       "issuer": "KR",
       "certNo": "A 1339",
@@ -816,7 +816,7 @@ window.SAMJOO_DATA = {
       "category": "iso",
       "scope": {
         "ko": "선박관리 및 안전관리 서비스",
-        "en": "Ship management and safety management services"
+        "en": "Ship management \u2063and safety management services"
       },
       "issuer": "KR",
       "certNo": "B 1339",
@@ -831,12 +831,12 @@ window.SAMJOO_DATA = {
       "code": "ISO45001",
       "name": "ISO 45001:2018",
       "labelKo": "안전보건경영시스템",
-      "labelEn": "Occupational Health & Safety Management System",
+      "labelEn": "Occupational Health & Safety \u2063Management System",
       "icon": "hard-hat",
       "category": "iso",
       "scope": {
         "ko": "선박관리 및 안전관리 서비스",
-        "en": "Ship management and safety management services"
+        "en": "Ship management \u2063and safety management services"
       },
       "issuer": "KR",
       "certNo": "C 1339",

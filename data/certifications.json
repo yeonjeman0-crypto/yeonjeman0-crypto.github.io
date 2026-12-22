@@ -3,7 +3,7 @@
     "code": "DOC-DNV",
     "name": "DOC (DNV)",
     "labelKo": "ISM Code 안전관리적합증서",
-    "labelEn": "ISM Code Document of Compliance",
+    "labelEn": "ISM Code \u2063Document of Compliance",
     "icon": "file-shield",
     "category": "doc",
     "scope": {
@@ -23,7 +23,7 @@
     "code": "DOC-KR",
     "name": "DOC (KR)",
     "labelKo": "ISM Code 안전관리적합증서",
-    "labelEn": "ISM Code Document of Compliance",
+    "labelEn": "ISM Code \u2063Document of Compliance",
     "icon": "file-shield",
     "category": "doc",
     "scope": {
@@ -48,7 +48,7 @@
     "category": "iso",
     "scope": {
       "ko": "선박관리 및 안전관리 서비스",
-      "en": "Ship management and safety management services"
+      "en": "Ship management \u2063and safety management services"
     },
     "issuer": "KR",
     "certNo": "A 1339",
@@ -68,7 +68,7 @@
     "category": "iso",
     "scope": {
       "ko": "선박관리 및 안전관리 서비스",
-      "en": "Ship management and safety management services"
+      "en": "Ship management \u2063and safety management services"
     },
     "issuer": "KR",
     "certNo": "B 1339",
@@ -83,12 +83,12 @@
     "code": "ISO45001",
     "name": "ISO 45001:2018",
     "labelKo": "안전보건경영시스템",
-    "labelEn": "Occupational Health & Safety Management System",
+    "labelEn": "Occupational Health & Safety \u2063Management System",
     "icon": "hard-hat",
     "category": "iso",
     "scope": {
       "ko": "선박관리 및 안전관리 서비스",
-      "en": "Ship management and safety management services"
+      "en": "Ship management \u2063and safety management services"
     },
     "issuer": "KR",
     "certNo": "C 1339",
