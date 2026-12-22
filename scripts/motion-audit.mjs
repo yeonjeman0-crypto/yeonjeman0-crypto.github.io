@@ -294,7 +294,33 @@ async function checkServicesInTurn() {
 // Every strength comes up fully, words and picture, one after the other, while the page is scrolled through the frame.
 async function checkStrengthsInTurn() {
   const issues = [];
-  for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844, touch: true }]) {
+  // Phone windows as they are between the bars of the browser: the frame stands there as well, whole, with its words below the picture.
+  for (const viewport of [{ width: 340, height: 560, touch: true }, { width: 360, height: 614, touch: true }, { width: 384, height: 700, touch: true }, { width: 412, height: 760, touch: true }, { width: 390, height: 844, touch: true }]) {
+    for (const lang of ['ko', 'en']) {
+      const page = await openPage({ ...viewport, lang });
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForTimeout(300);
+      const fault = await page.evaluate(async () => {
+        const list = document.querySelector('#why .why');
+        if (!list.classList.contains('is-in-turn')) return 'the strengths stand as plain cards';
+        const stage = list.querySelector('.why__stage');
+        window.scrollTo({ top: list.getBoundingClientRect().top + window.scrollY - parseFloat(stage.style.top) + 40, behavior: 'instant' });
+        await new Promise(done => setTimeout(done, 200));
+        const box = element => element.getBoundingClientRect();
+        const header = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h'));
+        if (box(stage).top < header || box(stage).bottom > window.innerHeight) return `the frame stands from ${Math.round(box(stage).top)} to ${Math.round(box(stage).bottom)} px, below the header at ${header} px`;
+        const picture = box(list.querySelector('.why__pic'));
+        if (picture.height < 140) return `the picture is only ${Math.round(picture.height)} px high`;
+        const over = [...list.querySelectorAll('.why__words')].find(words => box(words).top < picture.bottom - 1 || box(words).bottom > box(list.querySelector('.why__frame')).bottom + 1);
+        if (over) return `the words "${over.querySelector('h3').textContent.trim()}" lie on the picture or are cut off`;
+        const name = [...list.querySelectorAll('.why__index a')].find(link => link.scrollWidth > link.clientWidth + 1 || box(link).right > window.innerWidth || box(link).height < 44);
+        return name ? `the name "${name.textContent.trim()}" below the frame is cut off or too low to be tapped` : '';
+      });
+      if (fault) issues.push(`${viewport.width}x${viewport.height} ${lang} | ${fault}`);
+      await page.close();
+    }
+  }
+  for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844, touch: true }, { width: 360, height: 614, touch: true }]) {
     const page = await openPage(viewport);
     await page.waitForTimeout(1200);
     const way = await page.evaluate(() => {
@@ -314,11 +340,12 @@ async function checkStrengthsInTurn() {
       await scrollToY(page, y);
       await page.waitForTimeout(140);
       let now = await look();
-      if (now.some(({ name, words, ship }) => (words > 0 || ship > 0) && Math.min(words, ship) < 0.99 && (best[name] ?? 0) < 0.99)) {      // stop here: the change takes less than two seconds
-        for (let i = 0; i < 10; i++) {
+      if (now.some(({ name, words, ship }) => (words > 0 || ship > 0) && Math.min(words, ship) < 0.99 && (best[name] ?? 0) < 0.99)) {      // stop here: a change takes less than three seconds, and a ship rests before she leaves
+        for (let i = 0; i < 24; i++) {
           await page.waitForTimeout(220);
           now = await look();
           crowd = Math.max(crowd, now.filter(({ ship }) => ship > 0.02).length);
+          for (const { name, words, ship } of now) best[name] = Math.max(best[name] ?? 0, Math.min(words, ship));
         }
       }
       crowd = Math.max(crowd, now.filter(({ ship }) => ship > 0.02).length);
@@ -329,6 +356,21 @@ async function checkStrengthsInTurn() {
       if (opacity < 0.99) issues.push(`${viewport.width}px | "${name}" never shows fully with its picture (highest opacity ${opacity.toFixed(2)})`);
     }
     if (crowd > 1) issues.push(`${viewport.width}px | ${crowd} ships in the frame at the same time`);
+    // back and forth: wherever the reader comes to rest, the strength of that place follows
+    for (const place of viewport.height < 700 ? [2.5, 0.2, 1.2, 3.5, 2.4] : []) {
+      const shown = await page.evaluate(async place => {
+        const list = document.querySelector('#why .why'), stage = list.querySelector('.why__stage');
+        const target = list.getBoundingClientRect().top + window.scrollY - parseFloat(stage.style.top) + place * (list.offsetHeight - stage.offsetHeight) / 4;
+        const start = window.scrollY;
+        for (let i = 1; i <= 40; i++) {
+          window.scrollTo({ top: start + (target - start) * i / 40, behavior: 'instant' });
+          await new Promise(requestAnimationFrame);
+        }
+        await new Promise(done => setTimeout(done, 8000));
+        return [...list.querySelectorAll('.why__pic')].map(picture => { const style = getComputedStyle(picture); return style.visibility === 'hidden' ? 0 : Number(style.opacity); });
+      }, place);
+      if (shown.some((light, n) => (n === Math.floor(place) ? light < 0.99 : light > 0.02))) issues.push(`${viewport.width}px | the reader rests at strength ${Math.floor(place) + 1}, the pictures show ${shown.map(light => light.toFixed(2)).join(' ')}`);
+    }
     await page.close();
   }
   return issues;

@@ -10,7 +10,7 @@
  *   js/fleet-ships.js, js/fleet-scenes.js     pictures, waterlines, water and light of the ships, shared with the fleet stage
  *   js/fleet-sea.js                           draws water and ship (WebGL2); its two seas are shared with the sections further down
  *   images/fleet/voyage/                      first-* = finished picture of the beginning, lies exactly where the film begins;
- *                                             <ship>-<angle> = the other finished pictures, -sea = the same without the ship
+ *                                             <ship>-<angle> = the other finished pictures (window of STILL), -sea = the same without the ship
  *
  * Without WebGL2, or on a machine that would draw it in software, the finished pictures follow each other in the same way.
  * With the motion button on stop the sea stands still and the picture changes only with the text.
@@ -29,37 +29,42 @@ window.Voyage = (() => {
     const RESTS = 1.8;                              // least time a picture stands between two dissolves, however fast the text goes by
     const TICK = 9.5;                               // ms: screens up to 100 Hz draw every frame, faster ones every other
     const SPEED = 7.4;                              // m/s
+    const STILL = [1600, 1000];                     // window in which the finished pictures have been made
     const PLATE = [0.70, 0.42];                     // sky pictures: half width and height (tangents)
     const RAD = Math.PI / 180;
 
     // How each kind of picture is framed and how the camera moves in it. size = width of the ship in screen widths (seen from above:
-    // length in screen heights), at = her middle, horizon, top and low = the highest and the lowest place she may reach, in screen heights;
+    // length in screen heights), at = her middle, horizon, top and low = the highest and the lowest place she may reach, in screen heights
+    // (phone: of the window between the bars of the browser, for the words are laid out in that one);
     // pan (degrees round her), push and rise (share of the distance, ship lengths), cross (way she makes through the picture, ship lengths)
     const KINDS = {
-        bow: { size: 0.60, at: 0.655, horizon: 0.655, top: 0.20, low: 0.83, pan: 8, push: 0.06, rise: 0.012, tall: { size: 0.94, at: 0.51, horizon: 0.70, top: 0.50 }, phone: { size: 1.12, at: 0.64, horizon: 0.31, top: 0.09 } },
+        bow: { size: 0.60, at: 0.655, horizon: 0.655, top: 0.20, low: 0.83, pan: 8, push: 0.06, rise: 0.012, tall: { size: 0.94, at: 0.51, horizon: 0.70, top: 0.50 }, phone: { size: 1.12, at: 0.64, horizon: 0.285, top: 0.11 } },
         front: { size: 0.36, at: 0.72, horizon: 0.67, top: 0.17, low: 0.84, pan: 5, push: 0.14, rise: 0.008, tall: { size: 0.56, at: 0.5, horizon: 0.74, top: 0.50 }, phone: { size: 0.80, at: 0.5, horizon: 0.33, top: 0.085 } },
         astern: { size: 0.34, at: 0.72, horizon: 0.54, top: 0.17, low: 0.80, pan: -7, push: -0.14, rise: 0.016, tall: { size: 0.52, at: 0.5, horizon: 0.68, top: 0.50 }, phone: { size: 0.70, at: 0.46, horizon: 0.25, top: 0.10 } },
         close: { size: 0.53, at: 0.72, horizon: 0.70, top: 0.17, low: 0.86, pan: 6, push: 0.12, tall: { size: 0.92, at: 0.5, horizon: 0.76, top: 0.48 }, phone: { size: 1.10, at: 0.60, horizon: 0.34, top: 0.075 } },
         beam: { size: 0.66, at: 0.62, horizon: 0.66, top: 0.20, cross: 0.06, pan: 9, push: 0.08, rise: 0.01, tall: { size: 0.96, at: 0.5, horizon: 0.70, top: 0.5 }, phone: { size: 1.4, at: 0.5, horizon: 0.32, cross: 0.2 } },
         above: { size: 0.51, at: 0.72, horizon: 0.20, pan: 8, push: 0.08, rise: 0.03, tall: { size: 0.96, at: 0.5, horizon: 0.34 }, phone: { size: 1.24, at: 0.58, horizon: 0.05 } },
         top: { size: 1.02, at: 0.74, centre: 0.52, heading: 90, cross: 0.12, tall: { size: 0.9, at: 0.72, centre: 0.5 }, phone: { size: 0.98, at: 0.68, centre: 0.46 } },
-        bridge: { size: 1.12, at: 0.5, horizon: 0.40, tall: { size: 1.7, horizon: 0.42 }, phone: { size: 2.6, horizon: 0.42 } },
     };
     // ship, kind and what differs here: the framing, or water and light (scene). sky = least scale of the sky picture by the width
-    // of the window: the finished pictures of the beginning have been made with it (css/voyage.css)
+    // of the window: the finished pictures of the beginning have been made with it (css/voyage.css). narrow: true = only on phones,
+    // false = not there: a small ship needs daylight
+    const GLORY = { ship: 'sj-glory', id: 'beam', wide: { horizon: 0.38, top: 0.13 }, phone: { size: 0.98, cross: 0.05, horizon: 0.28 } };
+    const AH = { ship: 'ah-shin', id: 'beam', wide: { at: 0.5, horizon: 0.38, top: 0.13 }, phone: { horizon: 0.29 } };
     const FILM = [
         // first screen: dawn, day, sunset, gale, northern lights
-        [{ ship: 'soo-shin', id: 'bow', scene: { sun: [-0.55, 0.23, 0.2, 120] }, sky: { tall: 1.21, wide: 1.14, broad: 1.26, ultra: 1.76 } }, { ship: 'sj-colombo', id: 'bow' }, { ship: 'hae-shin', id: 'astern', scene: { sun: [0.194, 0.087, 1, 260] } }, { ship: 'g-poseidon', id: 'front' }, { ship: 'young-shin', id: 'close' }],
+        [{ ship: 'soo-shin', id: 'bow', scene: { sun: [-0.55, 0.23, 0.2, 120] }, sky: { tall: 1.21, wide: 1.14, broad: 1.26, ultra: 1.76 } }, { ship: 'sj-colombo', id: 'bow' }, { ship: 'hae-shin', id: 'astern', scene: { sun: [0.194, 0.087, 1, 260] }, narrow: false }, { ship: 'g-poseidon', id: 'front', narrow: false }, { ship: 'young-shin', id: 'close', narrow: false },
+            { ship: 'hae-shin', id: 'bow', phone: { at: 0.4 }, narrow: true }, { ...AH, narrow: true }],
         // the four figures
-        [{ ship: 'sj-asia', id: 'above', scene: { deep: '#06222D', body: '#15505E', high: '#86A3B0', snow: 0.4 } }, { ship: 'sj-asia', id: 'front' }],
+        [{ ship: 'sj-asia', id: 'above', scene: { deep: '#123642', body: '#2F6472', high: '#A6BCC6', snow: 0.4 } }, { ship: 'sj-asia', id: 'front' }],
         [{ ship: 'ah-shin', id: 'astern' }, { ship: 'ah-shin', id: 'top' }],
         [{ ship: 'sj-colombo', id: 'top' }, { ship: 'sj-colombo', id: 'bow' }],
-        [{ ship: 'sj-glory', id: 'astern' }, { ship: 'sj-glory', id: 'beam' }],
-        // the quote, low on the screen: the view ahead from the bridge
-        [{ ship: 'sj-glory', id: 'bridge' }, { ship: 'ah-shin', id: 'beam', wide: { at: 0.5, horizon: 0.5 } }],
+        [{ ship: 'sj-glory', id: 'astern' }, GLORY],
+        // the quote, low on the screen: the ship passes above it
+        [GLORY, AH],
     ];
     // the darker ground under the words, in the hue of the picture
-    const SCRIM = { 'soo-shin': '44 18 52', 'sj-colombo': '2 30 52', 'hae-shin': '52 16 10', 'g-poseidon': '10 18 24', 'young-shin': '2 14 22', 'sj-asia': '18 32 42', 'ah-shin': '2 28 58', 'sj-glory': '62 34 14' };
+    const SCRIM = { 'soo-shin': '44 18 52', 'sj-colombo': '2 30 52', 'hae-shin': '52 16 10', 'g-poseidon': '10 18 24', 'young-shin': '2 14 22', 'sj-asia': '18 32 42', 'ah-shin': '2 28 58', 'sj-glory': '28 38 56' };
     const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
     const smooth = t => t * t * (3 - 2 * t);
     const ease = (v, a, b) => smooth(clamp((v - a) / (b - a)));
@@ -74,6 +79,7 @@ window.Voyage = (() => {
     let part = 0;                                   // the part the text is in
     let y = 0;                                      // scroll position; stays while the menu holds the page
     let at = 0;                                     // the same with a short delay: shades and words follow it, with motion
+    let svh = 0;                                    // height of the window between the bars of the browser (svh)
     let gone = 0;                                   // px the page has moved in one direction, for the header
     let turn = null;                                // running dissolve: { kind, t, length, rate, was }
     let asked = false;                              // pictures of the next one are on their way
@@ -137,18 +143,23 @@ window.Voyage = (() => {
         const figures = [...cards].map(middle);
         const end = top(say) + say.offsetHeight - H;                                         // the quote stands complete at the foot of the window
         const quote = end - H * 0.5;
-        const paper = [end + H * 0.58, end + H * 1.02];
+        const paper = [end + H * 0.50, end + H * 1.34];                                      // the first words after it come up on the way
         const out = root.classList.contains('has-paper') ? paper[1] : panel;
         const taken = below ? top(below) - H - 408 : Infinity;
-        marks = { parts: [-Infinity, ...figures.slice(0, FILM.length - 2).map(m => m - H * 1.06), end - H * 0.62], figures: figures[0] - H * 0.9, quote, end, paper, out, near: Math.min(out + H * 1.5, taken), bar: panel - nav.offsetHeight };
+        // a dissolve takes its time: the ship has gone when the figure comes to her place, the first and largest one above all
+        marks = { parts: [-Infinity, ...figures.slice(0, FILM.length - 2).map((m, i) => m - H * (i ? 1.06 : 1.5)), end - H * 0.62], phone, figures: figures[0] - H * 0.9, quote, end, paper, out, near: Math.min(out + H * 1.5, taken), bar: panel - nav.offsetHeight };
         const ticker = top(root.querySelector('.ticker')) - H * 0.94;
+        const words = root.querySelector('.hero__content');
+        stage.style.setProperty('--words', `${Math.round(top(words))}px`);                   // the ground on phones begins there
+        // on phones the words pass below her: they are gone before they reach her
         texts = [
-            { el: root.querySelector('.hero__content'), goes: [0.14, 0.50] },
-            { el: root.querySelector('.hero__dock'), goes: phone ? [0.22, 0.56] : [0.02, 0.24] },
-            { el: root.querySelector('.ticker'), goes: (phone ? [0.24, 0.56] : [0.02, 0.24]).map(v => v + ticker / H) },
+            { el: words, goes: phone ? [0.04, 0.26] : [0.14, 0.50] },
+            { el: root.querySelector('.hero__dock'), goes: phone ? [0.14, 0.40] : [0.02, 0.24] },
+            { el: root.querySelector('.ticker'), goes: (phone ? [0.24, 0.50] : [0.02, 0.24]).map(v => v + ticker / H) },
         ].map(({ el, goes }) => ({ el, goes: goes.map(v => v * H) }));
-        figures.forEach((m, i) => texts.push({ card: i, comes: [m - H * 0.98, m - H * 0.76], goes: (phone ? [0.40, 0.18] : [0.24, 0.05]).map(v => m - H * v) }));
-        texts.push({ el: say.querySelector('.container'), comes: [end - H * 0.44, end - H * 0.16], goes: [end + H * 0.46, end + H * 0.74] });
+        figures.forEach((m, i) => texts.push({ card: i, comes: phone ? [m - H * 0.96, m - H * 0.80] : [m - H * 0.98, m - H * 0.76], goes: (phone ? [0.60, 0.47] : [0.24, 0.05]).map(v => m - H * v) }));
+        texts.push({ el: say.querySelector('.container'), comes: [end - H * 0.44, end - H * 0.16], goes: [end + H * 0.38, end + H * 0.60] });
+        texts.push({ el: say.querySelector('.section__head'), goes: (phone ? [0.28, 0.46] : [0.38, 0.60]).map(v => end + H * v) });       // above the quote: on phones it is the first to come near her
         onScroll();
     }
 
@@ -181,22 +192,20 @@ window.Voyage = (() => {
     }
 
     /* ---------- framing ---------- */
-    function view({ shot }) {
-        const W = stage.clientWidth;
-        const H = stage.clientHeight;
+    function view({ shot }, W = stage.clientWidth, full = stage.clientHeight) {
         const kind = KINDS[shot.id];
-        const form = W < 700 ? 'phone' : W < H * 1.2 ? 'tall' : 'wide';
+        const form = W < 700 ? 'phone' : W < full * 1.2 ? 'tall' : 'wide';
+        const H = form === 'phone' ? Math.min(full, svh || full) : full;
         const s = { ...kind, ...kind[form], ...shot[form] };
         const m = metaOf(shot);
         const [a, b] = m.flip ? [-m.rect[2], -m.rect[0]] : [m.rect[0], m.rect[2]];              // ends of the ship on the screen
         if (m.view === 'top') return { W, H, s, m, f: H * s.size / (b - a), k: 1, cx: W * s.at, hy: H * s.centre, heading: s.heading };
         const hy = H * s.horizon;
         let f = W * s.size / (b - a);
-        if (m.view === 'deck') f = Math.max(f, (H - hy) / m.rect[3] * 1.01);
-        else if (m.rect[1] < 0) f = Math.min(f, (hy - H * s.top) / -m.rect[1], (H * (s.low ?? 0.84) - hy) / m.rect[3]);
+        if (m.rect[1] < 0) f = Math.min(f, (hy - H * s.top) / -m.rect[1], (H * (s.low ?? 0.84) - hy) / m.rect[3]);
         const cx = W * s.at - f * (a + b) / 2;
         const least = shot.sky?.[form !== 'wide' || W < H * 2.1 ? form : W < H * 2.75 ? 'broad' : 'ultra'] ?? 1;
-        const k = Math.max(least, (Math.max(cx, W - cx) / f + 0.04 + Math.tan(Math.abs(s.pan ?? 0) * 0.5 * RAD)) / PLATE[0], hy / f / PLATE[1] * (m.view === 'deck' ? 1.12 : 1.02));     // the sky must fill the screen
+        const k = Math.max(least, (Math.max(cx, W - cx) / f + 0.04 + Math.tan(Math.abs(s.pan ?? 0) * 0.5 * RAD)) / PLATE[0], hy / f / PLATE[1] * 1.02);     // the sky must fill the screen
         return { W, H, s, m, hy, cx, f, k };
     }
 
@@ -214,7 +223,6 @@ window.Voyage = (() => {
             surge: (cross || 0.004) * p,
             heave: way * (0.26 * Math.sin(t * 0.72) + 0.12 * Math.sin(t * 1.13 + 1)),
             trim, roll,
-            tilt: [roll * 1.6, trim * 3.2 * Math.min(way, 1.6)],
             show: l.here, flash: 0, ink: 1,
             pan, rise: (s.rise ?? 0) * p, push: -(s.push ?? 0) * p,
             drift: Math.tan(pan * RAD) * (m.flip ? -1 : 1),
@@ -229,10 +237,9 @@ window.Voyage = (() => {
         const image = l.sky.firstElementChild;
         if (image) {
             const [w, h] = [2 * PLATE[0] * v.f * v.k, PLATE[1] * v.f * v.k];
-            const [roll, pitch] = v.m.view === 'deck' ? state.tilt : [0, 0];
             image.style.width = `${w}px`;
             image.style.height = `${h}px`;
-            image.style.transform = `translate3d(${(v.cx - w / 2 - state.drift * v.f).toFixed(2)}px, ${(v.hy - h - pitch * v.f + 1).toFixed(2)}px, 0) rotate(${(-roll / RAD).toFixed(3)}deg)`;
+            image.style.transform = `translate3d(${(v.cx - w / 2 - state.drift * v.f).toFixed(2)}px, ${(v.hy - h + 1).toFixed(2)}px, 0)`;
         }
         if (l.scene.sun) l.sea.tone({ sun: [l.scene.sun[0], l.scene.sun[1], l.scene.sun[2] * l.here, l.scene.sun[3]] });       // the light on the water comes and goes with the ship: never two suns
         const s = l.sea.canvas.width / Math.max(v.W, 1);
@@ -248,16 +255,31 @@ window.Voyage = (() => {
         Object.assign(l, { shot: null, copy: null, whole: null });
         l.sky.replaceChildren();
     }
+    // On a phone a finished picture would stand with its ship behind the words: it hangs where the live one would show her, and ends in the sea.
+    function hang(l) {
+        const images = l.sky.querySelectorAll('.voyage__still');
+        if (!images.length) return;
+        let box = { left: '', top: '', width: '', height: '' };
+        if (stage.clientWidth < 700) {
+            const [is, was] = [view(l), view(l, ...STILL)];
+            const mast = was.hy + is.m.rect[1] * was.f;                                      // the picture reaches to the upper edge, and she stands clear of the header
+            const size = Math.max(is.f / was.f, is.W / STILL[0], Math.min(is.hy / was.hy, is.H * 0.13 / mast));
+            box = { left: clamp(is.cx - was.cx * size, is.W - STILL[0] * size, 0), top: Math.min(is.hy - was.hy * size, 0), width: STILL[0] * size, height: STILL[1] * size };
+            for (const name in box) box[name] = `${box[name].toFixed(1)}px`;
+        }
+        for (const image of images) Object.assign(image.style, box);
+    }
     function fill(l, p, shot, [first, second, gap], time = on ? 0 : HOLD / 2) {
         clear(l);
         Object.assign(l, { part: p, shot, time, run: time, since: null, here: 1, scene: sceneOf(shot) });
         l.el.style.setProperty('--sky-low', l.scene.low);
+        l.el.style.setProperty('--sea', l.scene.deep);
         l.el.style.setProperty('--scrim', SCRIM[shot.ship]);
         if (!live) {
             for (const image of [first, second]) if (image) { image.className = 'voyage__still'; image.style.opacity = ''; image.style.objectPosition = `${100 * KINDS[shot.id].at}% 60%`; }
             l.sky.append(...[second, first].filter(Boolean));
             l.whole = first;
-            return;
+            return hang(l);
         }
         if (metaOf(shot).view !== 'top') l.sky.append(second);
         fit(l);                                                                             // nobody sees this layer now
@@ -355,9 +377,9 @@ window.Voyage = (() => {
 
     /* ---------- one picture after the other ---------- */
     function nextIn(p) {
-        const n = (shown[p] + 1) % FILM[p].length;
-        const same = layers.some(({ shot }) => shot && shot.ship === FILM[p][n].ship && shot.id === FILM[p][n].id);
-        return same ? (n + 1) % FILM[p].length : n;
+        const phone = stage.clientWidth < 700;
+        const next = FILM[p].map((_, i) => (shown[p] + 1 + i) % FILM[p].length).filter(n => (FILM[p][n].narrow ?? phone) === phone);
+        return next.find(n => !layers.some(({ shot }) => shot && shot.ship === FILM[p][n].ship && shot.id === FILM[p][n].id)) ?? next[0];
     }
     // Shares of a dissolve: the old ship goes, the new picture comes over the old one, the new ship comes. A standing picture keeps its ship
     // until sea and sky of the next one have covered it.
@@ -394,7 +416,7 @@ window.Voyage = (() => {
             turn.t += dt;
             turn.over = smooth(clamp(turn.t / turn.length));
             next.el.style.opacity = turn.over.toFixed(4);
-            if (turn.t >= turn.length) settle();
+            if (turn.t >= turn.length) { settle(); rest = RESTS; }                              // the same picture: the next one need not wait
             return;
         }
         const ahead = next.part !== part;
@@ -434,7 +456,7 @@ window.Voyage = (() => {
     // the pictures that may be wanted next, up to the sea that will show them
     const bring = async (l, [ship, sky]) => { if (live) await l.sea.bring(ship, sky); };
     async function getReady(p) {
-        for (const q of [p, p + 1]) if (FILM[q]) await fetchShot(FILM[q][nextIn(q)]).then(loaded => bring(layers[1], loaded)).catch(() => {});
+        for (const q of [p + 1, p]) if (FILM[q]) await fetchShot(FILM[q][nextIn(q)]).then(loaded => bring(layers[1], loaded)).catch(() => {});
     }
 
     /* ---------- shades and words ---------- */
@@ -442,8 +464,8 @@ window.Voyage = (() => {
         const H = window.innerHeight;
         const here = on ? at : y;
         const set = (name, value) => stage.style.setProperty(name, value.toFixed(3));
-        const goes = on ? 1 - ease(here, marks.end + H * 0.46, marks.end + H * 0.80) : 1;
-        set('--shade-1', 1 - ease(here, H * 0.35, H * 0.95));
+        const goes = on ? 1 - ease(here, marks.end + H * 0.38, marks.end + H * 0.70) : 1;
+        set('--shade-1', 1 - (marks.phone ? ease(here, H * 0.06, H * 0.32) : ease(here, H * 0.35, H * 0.95)));      // on phones it moves: it goes before it reaches the ship
         set('--shade-2', ease(here, marks.figures - H * 0.35, marks.figures) * (1 - ease(here, marks.quote, marks.quote + H * 0.35)));
         set('--shade-3', ease(here, marks.end - H * 0.60, marks.end - H * 0.20) * goes);
         stage.style.setProperty('--head', `${-clamp(y, 0, H).toFixed(1)}px`);                        // on narrow screens the ground goes with the words
@@ -494,10 +516,21 @@ window.Voyage = (() => {
     }
     function wake() { if (!frame && !document.hidden && (visible || at !== y)) { last = null; frame = requestAnimationFrame(tick); } }
 
+    // The address bar of a phone comes and goes: the ship must not move with it.
+    function lowest() {
+        const rod = document.createElement('i');
+        rod.style.cssText = 'position:fixed;top:0;height:100svh;visibility:hidden';
+        document.body.append(rod);
+        const high = rod.offsetHeight;
+        rod.remove();
+        return high;
+    }
     const fit = (l, always) => window.SeaPool.fit(l.sea.canvas, stage.clientWidth, stage.clientHeight, always);
     function resize() {
         if (!stage?.clientWidth) return;
+        svh = lowest();
         measure();
+        layers.forEach(hang);
         if (live) for (const l of layers) fit(l, true);
         paintAll();
         const [l] = layers;

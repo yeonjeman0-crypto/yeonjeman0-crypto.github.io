@@ -151,14 +151,15 @@ CompanyMotion.section('services', (section, tools) => {
     const STOPS = [[-0.3, 0.34], [1.2, 1.9], [3.3, 4], [4.35, 4.9]];
     const GONE = 5.45;                                          // her stern has left the picture: she and her drawing are never seen together
     const PAPER = [5.35, 5.92];
-    const DRAWN = 5.72;
-    const TRAVEL = 7;
+    const DRAWN = 5.5;
+    const TRAVEL = 8.3;                                         // way enough for the pen to finish while the paper stands
     const TURN = (PAPER[0] + PAPER[1]) / 2;                     // the sea is half paper: the words of the last service come
+    const EARLY = 0.4;                                          // seconds: words that go are gone when a crane or the mast comes
     const SPOT = [0.22, 1.5, 3.6, 4.6, 6.5];                    // the way to each block, for links and for a change of the layout
     section.style.setProperty('--screens', TRAVEL + 1);
 
     let W = 1, H = 1, f = 1, water = 0, keys = [], lines = [], small = false;
-    let undoStage = null, shown = -1, lit = -1, paper = 0, veil = 0, night = 0, liveFor = 0, clock = 0, place = 0, inside = false;      // clock: of the live sea; place: p of this moment
+    let undoStage = null, shown = -1, lit = -1, paper = 0, veil = 0, night = 0, liveFor = 0, clock = 0, place = 0, speed = 0, inside = false;      // clock: of the live sea; place: p of this moment; speed: screens per second
     let full = [], name = [];                                   // the way on which each block, and at least its name, stands in the sky
     const NIGHT = [[10, 0.55], [38, 0.8], [40, 1.15]];          // red, green, blue of the veil at night; how early in the morning each of them fades
     const soft = x => { const y = tools.clamp(x); return y * y * (3 - 2 * y); };
@@ -295,12 +296,13 @@ CompanyMotion.section('services', (section, tools) => {
     let picture = null, marks = [], done = [];
     function show(p, t) {
         const { s, x, heave, hy } = pose(p, t);
-        const now = night > 0.2 && s < 0.4 ? -1 : name.findIndex(([a, b]) => s >= a && s < b);      // ink needs daylight
+        const ahead = s + tools.clamp(speed * EARLY, -0.5, 0.5), low = Math.min(s, ahead), high = Math.max(s, ahead);
+        const now = night > 0.2 && s < 0.4 ? -1 : name.findIndex(([a, b]) => low >= a && high < b);      // ink needs daylight
         if (now !== shown) {
             shown = now;
             words.forEach((one, i) => one.classList.toggle('is-on', i === now));
         }
-        if (now >= 0) words[now].classList.toggle('is-name', s < full[now][0] || s >= full[now][1]);
+        if (now >= 0) words[now].classList.toggle('is-name', low < full[now][0] || high >= full[now][1]);
         const part = now > 0 && now < 4 && s > STOPS[now][0] - 0.12 && s < STOPS[now][1] + 0.05 ? now : -1;
         if (part !== lit) {
             lit = part;
@@ -360,6 +362,7 @@ CompanyMotion.section('services', (section, tools) => {
         const area = section.getBoundingClientRect();
         section.classList.add('is-fresh');
         place = tools.clamp(-area.top / Math.max(area.height - innerHeight, 1));
+        speed = 0;
         dawn(0);
         show(place, clock);
         cancelAnimationFrame(calmDown);
@@ -426,11 +429,13 @@ CompanyMotion.section('services', (section, tools) => {
                 const live = box.querySelector('.sea-live');
                 liveFor = live?.classList.contains('is-on') ? liveFor + dt : 0;
                 picture.calm.classList.toggle('is-covered', liveFor > 2);
+                if (dt) speed += ((p - place) * TRAVEL / dt - speed) * (1 - Math.exp(-dt / 0.08));
                 place = p;
                 show(p, live ? clock : t);
             },
             rest({ p }) {                                       // on paper and when motion stops: full daylight
                 place = p;
+                speed = 0;
                 veil = night = 0;
                 dusk.style.visibility = 'hidden';
                 rise.style.opacity = '0';

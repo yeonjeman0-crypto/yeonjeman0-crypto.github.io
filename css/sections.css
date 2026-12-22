@@ -131,7 +131,7 @@ html[data-motion="off"] .fleet-stage__film { transition: none; }
     .fleet-top .section__head { grid-template-columns: 1fr; }
     .fleet-top .lead { margin-top: 0.3rem; font-size: 0.95rem; }
     .fleet-stage { --view: 142vw; }
-    .fleet-stage::after { top: calc(var(--view) * .54); height: calc(var(--view) * .46 + 1px); background: linear-gradient(180deg, rgba(7, 29, 34, 0), rgba(7, 29, 34, 0.66) 28%, #071D22 94%); }
+    .fleet-stage::after { top: calc(var(--view) * .575); height: calc(var(--view) * .425 + 1px); background: linear-gradient(180deg, rgba(7, 29, 34, 0), rgba(7, 29, 34, 0.66) 22%, #071D22 94%); }
     .fleet-stage::before { height: 150px; background: linear-gradient(180deg, rgb(4 22 30 / .62) 0, rgb(4 22 30 / .54) 66%, rgb(4 22 30 / 0) 100%); }
     .fleet-stage__name { top: 132px; }
     .fleet-stage__still { inset: 3.75rem 0 auto; height: 68vw; object-position: 50% 60%; -webkit-mask: linear-gradient(#000 66%, transparent); mask: linear-gradient(#000 66%, transparent); }      /* whole ship above the words */
@@ -303,13 +303,13 @@ button.vessel-ship__name:hover { color: var(--teal-deep); text-decoration-color:
     .is-in-turn .why__frame::before { z-index: 7; }
     .is-in-turn .why__sea { will-change: opacity; }
     .is-in-turn .why__pic { z-index: 6; will-change: opacity; }
-    /* one after the other in the same place: the words before have gone when the next ones come */
-    .is-in-turn .why__words { z-index: 8; grid-area: 1 / 1; opacity: 0; pointer-events: none; transition: opacity .45s var(--ease-dissolve); }
-    .is-in-turn .why__words.is-on { opacity: 1; pointer-events: auto; transition-duration: var(--d-words); transition-delay: .5s; }
+    /* one after the other in the same place, with the ships: the next words begin to show as the last trace of the ones before goes */
+    .is-in-turn .why__words { z-index: 8; grid-area: 1 / 1; opacity: 0; pointer-events: none; transition: opacity .9s .3s var(--ease-dissolve); }
+    .is-in-turn .why__words.is-on { opacity: 1; pointer-events: auto; transition: opacity 1.1s .85s var(--ease-dissolve); }
     .is-fresh .why__words { transition: none !important; }
 
     /* the names: the line above each fills while the page belongs to it */
-    .why__index { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 1.25rem; color: var(--ink); }
+    .why__index { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: clamp(.75rem, 2.3svh, 1.25rem); color: var(--ink); }
     .why__index a { position: relative; display: flex; align-items: center; min-height: 48px; border-top: 1px solid var(--line); font-size: var(--t-body); font-weight: 500; line-height: 1.3; }
     .why__index a::before { content: ''; position: absolute; top: -2px; left: 0; width: 100%; height: 3px; background: currentColor; transform: scaleX(var(--done, 0)); transform-origin: 0 50%; }
     .why__index a.is-on { font-weight: 700; }
@@ -327,7 +327,7 @@ button.vessel-ship__name:hover { color: var(--teal-deep); text-decoration-color:
     .is-in-turn .why__frame { display: grid; }
     .is-in-turn .why__frame.is-filled { background: linear-gradient(transparent calc(var(--picture) - 4px), rgb(var(--scrim)) 0); }
     .why__pic, .why__sea { height: var(--picture); }
-    .why__item::before, .is-in-turn .why__frame::before { bottom: auto; height: calc(var(--picture) + 1px); background: linear-gradient(0deg, rgb(var(--scrim)) 0, rgb(var(--scrim) / .74) 8%, rgb(var(--scrim) / .3) 20%, rgb(var(--scrim) / 0) 34%); }
+    .why__item::before, .is-in-turn .why__frame::before { bottom: auto; height: calc(var(--picture) + 1px); background: linear-gradient(0deg, rgb(var(--scrim)) 0, rgb(var(--scrim) / .62) 4%, rgb(var(--scrim) / .22) 10%, rgb(var(--scrim) / 0) 17%); }
     .why__words { padding-top: clamp(.5rem, 1.4vw, 1rem); }
 }
 @media screen and (max-width: 640px) {

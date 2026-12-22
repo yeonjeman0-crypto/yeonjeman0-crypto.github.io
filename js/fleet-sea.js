@@ -233,6 +233,7 @@ uniform vec4 uMode;              // x: 0 level camera, 1 straight down (yz = hea
 uniform vec4 uName;              // box of the floating name (px from the top left)
 uniform vec3 uShade;             // straight down: shadow of the ship on the water (m); canvas height (px)
 uniform float uInk;              // how much of the floating name is there (0..1)
+uniform float uFill;             // light into the dark parts of the ship
 uniform vec4 uProxy;             // upright plane that carries the picture: point, direction
 uniform vec4 uShip;              // length, half breadth, midship station, distance run (m)
 uniform vec4 uMove;              // surge (ship lengths), heave (m), pitch, roll (rad)
@@ -400,6 +401,7 @@ vec4 ht_level(sampler2D tex, vec2 st, float lod) {
     return c / n;
 }
 
+vec3 lit(vec3 p, float a){ float y = dot(p, vec3(.3, .6, .1)); return min((p + mix(p, vec3(y), .5) * uFill * exp(-3. * y / max(a, .01))) * uLight, vec3(a)); }     // the darker, the more; half of it without colour: black stays black
 float arr(float u, int k){ float f = clamp(u, 0., 1.) * float(${N} - 1); int i = int(min(floor(f), float(${N} - 2))); float t = f - float(i);
     return k == 0 ? mix(uWy[i], uWy[i + 1], t) : mix(uHb[i], uHb[i + 1], t); }
 float half_(float x){ return arr((x - uHx.x) / (uHx.y - uHx.x), 1); }
@@ -485,7 +487,7 @@ void main(){
     for (int i = 0; i < 4; i++) { vec2 m = (vec2(rf.x, rf.y - float(i) * (.004 + dr * .10) + .003) - uRect.xy) / (uRect.zw - uRect.xy); if (m.x > 0. && m.x < 1. && m.y > 0. && m.y < 1.) mir += textureLod(uPic, m, 2.6 + dr * 22.) * .25; }
     if (top || deck) mir = vec4(0.);
     if (uLamp.z > 0.) col *= 1. + uLamp.z * clamp(dot(s, uLamp.xy) * 1.9, -.45, .8);      // seen from above the waves show by light and shade, not by the mirrored sky
-    mir *= step(.02, zs) * uShow * (.18 + .82 * exp(-dr / .05)) * clamp(1.3 - dr * 7., 0., 1.); col = mix(col, mir.rgb / max(mir.a, .001) * uLight * .62, mir.a * clamp(F * 1.25 + .10, 0., .72));
+    mir *= step(.02, zs) * uShow * (.18 + .82 * exp(-dr / .05)) * clamp(1.3 - dr * 7., 0., 1.); col = mix(col, lit(mir.rgb / max(mir.a, .001), 1.) * .62, mir.a * clamp(F * 1.25 + .10, 0., .72));
     col *= 1. - .38 * uShow * exp(-max(dist, 0.) / 5.) * step(st, xi) * step(xi, bow + 2.) * outside;
     col = mix(col, uFoam * mix(uLight, vec3(1.), .35) * (.70 + .30 * max(wf.z, step(.5, bw.x))) * (.84 + .35 * up1), fa); col = mix(col, far, rs.w);
     if (uName.z > 0.) {                                                     // lettering on the water, moved by the waves, broken by the wake
@@ -499,14 +501,14 @@ void main(){
     }
 
     float sa = 0.;
-    if (top) { vec2 m = plan(P); vec4 p = texture(uPic, m) * inside(m); p.rgb *= uLight; p *= uShow; sa = p.a; outc = p + outc * (1. - p.a); }
+    if (top) { vec2 m = plan(P); vec4 p = texture(uPic, m) * inside(m); p.rgb = lit(p.rgb, p.a); p *= uShow; sa = p.a; outc = p + outc * (1. - p.a); }
     // ---- ship picture above a waterline that laps with the waves
     if (on > .5) {
         float tb = bow - (Ws.x + xm); vec2 Wq = Ws + vec2(uMove.x * L + adv, 0.);
         float zeta = (texture(uWa, Wq / uTile).z - .5) * uTile / 6.2831853 * min(uSea.x, 1.4) * .6 + (texture(uWb, Wq / 27.).z - .5) * .5 + 1.15 * g2((tb - 1.5) / 8.) - .4 * g2((tb - 27.) / 15.);
         float hw2 = hAbove - zeta; vec2 uv = (vec2(Xp, Yp) - uRect.xy) / (uRect.zw - uRect.xy);
         if (uv.y > 0. && uv.y < 1. && uv.x > 0. && uv.x < 1. && (deck || Yp < yw + .02)) {
-            vec4 p = texture(uPic, uv); float edge = smoothstep(-.06, .10, hw2); p.rgb *= uLight * (1. + uAir.w * .9);
+            vec4 p = texture(uPic, uv); float edge = smoothstep(-.06, .10, hw2); p.rgb = lit(p.rgb, p.a) * (1. + uAir.w * .9);
             float wet = exp(-max(hw2, 0.) / .9); p.rgb *= 1. - .42 * wet;
             float sp = bw_lap(uFm, Wq, hw2, tb); p.rgb = mix(p.rgb, uFoam * uLight * p.a, sp * step(.5, p.a));
             float veil = clamp(1. - exp(-pow(max(zw, 0.) / uSea.w, 1.5)) + (1. - uShow) * .85, 0., 1.); p.rgb = mix(p.rgb, far * p.a, veil);
@@ -622,7 +624,7 @@ precision highp float; uniform sampler2D uPic; out vec4 o; void main(){ o = texe
 
     // Everything a scene may set; js/fleet-scenes.js only names what differs.
     const CALM = { deep: '#0A2329', body: '#1C4C52', high: '#5F7F88', foam: '#E6EDEC', light: [1, 1, 1], wave: .8, ripple: 1, caps: .5, sight: 14, mist: 0, rain: 0, aurora: 0, sun: null, sunColor: '#FFF1D6', swell: { tile: 170, lo: 8, hi: 78, slope: .10, dir: 3.7, spread: 1.7 },
-        chop: 2, breaking: .62, wind: 8, wake: 1, spray: .5, fog: 0, snow: 0, wrap: .5 };     // sharpness of the crests, how easily they break, wind (m/s), strength of bow wave and wake, spray, fog on the water, snowfall, light of the sky on the ship
+        chop: 2, breaking: .62, wind: 8, wake: 1, spray: .5, fog: 0, snow: 0, wrap: .5, fill: 0 };     // sharpness of the crests, how easily they break, wind (m/s), strength of bow wave and wake, spray, fog on the water, snowfall, light of the sky on the ship, light into her dark parts
 
     // A sea in two steps: the programs are on their way at once, open() makes the sea of them.
     function prepare(canvas, sky2) {
@@ -833,7 +835,7 @@ precision highp float; uniform sampler2D uPic; out vec4 o; void main(){ o = texe
             const turn = (v.heading || 0) * rad, tilt = s.tilt || [0, 0], box = mode === 1 && name && v.name, shade = c.shade || [0, 0];
             gl.uniform2fv(u.uEye, eye); gl.uniform2fv(u.uLean, lean); const lamp = c.lamp || (mode === 1 && c.sun ? [c.sun[0], c.sun[1], 1] : [0, 0, 0]); gl.uniform3fv(u.uLamp, lamp);
             if (mode === 1) gl.uniform4f(u.uMode, 1, Math.cos(turn), Math.sin(turn), 1.3); else if (mode === 2) gl.uniform4f(u.uMode, 2, Math.sin(tilt[0]), Math.cos(tilt[0]), tilt[1]); else gl.uniform4f(u.uMode, 0, 0, 1, 0);
-            gl.uniform4fv(u.uName, box || [0, 0, 0, 1]); gl.uniform1f(u.uInk, s.ink ?? 1); gl.uniform3f(u.uShade, shade[0], shade[1], H);
+            gl.uniform4fv(u.uName, box || [0, 0, 0, 1]); gl.uniform1f(u.uInk, s.ink ?? 1); gl.uniform1f(u.uFill, c.fill); gl.uniform3f(u.uShade, shade[0], shade[1], H);
             gl.uniform4fv(u.uProxy, ship.proxy);
             gl.uniform4f(u.uShip, m.L, m.B, m.xm, s.way); gl.uniform4f(u.uMove, s.surge, s.heave, s.trim, s.roll); gl.uniform4fv(u.uRect, carried ? to : m.rect);
             gl.uniform2fv(u.uWx, ends); gl.uniform1fv(u.uWy, line); gl.uniform2fv(u.uHx, m.hx); gl.uniform1fv(u.uHb, ship.hb);

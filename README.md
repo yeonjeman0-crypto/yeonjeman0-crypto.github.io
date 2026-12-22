@@ -105,6 +105,9 @@ npm run audit
   화면 밖과 백그라운드 탭에서는 계산하지 않습니다.
 - 구역 효과를 더할 때는 `CompanyMotion.section('<구역 id>', (element, tools) => 되돌리기)`로 등록합니다.
   켜짐·꺼짐과 언어 전환은 엔진이 처리합니다.
+- 먼 구역으로 이동: 도착 구역의 바탕색 막이 화면을 덮은 동안 위치 변경(`passTo`, `js/main.js`). 두 구역이 겹쳐 보이는 순간 없음.
+- 어두운 배의 밝기: `js/fleet-scenes.js`의 `light`·`fill`. 값 변경 시 `images/fleet/voyage/`와 `vessels/<선명>-still.webp`의
+  완성 그림도 다시 제작.
 - 라이브러리는 외부 CDN 대신 `js/vendor/`에서 제공하며 MIT 라이선스를 함께 보관합니다.
   버전 파일을 다시 만들 때는 `npm ci && npm run motion:vendor`를 실행합니다.
 - 바다 셰이더는 공개 소스 13건을 고쳐 썼습니다. 출처와 라이선스 전문은 `THIRD-PARTY-LICENSES.txt`에 있습니다.
@@ -123,6 +126,7 @@ npm run audit
 | `images/fleet/voyage/<선명>-<구도>.webp` | 필름의 나머지 완성 그림 |
 | `images/fleet/voyage/*-sea.webp` | 위 그림에서 배만 뺀 바다와 하늘 |
 | `images/fleet/profiles/` | 선박 목록용 측면 그림(전 선박 같은 축척) |
+| `images/sections/why-<이름>.webp`, `why-<이름>-sea.webp` | 관리 역량 그림 4장과 배만 뺀 같은 바다. `-s`는 작은 화면용 |
 
 배 그림을 바꾸면 `js/fleet-ships.js`의 값도 함께 바뀌어야 바다와 배가 맞습니다.
 `js/voyage.js`에서 첫 장면의 구도(`KINDS`, `FILM`)를 바꾸면 `first*.webp`도 다시 만들어야 이어집니다.

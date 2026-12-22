@@ -16,9 +16,10 @@
     const PEN = { file: 'pen.webp', size: [900, 900], tip: [77.6, 822.4], long: 1104, angle: 45.2, cm: 14.23 };
     const SHADOW = { file: 'pen-shadow.webp', size: [420, 300], tip: [30, 250], cm: 21 };                 // writing: only the nib touches the paper
     const LYING = { file: 'pen-shadow-rest.webp', size: [420, 420], tip: [43.4, 376.6], cm: 13.5 };       // lying on it
-    const COME = 1.25, GO = 1.5;                // seconds before the first and after the last stroke
+    const COME = 1, GO = 1.5;                   // seconds before the first and after the last stroke
     const WET = [0.16, 0.45];                   // the ink dries in two steps
     const STEP = 0.05;                          // of the table of angles, seconds
+    const HURRY = [2.2, 1.2];                    // how much quicker at most while the page moves on; the same on the way to the paper and in a line along the whole ship
     const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
     const soft = v => { const t = clamp(v); return t * t * t * (t * (6 * t - 15) + 10); };
     const mix = (a, b, t) => a + (b - a) * t;
@@ -51,7 +52,8 @@
             const a = strokes[i - 1][1], b = strokes[i][0], high = Math.min(1, 0.3 + Math.hypot(x[b] - x[a], y[b] - y[a]) / 500);
             for (let k = a + 1; k < b; k++) air[k] = high * Math.sin(Math.PI * (t[k] - t[a]) / (t[b] - t[a]));
         }
-        return { size, base, strokes, t, x, y, air, last: n - 1, time: t[n - 1] };
+        const long = strokes.filter(([a, b]) => Math.abs(x[b] - x[a]) > size[0] * 0.8).map(([a, b]) => [t[a], t[b]]);
+        return { size, base, strokes, long, t, x, y, air, last: n - 1, time: t[n - 1] };
     }
 
     /* ---------- one drawing ---------- */
@@ -73,7 +75,7 @@
         leaves.disconnect();
         leaves.observe(drawing);
         const [shadow, lying, body] = pen.children;
-        return { drawing, words, canvas, line, pen, shadow, lying, body, ink: canvas.getContext('2d'), now: -COME, state: 'waiting', rate: 1, speed: 0 };
+        return { drawing, words, canvas, line, pen, shadow, lying, body, ink: canvas.getContext('2d'), now: -COME, state: 'waiting', rate: 1, speed: 0, still: 0 };
     }
 
     // The ink: the drawing in the size of the screen and its pixels in the order in which they are drawn. In portions: the sea goes on meanwhile.
@@ -279,7 +281,7 @@
     }
     function reset(j) {
         j.state = 'waiting';
-        Object.assign(j, { now: -COME, rate: 1, speed: 0, drawn: -1, key: 0, behind: false });
+        Object.assign(j, { now: -COME, rate: 1, speed: 0, still: 0, drawn: -1, key: 0, behind: false });
         j.drawing.classList.remove('is-penned', 'is-inked');
         j.pen.classList.remove('is-lying');
         j.pen.style.visibility = 'hidden';
@@ -324,10 +326,15 @@
         }
         if (j.state === 'done') return true;
         if (j.behind) return finish(j);
-        // Its own pace; quicker only while the page moves on and would leave before the drawing is done.
+        // Its own pace; quicker only while the page moves on and would leave before the drawing is done, never when it stands.
         j.speed += (way - j.speed) * (1 - Math.exp(-dt / 0.25));
-        const left = files.time - j.now, stay = j.speed > 0.12 ? Math.max(to - s, 0) / j.speed : s > to ? left / 2 : Infinity;
-        j.rate += ((j.now > 0 ? clamp(left / Math.max(stay, 0.01), 1, 3.6) : 1) - j.rate) * (1 - Math.exp(-dt / 0.3));
+        j.still = scrollY === j.y ? j.still + dt : 0;
+        j.y = scrollY;
+        const moves = j.still < 0.12;
+        if (!moves) j.speed = 0;
+        const left = files.time - j.now, stay = moves && (s > to || j.speed > 0.12) ? Math.max(to - s, 0.01) / Math.max(j.speed, 0.12) : Infinity;
+        const most = HURRY[Number(j.now < 0 || files.long.some(([a, b]) => j.now > a - 0.25 && j.now < b))], goal = clamp(left / stay, 1, most);
+        j.rate += (goal - j.rate) * (1 - Math.exp(-dt / (goal < j.rate ? 0.1 : 0.2)));
         j.now += dt * (j.now < files.time ? j.rate : 1);
         paint(j);
         if (!drawing.classList.contains('is-inked') && j.now > files.time + WET[1] + 0.02) drawing.classList.add('is-inked');

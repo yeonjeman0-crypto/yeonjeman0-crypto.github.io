@@ -42,7 +42,7 @@ function setLanguage(lang) {
 // 글만 바뀌는 짧은 화면 교체: 감추는 구간 없이 이전 글 위로 새 글이 올라옴
 function toggleLang() {
     const change = () => setLanguage(state.lang === 'ko' ? 'en' : 'ko');
-    if (!canDissolve()) { change(); return; }
+    if (typeof document.startViewTransition !== 'function' || !movesOn()) { change(); return; }
     const page = document.documentElement;
     page.classList.add('is-in-other-words');
     const run = document.startViewTransition(change);
@@ -53,33 +53,85 @@ function toggleLang() {
 // ============================================================
 // From one place of the page to another
 // ============================================================
-// 먼 구역으로 이동할 때 사이 구역을 훑고 지나가지 않고 화면 전체를 한 번 천천히 교체 (css/style.css 7).
-// 가까운 구역, 모션 정지, 미지원 브라우저는 브라우저의 이동 그대로
+// 먼 구역으로 이동: 도착할 곳의 바탕색 막이 화면을 덮은 동안 이동하고, 새 자리가 그려진 뒤 막이 걷힘 (css/style.css 7).
+// 떠나는 화면과 도착한 화면은 겹쳐 보이지 않음. 가까운 구역과 모션 정지는 브라우저의 이동 그대로
 const FAR = 1.5;                                                    // 화면 높이의 배수
-const canDissolve = () => typeof document.startViewTransition === 'function' && Boolean(window.CompanyMotion?.isOn()) && !document.hidden;
+const COMES = 450, GOES = 800;                                      // ms
+const HOLDS = 300;                                                  // ms: 바다 장면의 큰 그림이 화면에 오르는 시간
+const DEEP = 'var(--sea-deep)';
+const SEAS = '#home, .kpi, .about__visual, .fleet-top, #commitment, #services, #certifications, .footer';
+const movesOn = () => Boolean(window.CompanyMotion?.isOn()) && !document.hidden;
 function atOnce(move) {                                             // 부드러운 스크롤 없이
     const page = document.documentElement;
     page.style.scrollBehavior = 'auto';
     move();
     page.style.scrollBehavior = '';
 }
-function dissolveTo(move) {
-    const run = document.startViewTransition(() => {
-        closeNav();
-        atOnce(move);
-        window.CompanyMotion.land();
-    });
-    run.ready.catch(() => {});
+// 짧은 프레임 셋이 이어지면 실행 (늦어도 1초 뒤): 바쁜 순간에 시작한 전환은 한 번에 건너뜀
+function whenCalm(action) {
+    let last = 0, short = 0, done = false;
+    const run = () => { if (!done) { done = true; action(); } };
+    const step = now => {
+        short = last && now - last < 34 ? short + 1 : 0;
+        last = now;
+        if (short >= 3) run();
+        if (!done) requestAnimationFrame(step);
+    };
+    setTimeout(run, 1000);
+    requestAnimationFrame(step);
 }
-// 주요 서비스 화면 안의 가까운 항목(화면 3개 이내): 같은 배를 따라가는 길이므로 화면 교체 대신 천천히 항해
+// 도착할 화면 한가운데의 바탕색. top: 도착할 화면의 윗변, 지금 화면 기준
+function groundAt(top) {
+    const middle = top + window.innerHeight / 2;
+    const covers = el => { const box = el.getBoundingClientRect(); return box.top <= middle && box.bottom > middle; };
+    const lies = names => [...document.querySelectorAll(names)].some(covers);
+    return lies(SEAS) ? DEEP : lies('.section--alt, .section--plate') ? 'var(--bg-alt)' : 'var(--bg)';
+}
+let veil = null, fade = null, passage = 0;
+let wish = null;                                                    // 막이 덮이는 동안 정해진 다음 자리: 마지막 선택이 유효
+// true: 끝까지 진행됨. 진행 중에 다시 부르면 그 밝기에서 이어짐
+function fadeVeil(to, time) {
+    const from = Number(getComputedStyle(veil).opacity);
+    fade?.cancel();
+    fade = veil.animate({ opacity: [from, to] }, { duration: time * Math.abs(to - from), easing: 'cubic-bezier(.45, 0, .55, 1)', fill: 'forwards' });
+    return fade.finished.then(() => true, () => false);
+}
+async function passTo(move, top, isReturn = false) {
+    stopSail();
+    closeNav();
+    if (!veil) {
+        veil = document.createElement('div');
+        veil.className = 'passage';
+        document.body.append(veil);
+    }
+    const ground = groundAt(top);
+    veil.style.backgroundColor = ground;
+    veil.hidden = false;
+    const underWay = Boolean(wish);
+    wish = { move, isReturn, holds: ground === DEEP ? HOLDS : 0 };
+    if (underWay) return;
+    const turn = ++passage;
+    await fadeVeil(1, COMES);
+    const last = wish;
+    wish = null;
+    atOnce(last.move);
+    window.CompanyMotion.land();
+    await new Promise(done => setTimeout(done, last.holds));
+    await new Promise(whenCalm);
+    if (turn === passage && await fadeVeil(0, GOES)) veil.hidden = true;
+}
+// 주요 서비스 화면 안의 가까운 항목(화면 3개 이내): 같은 배를 따라가는 길이므로 막 없이 천천히 항해
+let stopSail = () => {};
 function sailTo(move) {
+    closeNav();                                                     // 메뉴가 열린 동안에는 페이지가 고정됨
     const from = window.scrollY;
     atOnce(move);
     const way = window.scrollY - from;
     window.scrollTo({ top: from, behavior: 'instant' });
     const time = 1400 + 950 * Math.abs(way) / window.innerHeight;
     const stop = new AbortController();
-    for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) window.addEventListener(type, () => stop.abort(), { passive: true, signal: stop.signal });
+    stopSail = () => stop.abort();
+    for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) window.addEventListener(type, stopSail, { passive: true, signal: stop.signal });
     let begin = null;
     const step = now => {
         if (stop.signal.aborted) return;
@@ -93,27 +145,36 @@ function sailTo(move) {
 // true: 이동을 맡음
 function goTo(hash) {
     const target = hash?.length > 1 && document.getElementById(hash.slice(1));
-    if (!target || !canDissolve()) return false;
+    if (!target || !movesOn()) return false;
     const H = window.innerHeight;
-    const way = Math.abs(target.getBoundingClientRect().top);
-    if (way < H * FAR) return false;
+    const { top } = target.getBoundingClientRect();
+    const way = Math.abs(top);
+    if (way < H * FAR && !wish) return false;
     const move = () => { location.hash = hash; target.scrollIntoView({ behavior: 'instant', block: 'start' }); };
-    const passage = target.closest('#services.is-voyage')?.getBoundingClientRect();
-    if (passage && passage.top <= 1 && passage.bottom >= H - 1 && way <= H * 3) sailTo(move);
-    else dissolveTo(move);
+    const services = target.closest('#services.is-voyage')?.getBoundingClientRect();
+    if (services && services.top <= 1 && services.bottom >= H - 1 && way <= H * 3 && !wish) sailTo(move);
+    else passTo(move, top);
+    return true;
+}
+function goToHeight(y, isReturn) {
+    if (!movesOn() || Math.abs(y - window.scrollY) < window.innerHeight * FAR && !wish) return false;
+    passTo(() => window.scrollTo({ top: y, behavior: 'instant' }), y - window.scrollY, isReturn);
     return true;
 }
 // 뒤로·앞으로: 떠난 자리로 복귀. 자리는 스크롤이 끝날 때마다 방문 기록에 저장
 function setupHistory() {
+    let late = 0;
     const mine = () => history.scrollRestoration === 'manual';      // 해시로 들어온 화면은 브라우저가 직접 복귀
-    const mark = () => { if (mine()) history.replaceState({ y: window.scrollY }, ''); };
+    const mark = () => { if (mine() && !wish?.isReturn) history.replaceState({ y: window.scrollY }, ''); };
     mark();
-    window.addEventListener('scrollend', mark);
+    if ('onscrollend' in window) window.addEventListener('scrollend', mark);
+    else window.addEventListener('scroll', () => { clearTimeout(late); late = setTimeout(mark, 150); }, { passive: true });
     window.addEventListener('popstate', e => {
         const y = e.state?.y;
-        if (!mine() || typeof y !== 'number') return;
-        if (canDissolve() && Math.abs(y - window.scrollY) >= window.innerHeight * FAR) dissolveTo(() => window.scrollTo({ top: y, behavior: 'instant' }));
-        else window.scrollTo(0, y);
+        clearTimeout(late);
+        if (!mine() || typeof y !== 'number' || goToHeight(y, true)) return;
+        closeNav();
+        window.scrollTo(0, y);
     });
 }
 function setupPageLinks() {
@@ -123,6 +184,15 @@ function setupPageLinks() {
         if (!link) return;
         if (goTo(link.getAttribute('href'))) e.preventDefault();
         else if (link.closest('.nav__menu')) closeNav();
+    });
+}
+// Home·End 키도 먼 거리는 같은 방식으로 이동
+function setupHomeEnd() {
+    document.addEventListener('keydown', e => {
+        if (e.key !== 'Home' && e.key !== 'End' || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+        if (e.target.closest?.('input, textarea, select, [contenteditable], .nav.is-open')) return;
+        const page = document.documentElement;
+        if (goToHeight(e.key === 'Home' ? 0 : page.scrollHeight - page.clientHeight)) e.preventDefault();
     });
 }
 
@@ -593,27 +663,28 @@ function setupNav() {
     const isMobileNav = () => window.matchMedia('(max-width: 1024px)').matches;
     document.getElementById('langToggle').addEventListener('click', toggleLang);
 
-    // 메뉴 열린 동안 뒤 페이지 스크롤 잠금 (iOS 사파리는 overflow:hidden만으로 안 잠김)
-    let lockedY = 0, back = null;
+    // 메뉴 열린 동안 뒤 페이지 스크롤 잠금: 화면에 고정된 장면이 그대로 남도록 페이지는 제자리에 둠.
+    // iOS 사파리는 overflow: hidden만으로 안 잠기므로 메뉴 밖의 터치 이동도 막음
+    let back = null;
     const burger = document.getElementById('burger');
+    const menu = document.getElementById('navMenu');
+    const holdTouch = e => { if (!menu.contains(e.target) || menu.scrollHeight <= menu.clientHeight) e.preventDefault(); };
     function setNavOpen(open) {
         const body = document.body;
         burger.setAttribute('aria-expanded', String(open));
         for (const el of body.children) if (el !== nav) el.inert = open;       // 키보드·화면 낭독기도 메뉴 안에만 머묾
+        if (open) back = holdPlace();                              // 메뉴 안에서 언어·동작 버튼을 누르면 페이지 길이가 달라짐
+        nav.classList.toggle('is-open', open);
+        body.classList.toggle('is-nav-open', open);
+        document.documentElement.classList.toggle('is-held', open);
         if (open) {
-            lockedY = window.scrollY;
-            back = holdPlace();                                    // 메뉴 안에서 언어·동작 버튼을 누르면 페이지 길이가 달라짐
-            nav.classList.add('is-open');
-            body.classList.add('is-nav-open');
-            body.style.top = -lockedY + 'px';
+            document.addEventListener('touchmove', holdTouch, { passive: false });
             nav.querySelector('.nav__top').focus({ preventScroll: true });
         } else {
-            nav.classList.remove('is-open');
-            body.classList.remove('is-nav-open');
-            body.style.top = '';
-            window.scrollTo({ top: lockedY, behavior: 'instant' });
+            document.removeEventListener('touchmove', holdTouch);
             back?.();
         }
+        window.dispatchEvent(new Event('scroll'));                 // 스크롤을 따르는 장면이 새 상태를 읽음
     }
     closeNav = () => { if (nav.classList.contains('is-open')) setNavOpen(false); };
 
@@ -626,6 +697,10 @@ function setupNav() {
         burger.focus({ preventScroll: true });
     });
     window.matchMedia('(max-width: 1024px)').addEventListener('change', () => closeNav());
+    const foldItems = () => document.querySelectorAll('.nav__item.is-expanded').forEach(item => {
+        item.classList.remove('is-expanded');
+        item.querySelector('[data-nav-toggle]')?.setAttribute('aria-expanded', 'false');
+    });
 
     document.querySelectorAll('[data-nav-toggle]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -639,30 +714,17 @@ function setupNav() {
                 return;
             }
             const isOpen = item.classList.contains('is-expanded');
-            document.querySelectorAll('.nav__item.is-expanded').forEach(openItem => {
-                openItem.classList.remove('is-expanded');
-                openItem.querySelector('[data-nav-toggle]')?.setAttribute('aria-expanded', 'false');
-            });
+            foldItems();
             item.classList.toggle('is-expanded', !isOpen);
             btn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
         });
     });
 
-    document.querySelectorAll('.nav__menu a').forEach(a => {
-        a.addEventListener('click', () => {                         // 메뉴 닫기: setupPageLinks (화면 교체와 함께)
-            document.querySelectorAll('.nav__item.is-expanded').forEach(item => {
-                item.classList.remove('is-expanded');
-                item.querySelector('[data-nav-toggle]')?.setAttribute('aria-expanded', 'false');
-            });
-        });
-    });
+    // 메뉴 닫기는 setupPageLinks (화면 이동과 함께), 펼친 목록은 메뉴가 사라진 뒤에 접음
+    document.querySelectorAll('.nav__menu a').forEach(a => a.addEventListener('click', () => setTimeout(foldItems, 300)));
 
     document.addEventListener('click', (e) => {
-        if (nav.contains(e.target)) return;
-        document.querySelectorAll('.nav__item.is-expanded').forEach(item => {
-            item.classList.remove('is-expanded');
-            item.querySelector('[data-nav-toggle]')?.setAttribute('aria-expanded', 'false');
-        });
+        if (!nav.contains(e.target)) foldItems();
     });
 }
 
@@ -734,9 +796,9 @@ function setupBackTop() {
     // 손가락으로 쓰는 화면에서는 내용을 가리지 않도록 위로 올릴 때만 표시
     const mouse = window.matchMedia('(hover: hover)');
     let was = window.scrollY;
-    // 선대 화면의 선박 전환 버튼이 같은 자리에 놓이는 동안에는 숨김
+    // 선박 전환 버튼이나 화면 아래의 항목 이름과 같은 자리에 놓이는 동안에는 숨김
     const covers = () => {
-        return [...document.querySelectorAll('.fleet-stage__side, .is-voyage .services__index')].some(one => {
+        return [...document.querySelectorAll('.fleet-stage__side, .is-voyage .services__index, .is-in-turn .why__index')].some(one => {
             const other = one.getBoundingClientRect();
             return other.bottom > window.innerHeight - 84 && other.top < window.innerHeight && other.right > window.innerWidth - 96;
         });
@@ -749,9 +811,7 @@ function setupBackTop() {
         was = y;
     }, { passive: true });
     btn.addEventListener('click', () => {
-        const move = () => window.scrollTo({ top: 0, behavior: 'instant' });
-        if (canDissolve() && window.scrollY > window.innerHeight * FAR) dissolveTo(move);
-        else window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (!goToHeight(0)) window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 }
 
@@ -767,19 +827,24 @@ function setupRegister() {
     }, { passive: true });
 }
 
+let curtain = null;
 function hideLoading() {
-    if (document.body.classList.contains('is-ready')) return;
-    // 히어로 연출은 커튼이 걷히는 순간부터 — 그 전엔 아무도 못 봄
-    document.body.classList.add('is-ready');
-    window.CompanyMotion?.ready();
-    const loading = document.getElementById('loading');
-    if (!loading) return;
-    const gone = () => { loading.style.display = 'none'; };
-    loading.addEventListener('transitionend', e => { if (e.target === loading) gone(); });
-    setTimeout(gone, 1600);                                         // 전환 종료 알림이 오지 않는 경우
-    loading.classList.add('hidden');
+    const loading = curtain;
+    curtain = null;                                                 // 한 번만
+    if (loading) whenCalm(() => {
+        // 히어로 연출은 커튼이 걷히는 순간부터 — 그 전엔 아무도 못 봄
+        document.body.classList.add('is-ready');
+        window.CompanyMotion?.ready();
+        const gone = () => { loading.style.display = 'none'; };
+        loading.addEventListener('transitionend', e => { if (e.target === loading) gone(); });
+        setTimeout(gone, 1600);                                     // 전환 종료 알림이 오지 않는 경우
+        loading.id = 'loading';
+        loading.classList.add('hidden');
+    });
 }
 function setupLoading() {
+    curtain = document.querySelector('#loading:not(.hidden)');      // .hidden: index.html 의 시간 제한이 먼저 걷음
+    curtain?.removeAttribute('id');                                 // 이제부터는 그 제한이 닿지 않음
     // 강력 폴백 — 무조건 1.2초 안에 사라짐 (네트워크 에러 무관)
     setTimeout(hideLoading, 1200);
     // 추가 안전망 — window.load 시점에도 강제
@@ -826,6 +891,7 @@ async function init() {
     setupCeoToggle();
     setupPageLinks();
     setupHistory();
+    setupHomeEnd();
     setupRegister();
     setupBackTop();
     setupTickerPause();
