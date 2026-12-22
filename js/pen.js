@@ -221,7 +221,7 @@
         j.come = { x: Math.min(0.26 * j.w, wide * 0.3), y: -0.05 * j.w - 20 };
 
         // angle of the barrel, every STEP seconds: about 43 degrees, turned away in time where it would cover words
-        const wanted = 43, count = Math.ceil((COME + j.time) / STEP) + 1, choice = Array.from({ length: 30 }, (_, i) => 4 + i * 2);
+        const wanted = 43, count = Math.ceil((COME + j.time) / STEP) + 1, choice = Array.from({ length: 42 }, (_, i) => -20 + i * 2);
         const bar = 14 + (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 0);
         const hits = [], free = [];
         for (let i = 0; i < count; i++) {
@@ -233,7 +233,7 @@
                 for (let l = 0.06; l <= 1.03; l += 0.06) {
                     const px = p.x + c * l * L, py = p.y - s * l * L, room = (l < 0.3 ? 0.04 : 0.062) * L + 8 + l * L * 0.04;
                     if (py < bar) sum += 3;                     // under the bar of the page
-                    else if (lines.some(r => px > r[0] - room && px < r[2] + room && py > r[1] - room && py < r[3] + room)) sum++;
+                    else if (lines.some(r => px > r[0] - room && px < r[2] + room && py > r[1] - room && py < r[3] + room)) sum += lines.some(r => px > r[0] - l * 8 - 14 && px < r[2] + l * 8 + 14 && py > r[1] - 0.05 * L && py < r[3] + 0.05 * L) ? 3 : 0.4;
                 }
                 return sum;
             }));
@@ -273,7 +273,7 @@
             lean[i] = angleAt(angles, now) + swing;
         }
         j.lean = lean; j.rateOfLean = rate;
-        for (const one of j.inks) { one.done = null; if (written || !one.part) yield* soak(j, one); }
+        for (const one of j.inks) { const size = Math.round(j.spots[one.part].k * files.parts[one.part].size[0] * j.dots); if (one.done && one.size === size) continue; one.done = null; if (written || !one.part) { yield* soak(j, one); one.size = size; } }
     }
     const angleAt = (angles, now) => { const i = clamp((now + COME) / STEP, 0, angles.length - 1.001), k = i | 0; return mix(angles[k], angles[k + 1], i - k); };
     function leanAt(j, now) {
@@ -318,15 +318,15 @@
         for (const { done, shown, ink, canvas } of j.inks) if (done) { done.fill(0); shown.data.fill(0); ink.clearRect(0, 0, canvas.width, canvas.height); }
     }
     function fit(j, clock) {                                    // a new size: once it has come to rest
-        const sheet = j.drawing.parentElement, now = `${j.drawing.clientWidth} ${sheet.clientWidth} ${sheet.clientHeight} ${devicePixelRatio} ${j.logo.style.cssText}`;
+        const sheet = j.drawing.parentElement, now = `${j.drawing.clientWidth} ${sheet.clientWidth} ${sheet.clientHeight} ${devicePixelRatio} ${j.logo.style.cssText} ${j.words.textContent.length}`;
         if (now === j.fitted) return;
         if (j.fitted && now !== j.seen) { j.seen = now; j.since = clock; return; }
         if (j.fitted && clock - j.since < 0.2) return;
         j.fitted = j.seen = now;
         j.work = measure(j);
     }
-    function work(j, all) {
-        for (const end = performance.now() + 3; j.work && (all || performance.now() < end);) if (j.work.next().done) { j.work = null; j.drawn = -1; }
+    function work(j, budget) {
+        for (const end = performance.now() + budget; j.work && performance.now() < end;) if (j.work.next().done) { j.work = null; j.drawn = -1; }
     }
 
     function follow(drawing, { s, from, to, paper, words }) {
@@ -345,9 +345,9 @@
         const j = job, clock = performance.now() / 1000, dt = Math.min(clock - (j.clock ?? clock), 0.1);
         const way = (s - (j.s ?? s)) / (dt || 1);
         j.clock = clock; j.s = s;
-        if (paper < 0.02 && s < from) { if (j.state !== 'waiting') reset(j); fit(j, clock); work(j); return true; }
+        if (paper < 0.02 && s < from) { if (j.state !== 'waiting') reset(j); fit(j, clock); work(j, 3); return true; }
         fit(j, clock);
-        if (j.work && s > from) { work(j, true); if (j.state !== 'waiting') { paint(j); pose(j); } } else work(j);
+        if (j.work && s > from && j.state !== 'waiting') { work(j, 1e9); paint(j); pose(j); } else { work(j, s > from ? 12 : 3); if (j.work && s > from) return true; }
         if (j.state === 'waiting') {
             if (s <= from) return true;
             drawing.classList.add('is-penned');

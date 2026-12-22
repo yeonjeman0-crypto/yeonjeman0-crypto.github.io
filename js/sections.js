@@ -397,6 +397,8 @@ CompanyMotion.section('services', (section, tools) => {
         const dusk = make('<div class="services__night" aria-hidden="true"></div>');
         const sheet = make(`<div class="services__paper" aria-hidden="true"><div class="services__drawing"><img src="images/sections/ship-lines.webp" width="3000" height="577" alt="" loading="lazy" decoding="async"><div class="services__colour"><img src="images/sections/ship-side${innerWidth < 1000 ? '-s' : ''}.webp" width="4800" height="1001" alt="" loading="lazy" decoding="async"></div></div>
             <div class="services__logo"><i></i><img src="images/brand/samjoo-logo.webp" width="1200" height="149" alt="" loading="lazy" decoding="async"></div></div>`);
+        sheet.querySelector('.services__colour img').addEventListener('error', event => { event.target.remove(); sheet.firstElementChild.classList.add('is-plain'); });
+        sheet.querySelector('.services__logo > img').addEventListener('error', event => event.target.remove());
         box.append(calm);
         box.after(sheet, dusk);
         marks = PARTS.map(part => {

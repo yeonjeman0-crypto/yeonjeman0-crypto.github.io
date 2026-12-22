@@ -523,11 +523,12 @@ button.vessel-ship__name:hover { color: var(--teal-deep); text-decoration-color:
     .is-penned ~ .services__logo > i { visibility: hidden; }
     /* then both turn from ink to colour, from the left to the right and slowly; the ship is the one of the stage, cut off where the drawing ends */
     .services__colour, .services__logo > img { position: absolute; z-index: 1; inset: 0; overflow: hidden; visibility: hidden; -webkit-mask: linear-gradient(90deg, #000 33.4%, rgb(0 0 0 / .84) 42%, rgb(0 0 0 / .5) 50%, rgb(0 0 0 / .16) 58%, transparent 66.6%) 100% 0 / 300% 100% no-repeat; mask: linear-gradient(90deg, #000 33.4%, rgb(0 0 0 / .84) 42%, rgb(0 0 0 / .5) 50%, rgb(0 0 0 / .16) 58%, transparent 66.6%) 100% 0 / 300% 100% no-repeat; }
-    :is(.is-coloured, .is-drawn) > .services__colour, :is(.is-coloured, .is-drawn) ~ .services__logo > img { visibility: visible; -webkit-mask-position: 0 0; mask-position: 0 0; transition: mask-position 7s cubic-bezier(.4, 0, .5, 1), -webkit-mask-position 7s cubic-bezier(.4, 0, .5, 1); }
+    :is(.is-coloured, .is-drawn) > .services__colour, :is(.is-coloured, .is-drawn) ~ .services__logo > img { visibility: inherit; -webkit-mask-position: 0 0; mask-position: 0 0; transition: mask-position 7s cubic-bezier(.4, 0, .5, 1), -webkit-mask-position 7s cubic-bezier(.4, 0, .5, 1); }
     .services__drawing.is-drawn > .services__colour, .services__drawing.is-drawn ~ .services__logo > img { transition-delay: 2.8s; }
     .services__drawing.is-inked.is-coloured > img, .services__drawing.is-coloured ~ .services__logo > .services__ink { opacity: 0; transition: opacity 2s ease-in-out 5s; }
     .services__drawing.is-drawn > img, .services__drawing.is-drawn ~ .services__logo > i { opacity: 0; transition: opacity 2s ease-in-out 7.8s; }
     .services__drawing.is-inked.is-painted > :is(img, div), .services__drawing.is-inked.is-painted ~ .services__logo > :is(img, canvas) { transition: none; }
+    .services__drawing.is-plain:is(.is-inked, .is-drawn) > img { opacity: 1; }
     .services__pen { position: absolute; z-index: 1; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
     .services__pen img { position: absolute; left: 0; top: 0; max-width: none; will-change: transform; }
     .services__pen.is-lying img { will-change: auto; }
