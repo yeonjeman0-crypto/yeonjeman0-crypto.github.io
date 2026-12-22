@@ -77,9 +77,10 @@ window.SeaScene = (() => {
             if (!s.near || !s.seen && !window.SeaPool.free(guest)) return;      // not while the ones above are still looked at
             seas ??= window.SeaPool.claim(guest);
             if (!seas) { slow = true; return; }
-            const taken = new Set([...mounted].filter(o => o !== s && o.near).map(o => o.sea));
-            const sea = seas.find(one => !taken.has(one));
-            if (!sea) return;
+            const free = () => { const taken = new Set([...mounted].filter(o => o !== s && o.near).map(o => o.sea)); return seas?.find(one => !taken.has(one)); };
+            await free()?.bring(ship, sky);
+            const sea = free();                                         // in the meantime they may have gone to another section
+            if (!sea || !s.near) return;
             for (const o of mounted) if (o.sea === sea) drop(o);
             s.sea = sea;
             sea.canvas.className = 'sea-live__water';
@@ -95,6 +96,7 @@ window.SeaScene = (() => {
                 s.way = 0.006;
             }
             s.was = s.through;
+            s.boarded = s.clock;
             paint(s);
             s.live.classList.add('is-on');
             s.tries = 0;
@@ -105,14 +107,7 @@ window.SeaScene = (() => {
         } finally { s.waiting = false; }
     }
 
-    function size(s) {
-        if (!s.sea) return;
-        const [W, H] = [s.box.clientWidth, s.box.clientHeight];
-        const scale = clamp(Math.min(devicePixelRatio, 1.5) * s.quality, 0.35, 2200 / Math.max(W, 1));
-        const [w, h] = [Math.round(W * scale), Math.round(H * scale)];
-        const { canvas } = s.sea;
-        if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
-    }
+    const size = (s, always) => Boolean(s.sea && s.box.clientWidth) && window.SeaPool.fit(s.sea.canvas, s.box.clientWidth, s.box.clientHeight, always);
 
     // 0 while the live picture comes up over the finished one, 1 as soon as she is fully under way
     const headway = s => smooth(clamp(((performance.now() - s.since) / 1000 - COMES) / GATHERS));
@@ -159,7 +154,7 @@ window.SeaScene = (() => {
             box.append(running.live);
             return connect(running);
         }
-        const s = { quality: 1, clock: 8, run: 8, since: 0, way: 0, was: 0, p: 0, through: 0.5, near: false, seen: false, leaving: false, sea: null, waiting: false, tries: 0, retry: 0, pace: 16, plate: [0.70, 0.42], scene: {}, ...options, box };
+        const s = { clock: 8, run: 8, since: 0, way: 0, was: 0, p: 0, through: 0.5, near: false, seen: false, leaving: false, sea: null, waiting: false, tries: 0, retry: 0, pace: 16, plate: [0.70, 0.42], scene: {}, ...options, box };
         const [slug, shot] = options.ship.split('/');
         s.meta = options.meta ?? window.FLEET_SHIPS?.[slug]?.[shot];
         if (!s.meta) return () => {};
@@ -177,7 +172,7 @@ window.SeaScene = (() => {
     }
     function connect(s) {
         const area = s.track ?? s.box;
-        const sizes = new ResizeObserver(() => { size(s); paint(s); });
+        const sizes = new ResizeObserver(() => { size(s, true); paint(s); });
         sizes.observe(s.box);
         const early = new IntersectionObserver(([entry]) => {
             s.near = entry.isIntersecting;
@@ -195,10 +190,10 @@ window.SeaScene = (() => {
                 sail(s, now.dt);
                 s.onFrame?.(now);
                 if (!s.sea) { if (!s.waiting && (s.tries ? s.tries < 5 && s.clock >= s.retry : seas || s.parked)) board(s); return; }
-                paint(s);
+                if (!s.fitted && s.clock > s.boarded + 3 && window.SeaPool.calm()) { s.fitted = true; if (size(s)) paint(s); }      // the first sea of a visit: only now it is known how large it may be
+                if (!s.sea.busy()) paint(s);
                 s.pace = s.pace * 0.95 + now.dt * 50;
-                if (s.pace > 36 && s.quality > 0.4) { s.quality *= 0.8; s.pace = 18; size(s); paint(s); }      // a new size empties the canvas: painted again in the same frame
-                else if (s.pace > 95) { slow = true; for (const one of mounted) { one.sea = null; one.live.classList.remove('is-on'); } }      // drawn in software: the finished pictures instead
+                if (s.pace > 95 || window.SeaPool.slow()) { slow = true; for (const one of mounted) { one.sea = null; one.live.classList.remove('is-on'); } }      // drawn in software: the finished pictures instead
             },
         });
         return () => {

@@ -87,10 +87,6 @@ window.Voyage = (() => {
     let last = null;                                // null: the first frame after a pause takes no time
     let pace = 16;
     let stalls = 0;
-    let quality = 1;
-    let spare = 0;                                  // seconds the machine has kept up since it had to draw less finely
-    let trial = 4;                                  // that long until it may draw finer again, longer after every setback
-    let beat = 0;
     let began = 0;
     let visible = false;
     let near = false;                               // on the screen or about to come back to it
@@ -243,6 +239,7 @@ window.Voyage = (() => {
         l.sea.draw({ cx: v.cx * s, hy: v.hy * s, f: v.f * s, k: v.k, heading: v.heading }, state);
     }
     const stands = l => !l.shot || Boolean(l.whole || l.copy);                              // no ship of its own to send into the haze
+    const inSight = (l, i) => (i ? turn.over < 1 : turn.over > 0);                          // in a dissolve: not yet, or no more
     const paintAll = () => (turn ? layers : [layers[0]]).forEach(paint);
 
     /* ---------- what a layer holds: a live picture; the last frame of one (copy); a finished picture (whole) over the same without the ship ---------- */
@@ -263,6 +260,7 @@ window.Voyage = (() => {
             return;
         }
         if (metaOf(shot).view !== 'top') l.sky.append(second);
+        fit(l);                                                                             // nobody sees this layer now
         l.sea.setScene(l.scene, second, PLATE);
         l.sea.setShip(metaOf(shot), first, gap);
     }
@@ -345,6 +343,7 @@ window.Voyage = (() => {
         const mine = ++job;
         asked = true;
         const loaded = await fetchShot(FILM[p][n]).catch(() => null);
+        if (loaded) await bring(layers[0], loaded);
         if (mine !== job) return;
         asked = false;
         if (!loaded) { wait = 4; return; }
@@ -371,6 +370,7 @@ window.Voyage = (() => {
         const mine = ++job;
         asked = true;
         const loaded = await fetchShot(FILM[p][n]).catch(() => null);
+        if (loaded) await bring(layers[turn ? 0 : 1], loaded);
         if (mine !== job) return;
         asked = false;
         if (!loaded) { wait = 4; return; }
@@ -385,12 +385,15 @@ window.Voyage = (() => {
         old.el.style.zIndex = '0';
         next.el.classList.add('is-on');
         dissolve(0);
+        paint(next);                                                                        // the first one while nobody sees it
+        getReady(p);
     }
     function dissolve(dt) {
         const [next, old] = layers;
         if (turn.kind === 'same') {
             turn.t += dt;
-            next.el.style.opacity = smooth(clamp(turn.t / turn.length)).toFixed(4);
+            turn.over = smooth(clamp(turn.t / turn.length));
+            next.el.style.opacity = turn.over.toFixed(4);
             if (turn.t >= turn.length) settle();
             return;
         }
@@ -407,7 +410,8 @@ window.Voyage = (() => {
         if (ahead && !back && !asked && unseen()) pass(CALLED);
         const p = clamp(turn.t / turn.length);
         const { goes, over, comes } = SHARES[turn.kind];
-        next.el.style.opacity = ease(p, ...over).toFixed(4);
+        turn.over = ease(p, ...over);
+        next.el.style.opacity = turn.over.toFixed(4);
         if (turn.kind === 'live') old.here = 1 - ease(p, ...goes);
         next.here = ease(p, ...comes);
         if (p >= 1) settle();
@@ -425,9 +429,12 @@ window.Voyage = (() => {
         still.classList.toggle('is-on', !layers[0].shot);
         if (layers[0].whole) paint(layers[0]);
         if (!live && !slow) return;
-        // the pictures that may be wanted next
-        const p = layers[0].part;
-        for (const q of [p, p + 1]) if (FILM[q]) fetchShot(FILM[q][nextIn(q)]).catch(() => {});
+        getReady(layers[0].part);
+    }
+    // the pictures that may be wanted next, up to the sea that will show them
+    const bring = async (l, [ship, sky]) => { if (live) await l.sea.bring(ship, sky); };
+    async function getReady(p) {
+        for (const q of [p, p + 1]) if (FILM[q]) await fetchShot(FILM[q][nextIn(q)]).then(loaded => bring(layers[1], loaded)).catch(() => {});
     }
 
     /* ---------- shades and words ---------- */
@@ -479,28 +486,19 @@ window.Voyage = (() => {
             else if (on && front.time >= (live && front.whole ? RESTS : HOLD)) pass(TURN);         // a standing picture soon makes way for a live one
         }
         if (!live) { paintAll(); return; }
-        if (turn && pace > 21) paint(layers[beat++ % 2]);                                   // a dissolve shows two seas; slower machines draw them in turn
-        else paintAll();
+        for (const l of turn ? layers.filter(inSight) : [layers[0]]) if (l.whole || l.shot && !l.copy && !l.sea.busy()) paint(l);
         if (!gap) return;
         pace = pace * 0.965 + Math.min(gap, 200) * 0.035;
         stalls = gap > 250 ? stalls + 1 : 0;
-        spare = pace < 20 ? spare + dt : 0;
-        if (pace > 110 || stalls > 4) { slow = true; api.leave(); }                         // drawn in software: finished pictures instead
-        else if (pace > 36 && quality > 0.6) { quality *= 0.8; trial *= 2; pace = 18; size(); paintAll(); }
-        else if (quality < 1 && !turn && spare > trial) { quality = Math.min(1, quality / 0.8); spare = 0; size(); paintAll(); }
+        if (pace > 110 || stalls > 4 || window.SeaPool.slow()) { slow = true; api.leave(); }     // drawn in software: finished pictures instead
     }
     function wake() { if (!frame && !document.hidden && (visible || at !== y)) { last = null; frame = requestAnimationFrame(tick); } }
 
-    function size() {
-        if (!live) return;
-        const scale = clamp(Math.min(devicePixelRatio, 1.5) * quality, 0.35, 2300 / stage.clientWidth);
-        const [w, h] = [Math.round(stage.clientWidth * scale), Math.round(stage.clientHeight * scale)];
-        for (const { sea: { canvas } } of layers) if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
-    }
+    const fit = (l, always) => window.SeaPool.fit(l.sea.canvas, stage.clientWidth, stage.clientHeight, always);
     function resize() {
         if (!stage?.clientWidth) return;
         measure();
-        size();
+        if (live) for (const l of layers) fit(l, true);
         paintAll();
         const [l] = layers;
         if (!live && l.copy && l.size !== `${stage.clientWidth}x${stage.clientHeight}`) stand(l.part);        // the last frame does not fit any more
@@ -522,6 +520,7 @@ window.Voyage = (() => {
             const p = same ? l.part : part;
             const n = Math.max(shown[p], 0);
             const loaded = same || anew ? await fetchShot(FILM[p][n], true) : null;         // else: the finished picture stays, the next one is a live one
+            if (loaded) await window.SeaPool.bring(0, loaded[0], loaded[1]);
             if (mine !== job) { boarding = false; return await board(); }
             if (!near) return;
             const seas = window.SeaPool.claim(api);
@@ -530,10 +529,9 @@ window.Voyage = (() => {
             layers.forEach((one, i) => {
                 one.sea = seas[i];
                 one.sea.canvas.className = 'voyage__sea';
-                one.sea.canvas.width = 0;                                                   // nothing of what it showed elsewhere
+                if (!same && !anew) one.sea.canvas.width = 0;                               // the finished picture stays: nothing over it of what it showed elsewhere
                 one.sky.after(one.sea.canvas);
             });
-            size();
             if (same) goOn(l, loaded);
             else if (anew) {
                 shown[p] = n;
