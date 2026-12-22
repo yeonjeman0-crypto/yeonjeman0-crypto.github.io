@@ -9,8 +9,8 @@ window.SAMJOO_DATA = {
       "en": "SAMJOO SM CO., LTD. / DORIKO LIMITED"
     },
     "tagline": {
-      "ko": "운항으로 증명하는 책임 있는 선박관리",
-      "en": "Responsible Ship Management, Proven by Operation"
+      "ko": "선박관리 전문기업 삼주에스엠·도리코",
+      "en": "Specialists in Ship Management"
     },
     "slogan": {
       "ko": "관리를 넘어, 신뢰로 세움",
@@ -167,14 +167,14 @@ window.SAMJOO_DATA = {
         },
         "features": {
           "ko": [
-            "선적·양하 리스크 검토",
+            "선적·양하 위험 검토",
             "항만 입출항 조건 검토",
             "화물창·해치커버·선박평형수 관리",
             "PSC·RightShip·선급 검사 대응"
           ],
           "en": [
             "Loading & discharging risk review",
-            "Port entry & operating conditions",
+            "Port entry & departure requirements",
             "Holds, hatch covers & ballast water",
             "PSC, RightShip & class"
           ]
@@ -341,8 +341,8 @@ window.SAMJOO_DATA = {
         "en": "Marine Technical Team · Seoul"
       },
       "description": {
-        "ko": "정비부터 검사·수리·조달까지 일괄 관리",
-        "en": "From maintenance to surveys, repairs and supplies"
+        "ko": "정비·검사·수리·조달 일괄 관리",
+        "en": "Maintenance, surveys, repairs and procurement"
       },
       "features": {
         "ko": [
@@ -357,9 +357,9 @@ window.SAMJOO_DATA = {
           "Planned maintenance & repair",
           "Class surveys & certification",
           "Dry docking, conversion, urgent repairs",
-          "Spare parts & stores",
+          "Spare parts & stores supply",
           "Energy efficiency (SEEMP, EEXI, CII)",
-          "Budget & owner reports"
+          "Budgets & reports to owners"
         ]
       },
       "image": "services/technical.webp"
@@ -376,8 +376,8 @@ window.SAMJOO_DATA = {
         "en": "Crew Management Team · Busan"
       },
       "description": {
-        "ko": "채용부터 교육·배승·급여까지 일괄 관리",
-        "en": "From recruitment to training, crewing and payroll"
+        "ko": "채용·교육·배승·급여 일괄 관리",
+        "en": "Recruitment, training, crew assignment and payroll"
       },
       "features": {
         "ko": [
@@ -386,15 +386,15 @@ window.SAMJOO_DATA = {
           "배승·교대 계획",
           "급여·복리후생",
           "의료·응급 지원",
-          "고충처리·정신건강"
+          "고충처리·정신건강 지원"
         ],
         "en": [
           "Recruitment & selection",
           "STCW training",
-          "Crewing & crew change",
+          "Crew assignment & relief planning",
           "Payroll & welfare",
           "Medical & emergency support",
-          "Complaints & mental health"
+          "Grievances & mental health support"
         ]
       },
       "image": "services/crew_management.webp"
@@ -427,8 +427,8 @@ window.SAMJOO_DATA = {
           "Safety procedures & cyber security",
           "PSC, RightShip & class readiness",
           "Risk assessment, Near Miss, MOC",
-          "Ship visits & riding inspections",
-          "Corrective action",
+          "Ship visits & sailing inspections",
+          "Corrective action on non-conformities",
           "Training & drills on board"
         ]
       },
@@ -443,11 +443,11 @@ window.SAMJOO_DATA = {
       },
       "team": {
         "ko": "벌크선 3척 감리 중 · 2027년 인도 예정",
-        "en": "3 bulk carriers · Delivery 2027"
+        "en": "3 bulk carriers under supervision · Delivery 2027"
       },
       "description": {
         "ko": "2002년부터 케미컬 탱커·벌크선 신조선 감리 수행",
-        "en": "Chemical tanker and bulk carrier newbuildings since 2002"
+        "en": "Supervising chemical tanker and bulk carrier newbuildings since 2002"
       },
       "features": {
         "ko": [
@@ -461,10 +461,10 @@ window.SAMJOO_DATA = {
         "en": [
           "Plan review & approval",
           "Construction & quality checks",
-          "Sea trials & performance tests",
+          "Attendance at sea trials & performance tests",
           "Final inspection before delivery",
           "Support in the warranty period",
-          "Pre-purchase inspection"
+          "Pre-takeover inspection of second-hand ships"
         ]
       },
       "image": "services/new_building.webp"
