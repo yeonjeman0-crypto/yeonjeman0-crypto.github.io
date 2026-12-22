@@ -231,6 +231,15 @@ CompanyMotion.section('services', (section, tools) => {
         ship.style.width = shade.style.width = `${((RECT[2] - RECT[0]) * f).toFixed(1)}px`;
         shade.style.height = `${(0.03 * f).toFixed(1)}px`;
         calm.style.height = `${Math.max(H, (water - WATER * f) / (small ? 0.895 : 0.779)).toFixed(1)}px`;       // horizon of the picture on the horizon of the sea
+        sign(base);
+    }
+    // The company's logo stands between the words and the cranes, over the middle of the ship.
+    function sign(base) {
+        const { logo, drawing } = picture, ship = drawing.getBoundingClientRect(), range = document.createRange(), SHAPE = 149 / 1200;
+        const low = Math.max(...[...words[4].querySelectorAll('h3, p, li')].flatMap(one => { range.selectNodeContents(one); return [...range.getClientRects()].map(r => r.bottom); }));
+        const deck = ship.top + 0.34 * ship.height, room = deck - low;              // tops of the cranes
+        const wide = Math.min(500, (small ? 0.64 : 0.36) * ship.width, (room - 32) / SHAPE), high = wide * SHAPE;
+        logo.style.cssText = `width: ${wide.toFixed(1)}px; height: ${high.toFixed(1)}px; transform: translate(${(ship.left + (ship.width - wide) / 2 - base.left).toFixed(1)}px, ${(deck - high - Math.min(90, (room - high) * 0.42) - base.top).toFixed(1)}px); visibility: ${wide > 140 ? '' : 'hidden'}`;
     }
     // from the line that names the part straight to the ring; where other words are in the way, from the nearest line
     function lead(mark, i) {
@@ -384,7 +393,8 @@ CompanyMotion.section('services', (section, tools) => {
         const calm = make(`<div class="services__calm" aria-hidden="true"><picture><source media="(max-width: 999px)" srcset="images/sections/services-sea-s.webp"><img src="images/sections/services-sea.webp" alt="" loading="lazy" decoding="async"></picture>
             <i></i><img class="services__ship" src="images/sections/ship-side${innerWidth < 1000 ? '-s' : ''}.webp" width="4800" height="1001" alt="" loading="lazy" decoding="async"></div>`);
         const dusk = make('<div class="services__night" aria-hidden="true"></div>');
-        const sheet = make(`<div class="services__paper" aria-hidden="true"><div class="services__drawing"><img src="images/sections/ship-lines.webp" width="3000" height="577" alt="" loading="lazy" decoding="async"></div></div>`);
+        const sheet = make(`<div class="services__paper" aria-hidden="true"><div class="services__drawing"><img src="images/sections/ship-lines.webp" width="3000" height="577" alt="" loading="lazy" decoding="async"><div class="services__colour"><img src="images/sections/ship-side${innerWidth < 1000 ? '-s' : ''}.webp" width="4800" height="1001" alt="" loading="lazy" decoding="async"></div></div>
+            <div class="services__logo"><i></i><img src="images/brand/samjoo-logo.webp" width="1200" height="149" alt="" loading="lazy" decoding="async"></div></div>`);
         box.append(calm);
         box.after(sheet, dusk);
         marks = PARTS.map(part => {
@@ -395,7 +405,7 @@ CompanyMotion.section('services', (section, tools) => {
         });
         const rise = make('<div class="services__rim" aria-hidden="true"></div>');
         stage.after(rise);
-        picture = { calm, sheet, dusk, rise, drawing: sheet.firstElementChild, ship: calm.querySelector('.services__ship'), shade: calm.querySelector('i') };
+        picture = { calm, sheet, dusk, rise, drawing: sheet.firstElementChild, logo: sheet.lastElementChild, ship: calm.querySelector('.services__ship'), shade: calm.querySelector('i') };
         measure();
         measure();                                              // the first pass sets the widths of the words
         shown = lit = -1;
