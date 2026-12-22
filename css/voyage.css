@@ -14,11 +14,15 @@
 @media (min-aspect-ratio: 21/10) { .voyage__still--first { --left: .89; --up: .30; --span: 1.27; } }
 @media (min-aspect-ratio: 11/4) { .voyage__still--first { --left: 1.15; --span: 1.66; } }
 @media (max-aspect-ratio: 6/5) { .voyage__still--first { --f: min(202.44cqw, 165.54cqh); --mid: 51cqw; --high: 70cqh; --left: .43; --up: .508; --span: .74; } }
-@media (max-width: 699px) { .voyage__still--first { --f: min(241.2cqw, 188.84cqh); --mid: 64cqw; --high: 31cqh; --left: .45; --up: .30; --span: .63; } }
+@media (max-width: 699px) { .voyage__still--first { --f: min(241.2cqw, 150.21svh); --mid: 64cqw; --high: 28.5svh; --left: .45; --up: .30; --span: .63; } }
 .voyage__film { isolation: isolate; }
 .voyage__layer { overflow: hidden; will-change: opacity; }
 .voyage__layer:not(.is-on) { visibility: hidden; }
 .voyage__sky { overflow: hidden; background: linear-gradient(180deg, #0C2A31 0, var(--sky-low, #7E98A0) 60%, #071D22 100%); }
+@media (max-width: 699px) {      /* a finished picture ends in the sea (js/voyage.js, hang) */
+    .voyage__sky { background: var(--sea, #06202A); }
+    .voyage__sky .voyage__still { max-width: none; -webkit-mask: linear-gradient(180deg, #000 66%, transparent); mask: linear-gradient(180deg, #000 66%, transparent); }
+}
 .voyage__sky img:not(.voyage__still) { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 50% 100%; will-change: transform; }
 
 /* darker ground under the words, only while they are there; in the hue of the picture (js/voyage.js, SCRIM) */
@@ -26,7 +30,7 @@
 .voyage__shade { pointer-events: none; opacity: 0; }
 .voyage__shade--head { opacity: var(--shade-1, 1); background: radial-gradient(100% 118% at 0 32%, rgb(var(--scrim) / .70) 0, rgb(var(--scrim) / .58) 38%, rgb(var(--scrim) / 0) 78%), linear-gradient(0deg, rgb(var(--scrim) / .74) 0, rgb(var(--scrim) / .42) 18%, rgb(var(--scrim) / 0) 34%); }
 .voyage__shade--figures { opacity: var(--shade-2, 0); background: linear-gradient(90deg, rgb(var(--scrim) / .72) 0, rgb(var(--scrim) / .67) 22%, rgb(var(--scrim) / .57) 36%, rgb(var(--scrim) / .32) 50%, rgb(var(--scrim) / .11) 63%, rgb(var(--scrim) / 0) 76%); }
-.voyage__shade--quote { height: 200%; opacity: var(--shade-3, 0); transform: translate3d(0, var(--quote, 0), 0); background: linear-gradient(180deg, rgb(var(--scrim) / 0) 11%, rgb(var(--scrim) / .67) 28%, rgb(var(--scrim) / .80) 44%, rgb(var(--scrim) / .76) 50%, rgb(var(--scrim) / .40) 61%, rgb(var(--scrim) / .10) 73%, rgb(var(--scrim) / 0) 82%); }
+.voyage__shade--quote { height: 200%; opacity: var(--shade-3, 0); transform: translate3d(0, var(--quote, 0), 0); background: radial-gradient(92% 20% at 30% 42.5%, rgb(var(--scrim) / .74) 0, rgb(var(--scrim) / .68) 34%, rgb(var(--scrim) / .46) 60%, rgb(var(--scrim) / .18) 82%, rgb(var(--scrim) / 0) 100%); }
 /* the end of the film: it passes into the colour of the page before the next words come (js/voyage.js, paper) */
 .voyage__stage::after { content: ''; position: absolute; inset: 0; z-index: 2; background: var(--bg); opacity: var(--paper, 0); pointer-events: none; }
 
@@ -74,15 +78,15 @@ body.lang-en .hero__title { font-size: clamp(2.25rem, min(4.6vw, 7.8vh), 5rem); 
 .kpi__label { font-size: clamp(1.375rem, 1.9vw, 1.875rem); font-weight: 600; line-height: 1.5; letter-spacing: -.015em; }
 .kpi__desc { margin-top: .5rem; line-height: 1.6; }
 
-/* company profile: the view ahead from the bridge, then the panel with mission and vision */
+/* company profile: a line below the ship, then the panel with mission and vision */
 .about { scroll-margin-top: calc(-1 * (var(--nav-h) + 16px)); }
 .about__visual { min-height: 100svh; }
-.has-paper .about__visual { margin-bottom: 80svh; }        /* way for the film to pass into the page */
+.has-paper .about__visual { margin-bottom: 70svh; }        /* way for the film to pass into the page */
 .about__visual > .container { display: flex; flex-direction: column; justify-content: flex-end; min-height: 100svh; padding-bottom: clamp(3rem, 8vh, 6rem); }
 .about__visual .section__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem 1rem; margin: 0 0 1.4rem; }
 .about__visual :is(.eyebrow, cite) { display: none; }
 .about__visual .section__head h2, body.lang-en .about__visual .section__head h2 { margin: 0; font-size: 1.1875rem; font-weight: 700; line-height: 1.5; letter-spacing: -.01em; color: #fff; }
-.about__visual .lead { font-size: var(--t-body); line-height: 1.5; color: rgb(255 255 255 / .92); }
+.about__visual .lead { font-size: var(--t-body); line-height: 1.5; color: #fff; }
 .about__quote { display: flex; flex-direction: column; gap: 1rem; }
 .about__quote-line { display: block; font-size: clamp(1.875rem, 4vw, 4.25rem); font-weight: 700; line-height: 1.25; letter-spacing: -.025em; text-wrap: balance; }
 .about__mv { background: var(--bg); color: var(--ink); }
@@ -95,9 +99,9 @@ body.lang-en .hero__title { font-size: clamp(2.25rem, min(4.6vw, 7.8vh), 5rem); 
 .mv li { font-size: clamp(1.5rem, 2.7vw, 2.625rem); font-weight: 700; line-height: 1.5; letter-spacing: -.02em; }
 
 @media (max-width: 699px) {
-    .voyage__shade--head { height: 200%; transform: translate3d(0, var(--head, 0), 0); background: linear-gradient(180deg, rgb(var(--scrim) / .50) 0, rgb(var(--scrim) / 0) 10%), linear-gradient(180deg, rgb(var(--scrim) / 0) 14%, rgb(var(--scrim) / .86) 25%, rgb(var(--scrim) / .94) 50%); }
-    .voyage__shade--quote { background: linear-gradient(180deg, rgb(var(--scrim) / 0) 8%, rgb(var(--scrim) / .69) 26%, rgb(var(--scrim) / .82) 44%, rgb(var(--scrim) / .76) 50%, rgb(var(--scrim) / .40) 61%, rgb(var(--scrim) / .10) 73%, rgb(var(--scrim) / 0) 82%); }
-    .voyage__shade--figures { background: linear-gradient(0deg, rgb(var(--scrim) / .78) 0, rgb(var(--scrim) / .74) 50%, rgb(var(--scrim) / .48) 73%, rgb(var(--scrim) / .16) 100%); }
+    .voyage__shade--head { height: 200%; transform: translate3d(0, var(--head, 0), 0); background: linear-gradient(180deg, rgb(var(--scrim) / 0) calc(var(--words, 40svh) - 5rem), rgb(var(--scrim) / .34) calc(var(--words, 40svh) - 2rem), rgb(var(--scrim) / .76) calc(var(--words, 40svh) + .5rem), rgb(var(--scrim) / .92) calc(var(--words, 40svh) + 8rem)); }
+    .voyage__shade--quote { background: linear-gradient(180deg, rgb(var(--scrim) / 0) 15%, rgb(var(--scrim) / .66) 29%, rgb(var(--scrim) / .74) 42%, rgb(var(--scrim) / .60) 52%, rgb(var(--scrim) / .22) 64%, rgb(var(--scrim) / 0) 74%); }
+    .voyage__shade--figures { background: linear-gradient(0deg, rgb(var(--scrim) / .78) 0, rgb(var(--scrim) / .74) 46%, rgb(var(--scrim) / .36) 60%, rgb(var(--scrim) / 0) 76%); }
     .hero__inner { justify-content: flex-end; gap: 1.5rem; padding-bottom: 1.25rem; }
     .hero__title { font-size: clamp(2.125rem, 10vw, 3rem); }
     .hero__lead { font-size: 1rem; margin-bottom: 1.35rem; }
@@ -105,18 +109,15 @@ body.lang-en .hero__title { font-size: clamp(2.25rem, min(4.6vw, 7.8vh), 5rem); 
     .hero__title span, body.lang-en .hero__title span { white-space: normal; }
     .hero__cta { display: grid; grid-template-columns: 1fr 1fr; }
     .hero__cta .btn { padding-inline: .75rem; }
+    .motion-toggle { background: rgb(var(--scrim) / .5); }
     .hero__dock a { padding: .85rem .5rem .1rem 0; }
     .kpi__card { width: 100%; min-height: 84svh; justify-content: flex-end; padding-bottom: 12svh; }
     .kpi__num { font-size: clamp(4rem, 22vw, 7rem); }
     .about__mv > .container { grid-template-columns: 1fr; gap: 2.5rem; }
 }
 @media (max-width: 699px) and (max-height: 760px) {      /* small phones: the words leave room for the ship */
-    .voyage__shade--head { background: linear-gradient(180deg, rgb(var(--scrim) / .40) 0, rgb(var(--scrim) / .10) 10%, rgb(var(--scrim) / .82) 23%, rgb(var(--scrim) / .94) 50%); }
     .hero__title, body.lang-en .hero__title { font-size: clamp(1.9375rem, 9.2vw, 3rem); }
     .hero__dock span { display: none; }
-}
-@media (max-width: 699px) and (max-height: 700px) {
-    .voyage__shade--head { background: linear-gradient(180deg, rgb(var(--scrim) / .30) 0, rgb(var(--scrim) / .30) 8%, rgb(var(--scrim) / .84) 20%, rgb(var(--scrim) / .94) 50%); }
 }
 @media (min-width: 700px) and (max-aspect-ratio: 6/5) {
     .voyage__shade--head { background: linear-gradient(180deg, rgb(var(--scrim) / .70) 0, rgb(var(--scrim) / .62) 28%, rgb(var(--scrim) / .34) 38%, rgb(var(--scrim) / 0) 50%), linear-gradient(0deg, rgb(var(--scrim) / .84) 0, rgb(var(--scrim) / .70) 14%, rgb(var(--scrim) / 0) 30%); }

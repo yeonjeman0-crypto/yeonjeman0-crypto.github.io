@@ -1,9 +1,10 @@
 /**
  * Core strengths: one picture that stays in its place while the page moves on. The four strengths follow each other in it.
  *
- * Every picture has a companion, the same sea and sky without the ship (images/sections/why-<n>-sea.webp). When the reader has passed
- * a point the ship goes, her sea passes over into the next one, the next ship comes out of that: never two ships at once, and all four
- * horizons lie at the same height. The change runs on its own clock, so it is never left half done; it can turn back at any moment.
+ * Every picture has a companion, the same sea and sky without the ship (images/sections/why-<name>-sea.webp). When the reader has
+ * passed a point the ship goes, her sea passes over into the next one, the next ship comes out of that: never two ships at once, and
+ * all four horizons lie at the same height. The change runs on its own clock: it is never left half done, and every ship stays for a
+ * while before she may leave. A reader who is further on by then finds the strength he is at next, not all of them one by one.
  * While the page flies past nothing changes, after that the picture goes straight to the right one.
  *
  * Without motion, in a low window and on paper the four strengths are plain cards, one below the other (css/sections.css).
@@ -18,23 +19,32 @@ CompanyMotion.section('why', (section, tools) => {
     const words = cards.map(card => card.querySelector('.why__words'));
     const ships = cards.map(card => ({ picture: card.querySelector('.why__pic'), q: 0 }));
 
-    const WAY = 0.9;                                            // screen heights of the page for each strength
+    const WAY = 1.5;                                            // screen heights of the page for each strength,
+    const LEAST_WAY = 1260;                                     // px: at least; a low window needs the same time to read
     const BACK = 0.06;                                          // of that way: so much further back lies the point where it turns back
     const SPOT = [0.24, 0.3, 0.3, 0.3];                         // where on its way a link leads
     const FAST = 2;                                             // screen heights per second: the page is flying past
-    // seconds: the ship goes, one sea passes over into the next, the ship comes; 1.7 from the first to the last change
-    const GO = 0.75;
-    const PASS = 1;
-    const COME = 0.95;
+    // seconds: the ship goes, one sea passes over into the next, the ship comes; 2.7 from the first to the last change
+    const GO = 1.1;
+    const PASS = 1.6;
+    const COME = 1.4;
     const PASSES = 0.45;                                        // the next sea begins when the ship has gone this far
-    const CLEAR = 0.3;                                          // the next ship begins when the one before has gone and her own sea has come this far
+    const CLEAR = 0.5;                                          // the next ship begins when the one before has gone and her own sea has come this far
+    const REST = 0.9;                                           // so long a ship is there in full before she may leave
+    const AHEAD = 1.3;                                          // until the next ship begins to come: for a reader on the move the change starts so much earlier,
+    const AHEAD_MOST = 0.35;                                    // of the way of a strength at most,
+    const WHOLE = 2.7;                                          // and leads to where he is when she has come
+    const AIR = 16;                                             // px above and below the frame together, at least
+    const LOW = 148;                                            // px: the picture above the words may become this low in a small window
     const dissolve = q => (q < 0.5 ? 2 * q * q : 1 - 2 * (1 - q) * (1 - q));      // cubic-bezier(.45, 0, .55, 1)
 
     let undoStage = null, seas = [], index = null, links = [], spots = [];
-    let at = 0;                                                 // the strength the reader is at
+    let at = 0;                                                 // the strength that is shown, or on its way
+    let from = 0;                                               // where on the way it was chosen
+    let rest = 0;                                               // how long its ship has been there in full
     let pile = [];                                              // seas from the lowest to the highest; the one of this strength comes up, what lies above it goes
     let nav = 0, pin = 0, step = 1, size = '';                  // height of the header, where the frame stands, way per strength (px)
-    let place = 0, speed = 0, line = 0, inside = false;         // of the page, in strengths; line follows it softly; inside: the frame is what the reader sees
+    let place = 0, drift = 0, lead = 0, speed = 0, line = 0, inside = false;      // of the page, in strengths; lead: drift, but nothing once he has stopped; line follows the place softly; inside: the frame is what the reader sees
     const top = element => element.getBoundingClientRect().top;
 
     /* ---------- pictures ---------- */
@@ -45,6 +55,8 @@ CompanyMotion.section('why', (section, tools) => {
     }
     function turn(n) {
         at = n;
+        from = place;
+        rest = 0;
         [n, n - 1, n + 1].forEach(prepare);
         words.forEach((one, i) => one.classList.toggle('is-on', i === n));
         links.forEach((link, i) => {
@@ -65,7 +77,10 @@ CompanyMotion.section('why', (section, tools) => {
         pile = pile.filter((n, i) => (i < level ? seas[at].q < 1 : i === level || seas[n].q > 0));
         const above = Math.max(0, ...pile.slice(pile.indexOf(at) + 1).map(n => seas[n].q));
         if (gone === 1 && Math.min(seas[at].q, 1 - above) >= CLEAR) own.q = Math.min(1, own.q + dt / COME);
+        if (own.q === 1) rest += dt;
     }
+    // She has been there long enough, or was never to be seen; and back at once to the one that has not gone yet.
+    const mayTurn = n => rest >= REST || !ready[at] || (!ships[at].q && ships[n].q > 0);
     // The next one is laid ready, too faint to be seen: it is on the graphics card before it is needed.
     const FAINT = 0.002;
     function paint() {
@@ -102,7 +117,11 @@ CompanyMotion.section('why', (section, tools) => {
 
     /* ---------- the way of the page ---------- */
     const way = () => (pin - top(track)) / step;
-    const strengthAt = s => { const n = tools.clamp(Math.floor(s), 0, 3); return n === at - 1 && s > at - BACK ? at : n; };
+    function strengthAt(s) {
+        const n = tools.clamp(Math.floor(s), 0, 3);
+        if (n === at - 1 && s > Math.max(Math.min(at, from), at - AHEAD_MOST) - BACK) return at;
+        return n === at + 1 && from > n && s < Math.min(from, n + AHEAD_MOST) + BACK ? at : n;
+    }
     function fill() {                                           // the line above each name fills while the page belongs to it
         links.forEach((link, i) => {
             const done = tools.clamp(line - i).toFixed(3);
@@ -113,19 +132,25 @@ CompanyMotion.section('why', (section, tools) => {
     function arrive() {
         place = line = way();
         look(track.getBoundingClientRect());
-        speed = 0;
+        drift = lead = speed = 0;
         settle(strengthAt(place));
         fill();
     }
     function follow(dt, now) {
         if (dt) {
-            const pace = Math.abs(now - place) * WAY / dt;
-            speed += (pace - speed) * (1 - Math.exp(-dt / 0.12));
+            const pace = (now - place) / dt, soon = 1 - Math.exp(-dt / 0.12);
+            drift += (pace - drift) * soon;
+            lead = pace * drift > 0 ? Math.sign(drift) * Math.min(Math.abs(pace), Math.abs(drift)) : 0;
+            speed += (Math.abs(pace) * step / innerHeight - speed) * soon;
             line += (now - line) * (1 - Math.exp(-dt / 0.25));
         }
         place = now;
-        const next = strengthAt(now);
-        if (next !== at && speed < FAST) turn(next);
+        if (Math.floor(now) === at) from = at;                  // he has come to where it belongs
+        const next = strengthAt(now + tools.clamp(lead * AHEAD, -AHEAD_MOST, AHEAD_MOST));
+        if (next !== at && speed < FAST && mayTurn(next)) {
+            const then = strengthAt(now + tools.clamp(lead * WHOLE, -1, 1));
+            turn(rest >= REST && (then - next) * (next - at) > 0 ? then : next);
+        }
         pass(dt);
         paint();
         fill();
@@ -142,19 +167,23 @@ CompanyMotion.section('why', (section, tools) => {
         return high || innerHeight;
     }
     const header = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 0;
-    const wanted = () => tools.isOn() && lowest() >= 600;
+    const upright = matchMedia('(max-aspect-ratio: 1/1)');      // the picture above the words (css/sections.css): that fits into lower windows
+    const wanted = () => tools.isOn() && lowest() >= (upright.matches ? 540 : 600);
     const sizeNow = () => `${track.clientWidth} ${stage.offsetHeight} ${lowest()}`;
     function measure() {                                        // false: the frame does not fit into this window
-        const high = stage.offsetHeight, screen = lowest();
+        track.style.removeProperty('--picture');
+        const screen = lowest(), picture = parseFloat(getComputedStyle(frame).paddingTop);      // 0 where it lies behind the words
         nav = header();
-        const air = screen - nav - high;
+        const over = stage.offsetHeight + AIR - (screen - nav);
+        if (over > 0 && picture - over >= LOW) track.style.setProperty('--picture', `${Math.floor(picture - over)}px`);
+        const high = stage.offsetHeight, air = screen - nav - high;
         pin = Math.round(nav + Math.max(air, 0) / 2);
-        step = Math.round(WAY * screen);
+        step = Math.round(Math.max(WAY * screen, LEAST_WAY));
         size = sizeNow();
         stage.style.top = `${pin}px`;
         track.style.height = `${high + step * cards.length}px`;
         spots.forEach((spot, i) => { spot.style.top = `${Math.round((i + SPOT[i]) * step)}px`; spot.style.scrollMarginTop = `${pin - nav - 16}px`; });
-        return air >= 16;
+        return air >= AIR;
     }
     // The row of names: the headings, without what is the same in all of them or stands in brackets.
     function label() {
@@ -164,12 +193,12 @@ CompanyMotion.section('why', (section, tools) => {
         });
         index.setAttribute('aria-label', section.querySelector('h2').textContent.trim());
     }
-    function lead(event) {
+    function choose(event) {
         const link = event.target.closest('a');
         if (!link || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
         const n = links.indexOf(link);
-        const still = Math.abs(top(stage) - pin) < 2 && section.querySelector('.section__head').getBoundingClientRect().bottom < nav;
+        const still = Math.abs(top(stage) - pin) < 2 && heading.getBoundingClientRect().bottom < nav;
         history.replaceState(history.state, '', link.hash);
         // the frame stands still and only the picture changes; from above or below the page travels there
         scrollTo({ top: scrollY + (n + SPOT[n] - way()) * step, behavior: still ? 'instant' : 'smooth' });
@@ -180,7 +209,8 @@ CompanyMotion.section('why', (section, tools) => {
         track.classList.add('is-in-turn');
         seas = cards.map((card, i) => {
             const picture = new Image();
-            Object.assign(picture, { className: 'why__sea', alt: '', loading: 'lazy', decoding: 'async', sizes: ships[i].picture.sizes, srcset: `images/sections/why-${i + 1}-sea-s.webp 800w, images/sections/why-${i + 1}-sea.webp 1600w`, src: `images/sections/why-${i + 1}-sea.webp` });
+            const name = ships[i].picture.getAttribute('src').replace(/\.webp$/, '-sea');
+            Object.assign(picture, { className: 'why__sea', alt: '', loading: 'lazy', decoding: 'async', sizes: ships[i].picture.sizes, srcset: `${name}-s.webp 800w, ${name}.webp 1600w`, src: `${name}.webp` });
             return { picture, q: 0 };
         });
         frame.prepend(...seas.map(sea => sea.picture));
@@ -204,7 +234,7 @@ CompanyMotion.section('why', (section, tools) => {
         index.append(...links);
         label();
         stage.append(index);
-        index.addEventListener('click', lead);
+        index.addEventListener('click', choose);
         const fits = measure();
         arrive();
         const sizes = new ResizeObserver(sized);
@@ -227,6 +257,7 @@ CompanyMotion.section('why', (section, tools) => {
             track.classList.remove('is-in-turn', 'is-fresh');
             frame.classList.remove('is-filled');
             track.style.removeProperty('height');
+            track.style.removeProperty('--picture');
             stage.style.removeProperty('top');
             ready.fill(false);
             links = [];
@@ -248,19 +279,21 @@ CompanyMotion.section('why', (section, tools) => {
         settling = setTimeout(() => { page.style.overflowAnchor = ''; }, 300);
         requestAnimationFrame(move);
     }
+    const heading = section.querySelector('.section__head');
     function where() {
+        if (heading.getBoundingClientRect().bottom > header()) return null;      // the heading or something further up: nothing moves there
         if (undoStage && inside) return at;                     // as it was before the window changed
         if (!undoStage && put && Math.abs(scrollY - put.y) < innerHeight * 0.3) return put.spot;
         const box = track.getBoundingClientRect();
         if (box.bottom < innerHeight * 0.4) return 'above';
-        if (box.top > (undoStage ? pin : innerHeight * 0.3)) return null;      // the heading or something further up: nothing moves there
         return undoStage ? at : Math.max(0, cards.findLastIndex(card => top(card) < innerHeight * 0.5));
     }
     function change(act) {
         const next = section.nextElementSibling, before = next ? top(next) : 0, spot = where(), s = place, was = Boolean(undoStage);
         act();
+        const stays = spot === null || (undoStage && !was && Math.floor(way()) === spot);      // he is there as it is
         keep(() => {
-            if (spot === null) return 0;
+            if (stays) return 0;
             if (spot === 'above') return next ? top(next) - before : 0;
             if (undoStage) return ((was ? s : spot + SPOT[spot]) - way()) * step;
             return top(cards[spot]) - header() - 24;

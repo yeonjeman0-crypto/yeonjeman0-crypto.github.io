@@ -21,14 +21,14 @@
       },
       "features": {
         "ko": [
-          "선적·양하 리스크 검토",
+          "선적·양하 위험 검토",
           "항만 입출항 조건 검토",
           "화물창·해치커버·선박평형수 관리",
           "PSC·RightShip·선급 검사 대응"
         ],
         "en": [
           "Loading & discharging risk review",
-          "Port entry & operating conditions",
+          "Port entry & departure requirements",
           "Holds, hatch covers & ballast water",
           "PSC, RightShip & class"
         ]

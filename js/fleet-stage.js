@@ -36,8 +36,8 @@ window.FleetStage = (() => {
         bow: { size: 0.78, at: 0.53, horizon: 0.56, pan: 1.8, push: 0.022, tour: { pan: 9, push: 0.08, rise: 0.014 } },
         stern: { size: 0.78, at: 0.53, horizon: 0.56, pan: 1.8, push: 0.022, tour: { pan: 9, push: 0.08, rise: 0.014 } },
         close: { size: 0.72, at: 0.5, horizon: 0.62, pan: 2, push: 0.05, tour: { pan: 7, push: 0.14 }, narrow: { size: 1.25, horizon: 0.64 } },
-        above: { size: 0.70, at: 0.53, horizon: 0.27, pan: 2, push: 0.02, tour: { pan: 8, push: 0.08, rise: 0.03 }, narrow: { horizon: 0.42 } },
-        top: { size: 0.84, at: 0.5, centre: 0.53, cross: 0.05, push: -0.05, narrow: { size: 0.68, centre: 0.56 } },
+        above: { size: 0.70, at: 0.53, horizon: 0.27, pan: 2, push: 0.02, tour: { pan: 8, push: 0.08, rise: 0.03 }, narrow: { size: 0.98, at: 0.5, horizon: 0.36 } },
+        top: { size: 0.84, at: 0.5, centre: 0.53, cross: 0.05, push: -0.05, narrow: { size: 0.68, centre: 0.59 } },
         bridge: { size: 1.12, at: 0.5, horizon: 0.40, push: 0, narrow: { size: 2.5, at: 0.5, horizon: 0.46 } },
     };
     const slugOf = vessel => vessel.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
@@ -62,10 +62,7 @@ window.FleetStage = (() => {
     let failed = 0;             // attempts to get the first picture
     let frame = 0;
     let last = null;            // null: the first frame after a pause takes no time
-    let beat = 0;
     let request = 0;
-    let quality = 1;
-    let pace = 16;
     let clock = 0;              // seconds, sea and ship motion
     let due = Infinity;         // time in the current shot at which the next one begins
     let turn = null;            // running dissolve: { kind, t, length, rate, hurry, names, marked, end }
@@ -144,16 +141,10 @@ window.FleetStage = (() => {
 
     function resize() {
         if (!root?.firstElementChild || !front()?.el.clientWidth) return;
-        for (const l of layers) {
-            const { W, H } = view(l);
-            const scale = clamp(Math.min(devicePixelRatio, 1.5) * quality, 0.35, 2200 / W);
-            const [w, h] = [Math.round(W * scale), Math.round(H * scale)];
-            const canvas = l.sea?.canvas;
-            if (canvas && (canvas.width !== w || canvas.height !== h)) { canvas.width = w; canvas.height = h; }
-            fitName(l);
-        }
+        for (const l of layers) { fit(l, true); fitName(l); }
         layers.forEach(paint);
     }
+    const fit = (l, always) => { if (l.sea) window.SeaPool.fit(l.sea.canvas, l.el.clientWidth, l.el.clientHeight, always); };
 
     function fitName(l) {
         const { name } = l;
@@ -177,7 +168,7 @@ window.FleetStage = (() => {
         const fit = Math.min(1, v.W * 0.90 / width);
         const [w, h] = [width * fit, v.letters * 1.2 * fit];
         const x = (v.W - w) / 2;
-        return v.heading ? [x, v.H * 0.13, w, h] : [x, v.hy - v.f * 0.105 - h * 0.80, w, h];
+        return v.heading ? [x, Math.max(v.H * 0.13, 102), w, h] : [x, v.hy - v.f * 0.105 - h * 0.80, w, h];
     }
     function drawLetters(l) {
         const { letters } = l;
@@ -227,7 +218,7 @@ window.FleetStage = (() => {
             roll,
             tilt: [roll * 1.6, trim * 3.2 * Math.min(way, 1.6)],
             show: (scene.arrive && l.shot === 0 ? smooth(clamp(l.age / 5, 0, 1)) : 1) * (l.here ?? 1),
-            flash: scene.lightning ? flash(t) : 0,
+            flash: scene.lightning ? scene.lightning * flash(t) : 0,
             pan,
             rise: (s.rise ?? 0) * p,
             push: -(s.push ?? 0) * p,
@@ -283,7 +274,7 @@ window.FleetStage = (() => {
         if (ready && (front().sea || root.classList.contains('is-plain'))) {
             for (const l of turn ? layers : [front()]) { l.time += dt; l.age += dt; }
             if (turn) dissolve(dt);
-            else if (!fixed && front().time >= due) {
+            else if (!fixed && front().time >= due && wanted === front().index) {      // not while the pictures of a chosen vessel are on their way
                 due = Infinity;
                 const { index, shot } = front();
                 if (shot < sceneOf(index).shots.length - 1) go(index, shot + 1);
@@ -291,17 +282,8 @@ window.FleetStage = (() => {
                 else go(index, 0);
             }
         }
-        if (turn && pace > 21) paint(layers[beat++ % 2]);           // a dissolve shows two seas; slower machines draw them in turn
-        else (turn ? layers : [front()]).forEach(paint);
+        for (const l of turn ? layers.filter((_, i) => (i ? turn.over < 1 : turn.over > 0)) : [front()]) if (!l.sea?.busy()) paint(l);      // in a dissolve only what can be seen
         progress();
-        adapt(gap);
-    }
-
-    // On slow machines lower the drawing size, not the smoothness.
-    function adapt(gap) {
-        if (!gap || gap > 400) return;
-        pace = pace * 0.95 + gap * 0.05;
-        if (pace > 38 && quality > 0.4 && !turn) { quality *= 0.8; pace = 18; resize(); }
     }
 
     function sync() {
@@ -310,6 +292,12 @@ window.FleetStage = (() => {
         const button = $('.fleet-stage__play');
         button.setAttribute('aria-label', words[playing ? 'stage.pause' : 'stage.play']);
         button.title = button.getAttribute('aria-label');
+        if (!playing && front().sea && (turn || front().age < 6)) {   // stopped half way: the finished picture, never a sea without ship and name
+            if (turn) settle();
+            front().age = 6;
+            paint(front());
+            progress();
+        }
         if (!running()) { cancelAnimationFrame(frame); frame = 0; }
         else if (!frame) { last = null; frame = requestAnimationFrame(tick); }
     }
@@ -322,9 +310,10 @@ window.FleetStage = (() => {
         turn.t += dt * turn.rate;
         const p = clamp(turn.t / turn.length);
         const [next, old] = layers;
-        next.el.style.opacity = smooth(clamp((p - UNSEEN) / 0.66)).toFixed(4);
-        old.here = 1 - smooth(clamp((p - 0.06) / 0.54));
-        next.here = smooth(clamp((p - 0.30) / 0.60));
+        turn.over = smooth(clamp((p - UNSEEN) / 0.66));
+        next.el.style.opacity = turn.over.toFixed(4);
+        old.here = 1 - smooth(clamp((p - 0.06) / (turn.down ? 0.36 : 0.54)));      // before the water seen from above lies over her
+        next.here = smooth(clamp((p - (turn.down ? 0.18 : 0.30)) / 0.60));
         if (turn.names) {                                           // two different words never lie on top of each other
             old.ink = 1 - smooth(clamp(p / 0.44));
             next.ink = smooth(clamp((p - 0.40) / 0.52));
@@ -424,7 +413,8 @@ window.FleetStage = (() => {
         if (coming || !near || front().sea) return;
         coming = true;
         const shotNow = () => (wanted === front().index ? front().shot : 0);
-        await Promise.all([fetchShot(wanted, shotNow()).catch(() => null), window.SeaPool?.ready()]);
+        const [first] = await Promise.all([fetchShot(wanted, shotNow()).catch(() => null), window.SeaPool?.ready()]);
+        if (first) await window.SeaPool?.bring(0, first[0], first[1]);
         while (near && !onScreen() && !window.SeaPool.free(guest)) await new Promise(next => setTimeout(next, 120));      // the film above is still looked at
         coming = false;
         if (!near || front().sea) return;
@@ -451,7 +441,7 @@ window.FleetStage = (() => {
         $('.fleet-stage__still').hidden = Boolean(seas);
         root.classList.toggle('is-plain', !seas);                  // one finished picture per vessel: nothing to play, no angles
         layers.forEach(l => { l.el.hidden = !seas; });
-        resize();
+        for (const l of layers) { fit(l); fitName(l); }
         return Boolean(seas);
     }
 
@@ -464,6 +454,7 @@ window.FleetStage = (() => {
         if (l.sea) {
             const scene = sceneOf(index);
             const top = metaOf(index, shot).view === 'top';
+            fit(l);                                                 // on slow machines the drawing gets smaller, not the motion slower; here nobody sees the change
             sky.alt = '';
             l.sky.replaceChildren(...(top ? [] : [sky]));           // straight down there is no sky in the picture
             l.sea.setScene({ ...scene, ...scene.shots[shot].scene }, sky, PLATE);
@@ -485,6 +476,7 @@ window.FleetStage = (() => {
             return;
         }
         const loaded = live ? await fetchShot(index, shot).catch(() => null) : [];
+        if (live && loaded) await layers[settled || !ready || turn ? 0 : 1].sea?.bring(loaded[0], loaded[1]);
         if (mine !== request) return;
         if (!loaded && ready) { due = front().time + 4; wanted = front().index; markPick(); return; }     // keep the picture, try again later
         if (!loaded) {                                                                       // nothing on the screen yet: the finished picture until it works
@@ -512,8 +504,9 @@ window.FleetStage = (() => {
             if (!turn) layers.reverse();
             const kind = same ? 'angle' : 'vessel';
             const level = l => !['top', 'above', 'bridge'].includes(kindOf(l));
+            const steep = l => ['top', 'above'].includes(kindOf(l));
             const before = turn;
-            turn = { kind, t: before?.t ?? 0, length: (byVisitor ? PICKED : TURN)[kind], rate: 1, hurry: false, names: !same || !level(old) || !level(next), marked: same };
+            turn = { kind, t: before?.t ?? 0, length: (byVisitor ? PICKED : TURN)[kind], rate: 1, hurry: false, names: !same || !level(old) || !level(next), marked: same, down: steep(next) && !steep(old) };
             turn.done = new Promise(end => { turn.end = end; });
             before?.end();
             next.el.style.opacity = '0';
@@ -533,7 +526,7 @@ window.FleetStage = (() => {
         ready = true;
         mark();
         if (!live) still();
-        layers.forEach(paint);
+        paint(front());
         if (live) {
             root.querySelectorAll('.fleet-stage__copy').forEach(copy => copy.remove());
             requestAnimationFrame(() => root.classList.add('is-afloat'));                     // css: the picture comes up from the dark, once
@@ -543,7 +536,7 @@ window.FleetStage = (() => {
         sync();
         if (live) {                                                 // the next picture is ready before it is needed
             const more = shot + 1 < sceneOf(index).shots.length;
-            fetchShot(more ? index : (index + 1) % vessels.length, more ? shot + 1 : 0).catch(() => {});
+            fetchShot(more ? index : (index + 1) % vessels.length, more ? shot + 1 : 0).then(([ship, sky]) => layers[1].sea?.bring(ship, sky)).catch(() => {});
         }
     }
     function pickVessel(next) {
