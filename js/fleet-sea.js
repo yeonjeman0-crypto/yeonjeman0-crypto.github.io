@@ -12,6 +12,7 @@
  *
  *   setScene(scene, skyPicture)   colours, waves, weather of js/fleet-scenes.js; the sky picture also feeds the reflections
  *   setShip(meta, picture, gap)   one camera angle of one ship; gap = distance of every part from the camera (small PNG), so that the camera can really move
+ *   FleetSea.picture(url)         promise of a picture for setShip() and keep(), unpacked beside the page: it is on the graphics card in a few ms then
  *   keep(id, meta, picture, gap)  several pictures of one ship; use(id, other) shows one, state.blend lets the other take over
  *   setName(canvas)               lettering that floats on the water in the view from above
  *   draw(view, state)             one frame
@@ -547,17 +548,32 @@ precision highp float; uniform sampler2D uPic; out vec4 o; void main(){ o = texe
     const clamp01 = x => Math.min(1, Math.max(0, x));
     const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 
-    function program(gl, frag, vert = VERT) {
-        const p = gl.createProgram();
-        for (const [type, src] of [[gl.VERTEX_SHADER, vert], [gl.FRAGMENT_SHADER, frag]]) {
-            const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
-            if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
-            gl.attachShader(p, s);
+    // The programs of one sea: [fragment shader, vertex shader]. FIRST is what every scene needs, LATER what only some of them need.
+    const PROGRAMS = { main: [MAIN], carry: [CARRY[1], CARRY[0]], waves: [WAVES], ripples: [RIPPLES], foam: [FOAM], spray: [SPRAY[1], SPRAY[0]], noise: [NOISE], lace: [LACE], kelvin: [KELVIN],
+        lay: [LAY], aurora: [AURORA], snow: [SNOW[1], SNOW[0]], rain: [RAIN[1], RAIN[0]] };
+    const FIRST = ['main', 'carry', 'waves', 'ripples', 'foam', 'spray', 'noise', 'lace', 'kelvin'];
+    const LATER = ['lay', 'aurora', 'snow', 'rain'];
+
+    // The browser compiles beside the page as long as nobody asks for the result: send() hands a program over, done() looks whether
+    // it is ready, get() takes it - and waits for it, page and all, when it is not.
+    function programs(gl) {
+        const beside = gl.getExtension('KHR_parallel_shader_compile'), sent = {}, made = {};
+        function send(name) {
+            if (sent[name]) return;
+            const [frag, vert = VERT] = PROGRAMS[name], p = gl.createProgram();
+            const shaders = [[gl.VERTEX_SHADER, vert], [gl.FRAGMENT_SHADER, frag]].map(([type, src]) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(p, s); return s; });
+            gl.linkProgram(p); sent[name] = { p, shaders };
         }
-        gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
-        const u = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
-        for (let i = 0; i < n; i++) { const name = gl.getActiveUniform(p, i).name.replace('[0]', ''); u[name] = gl.getUniformLocation(p, name); }
-        return { p, u };
+        const done = name => Boolean(made[name]) || !beside || gl.isContextLost() || Boolean(gl.getProgramParameter(sent[name].p, beside.COMPLETION_STATUS_KHR));
+        function get(name) {
+            if (made[name]) return made[name];
+            send(name); const { p, shaders } = sent[name];
+            if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error([...shaders.map(s => gl.getShaderInfoLog(s)), gl.getProgramInfoLog(p)].filter(Boolean).join('\n'));
+            const u = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+            for (let i = 0; i < n; i++) { const one = gl.getActiveUniform(p, i).name.replace('[0]', ''); u[one] = gl.getUniformLocation(p, one); }
+            return (made[name] = { p, u });
+        }
+        return { beside: Boolean(beside), send, done, get };
     }
 
     // Random sines within a band of wavelengths; whole wave numbers keep the tile seamless.
@@ -576,18 +592,25 @@ precision highp float; uniform sampler2D uPic; out vec4 o; void main(){ o = texe
     const CALM = { deep: '#0A2329', body: '#1C4C52', high: '#5F7F88', foam: '#E6EDEC', light: [1, 1, 1], wave: .8, ripple: 1, caps: .5, sight: 14, mist: 0, rain: 0, aurora: 0, sun: null, sunColor: '#FFF1D6', swell: { tile: 170, lo: 8, hi: 78, slope: .10, dir: 3.7, spread: 1.7 },
         chop: 2, breaking: .62, wind: 8, wake: 1, spray: .5, fog: 0, snow: 0, wrap: .5 };     // sharpness of the crests, how easily they break, wind (m/s), strength of bow wave and wake, spray, fog on the water, snowfall, light of the sky on the ship
 
-    function create(canvas, sky2 = false) {              // sky2: the page draws the lights of the sky itself
+    // A sea in two steps: the programs are on their way at once, open() makes the sea of them.
+    function prepare(canvas, sky2) {
         const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false });
         if (!gl) return null;
-        const waves = [program(gl, WAVES), program(gl, RIPPLES)], foam = program(gl, FOAM), spray = program(gl, SPRAY[1], SPRAY[0]), noise = program(gl, NOISE), main = program(gl, MAIN);
-        const hf = gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'); const extra = {}, late = (name, make) => extra[name] || (extra[name] = make());   // rain, snow, aurora: compiled when a scene needs them
+        const kit = programs(gl); FIRST.forEach(kit.send);
+        let sea = null;
+        return { ...kit, open: () => (sea ??= build(canvas, gl, kit.get, sky2)) };
+    }
+    function build(canvas, gl, get, sky2 = false) {      // sky2: the page draws the lights of the sky itself
+        const waves = [get('waves'), get('ripples')], foam = get('foam'), spray = get('spray'), main = get('main');
+        const hf = gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float');
         const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
+        const sharp = aniso && Math.min(8, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT));      // asked once: every question to the graphics card waits for it
         const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
         const tile = (n, float, h = n) => {
             const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
             gl.texStorage2D(gl.TEXTURE_2D, Math.floor(Math.log2(Math.max(n, h))) + 1, float ? gl.RGBA16F : gl.RGBA8, n, h);
             gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-            if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+            if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, sharp);
             const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
             return { t, f, n, h };
         };
@@ -599,7 +622,7 @@ precision highp float; uniform sampler2D uPic; out vec4 o; void main(){ o = texe
             gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
             gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
             gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-            if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+            if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, sharp);
             return t;
         };
         const WN = 256, ripples = waveSet(27, 1.1, 11, 4.0, 2.4, .10, 23);
@@ -607,7 +630,7 @@ precision highp float; uniform sampler2D uPic; out vec4 o; void main(){ o = texe
         const pass = (p, target, set) => { gl.bindFramebuffer(gl.FRAMEBUFFER, target.f); gl.viewport(0, 0, target.n, target.h); gl.useProgram(p.p); set(p.u); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindTexture(gl.TEXTURE_2D, target.t); gl.generateMipmap(gl.TEXTURE_2D); };
         const fix = t => { gl.bindTexture(gl.TEXTURE_2D, t.t); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
         const tm = tile(512, false), tk = fix(tile(512, hf, 256)), tu = fix(tile(960, false, 288)), old = [tile(WN, hf), tile(WN, hf)];
-        pass(noise, tn, u => gl.uniform1f(u.uRes, 512)); pass(program(gl, LACE), tm, u => gl.uniform1f(u.uRes, 512)); if (hf) pass(program(gl, KELVIN), tk, u => { gl.uniform2f(u.uSize, 512, 256); gl.uniform1f(u.uK0, 9.81 / 7.7 / 7.7); });
+        pass(get('noise'), tn, u => gl.uniform1f(u.uRes, 512)); pass(get('lace'), tm, u => gl.uniform1f(u.uRes, 512)); if (hf) pass(get('kelvin'), tk, u => { gl.uniform2f(u.uSize, 512, 256); gl.uniform1f(u.uK0, 9.81 / 7.7 / 7.7); });
         const buf = new Float32Array(160); let ship = null, mate = null, scene = null, sky = null, name = null, sets = [ripples, ripples], before = null, odd = 0, wide = 2048;
 
         function setScene(values, image, plate) {
@@ -688,7 +711,7 @@ precision highp float; uniform sampler2D uPic; out vec4 o; void main(){ o = texe
             const px = c => [c.plate[0] * (v.k || 1), c.plate[1] * (v.k || 1)];
             if (scene.aurora) {                                  // the curtains drift slowly: after the first picture a sixth of it is enough per frame
                 gl.enable(gl.SCISSOR_TEST); gl.scissor(odd ? odd % 6 * 160 : 0, 0, odd ? 160 : 960, 288); odd++;
-                pass(late('aurora', () => program(gl, AURORA)), tu, u => { gl.uniform2f(u.uSize, 960, 288); gl.uniform2fv(u.uPl, px(scene)); gl.uniform1f(u.uTime, s.time); });
+                pass(get('aurora'), tu, u => { gl.uniform2f(u.uSize, 960, 288); gl.uniform2fv(u.uPl, px(scene)); gl.uniform1f(u.uTime, s.time); });
                 gl.disable(gl.SCISSOR_TEST);
             }
             const m = ship.meta, mode = m.view === 'top' ? 1 : m.view === 'deck' ? 2 : 0, u = main.u, c = scene, rad = Math.PI / 180, r = m.psi * rad, now = ((s.at ? s.at.psi : m.psi) + (s.pan || 0)) * rad, W = canvas.width, H = canvas.height;
@@ -696,7 +719,7 @@ precision highp float; uniform sampler2D uPic; out vec4 o; void main(){ o = texe
             const carried = mode === 0 && ship.gap, to = carried && (m.flip ? [(v.cx - W) / v.f, -v.hy / v.f, v.cx / v.f, (H - v.hy) / v.f] : [-v.cx / v.f, -v.hy / v.f, (W - v.cx) / v.f, (H - v.hy) / v.f]);
             let ends = m.wx, line = ship.wy;
             if (carried) {
-                const p = late('carry', () => program(gl, CARRY[1], CARRY[0])), q = p.u, two = mate?.gap && s.blend > 0;
+                const p = get('carry'), q = p.u, two = mate?.gap && s.blend > 0;
                 for (const [i, one] of two ? [[0, ship], [1, mate]] : [[0, ship]]) {
                     const g = one.meta, a = g.psi * rad, out = screen(i); gl.bindFramebuffer(gl.FRAMEBUFFER, out.f); gl.viewport(0, 0, W, H); gl.useProgram(p.p);
                     gl.clearColor(0, 0, 0, 0); gl.clearDepth(1); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -705,7 +728,7 @@ precision highp float; uniform sampler2D uPic; out vec4 o; void main(){ o = texe
                     gl.uniform4f(q.uMove, s.surge, s.heave, s.trim, s.roll); gl.uniform2fv(q.uEye, eye); gl.uniform1f(q.uLen, g.L); gl.drawArrays(gl.TRIANGLES, 0, 6 * (g.grid[0] - 1) * (g.grid[1] - 1)); gl.disable(gl.DEPTH_TEST);
                 }
                 if (two) {                                                      // the second picture over the first one, by its share
-                    const c = late('lay', () => program(gl, LAY)); gl.bindFramebuffer(gl.FRAMEBUFFER, screens[0].f); gl.useProgram(c.p); gl.bindTexture(gl.TEXTURE_2D, screens[1].t); gl.uniform1i(c.u.uPic, 0);
+                    const c = get('lay'); gl.bindFramebuffer(gl.FRAMEBUFFER, screens[0].f); gl.useProgram(c.p); gl.bindTexture(gl.TEXTURE_2D, screens[1].t); gl.uniform1i(c.u.uPic, 0);
                     gl.blendColor(0, 0, 0, Math.min(s.blend, 1)); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA); gl.drawArrays(gl.TRIANGLES, 0, 3);
                 }
                 gl.disable(gl.BLEND); gl.bindTexture(gl.TEXTURE_2D, screens[0].t); gl.generateMipmap(gl.TEXTURE_2D); ends = waterline(m, cam[0], cam[1], eye, cam[2], s.surge, lean); line = rows;
@@ -734,44 +757,99 @@ precision highp float; uniform sampler2D uPic; out vec4 o; void main(){ o = texe
             if (mode === 0 && c.spray && m.psi < 100 && s.show > .5 && lean[1] < .3) {
                 const q = spray.u, lean = m.psi < 15 ? 1 : m.psi < 60 ? .3 : 0, back = (m.hx[1] - 9 - m.hx[0]) / (m.hx[1] - m.hx[0]) * (N - 1);
                 gl.useProgram(spray.p); gl.uniform1i(q.uNo, 7); gl.uniform3f(q.uView, v.cx, H - v.hy, v.f); gl.uniform1f(q.uFlip, m.flip ? -1 : 1); gl.uniform1f(q.uTime, s.time);
-                gl.uniform1f(q.uPulse, c.spray * (1 - lean[1] * 3.3) * (.7 + .6 * Math.max(0, Math.sin(s.time * .9)))); gl.uniform4fv(q.uCam, cam); gl.uniform4f(q.uShip, m.L, m.B, m.xm, s.way);
+                gl.uniform1f(q.uPulse, c.spray * Math.min(1, s.show * 2 - 1) * (1 - lean[1] * 3.3) * (.7 + .6 * Math.max(0, Math.sin(s.time * .9)))); gl.uniform4fv(q.uCam, cam); gl.uniform4f(q.uShip, m.L, m.B, m.xm, s.way);
                 gl.uniform4f(q.uBow, m.hx[1] - m.xm + s.surge * m.L, m.hb[Math.max(0, Math.round(back))], 7.7, 1.2 * c.wake); gl.uniform2f(q.uRes, W, H); gl.uniform2f(q.uSide, 1, lean); gl.uniform3fv(q.uColor, light); gl.drawArrays(gl.TRIANGLES, 0, 6 * 360);
             }
-            for (const [on, parts, count, wind, sharp, colour] of [[c.rain, RAIN, 1500, -5, 0, [.80, .85, .87]], [c.snow, SNOW, 1600, -.9, 14, [.95, .97, .98]]]) if (on && mode !== 1) {
-                const p = late(parts === RAIN ? 'rain' : 'snow', () => program(gl, parts[1], parts[0])), q = p.u; gl.useProgram(p.p); gl.uniform2f(q.uRes, W, H); gl.uniform1f(q.uFocal, v.f); gl.uniform1f(q.uTime, s.time);
+            for (const [on, kind, count, wind, sharp, colour] of [[c.rain, 'rain', 1500, -5, 0, [.80, .85, .87]], [c.snow, 'snow', 1600, -.9, 14, [.95, .97, .98]]]) if (on && mode !== 1) {
+                const p = get(kind), q = p.u; gl.useProgram(p.p); gl.uniform2f(q.uRes, W, H); gl.uniform1f(q.uFocal, v.f); gl.uniform1f(q.uTime, s.time);
                 gl.uniform1f(q.uAmount, on); gl.uniform1f(q.uWind, wind); if (q.uFocus) gl.uniform1f(q.uFocus, sharp); gl.uniform3fv(q.uColor, colour); gl.drawArrays(gl.TRIANGLES, 0, 6 * count);
             }
             gl.disable(gl.BLEND); gl.activeTexture(gl.TEXTURE0);
         }
-        return { canvas, setScene, tone, setShip, keep, use, has: id => kept.has(id), setName, draw, lost: () => gl.isContextLost() };
+        return { canvas, setScene, tone, setShip, keep, use, has: id => kept.has(id), setName, draw, lost: () => gl.isContextLost(), release: () => gl.getExtension('WEBGL_lose_context')?.loseContext() };
     }
     // null when the browser cannot run it; the stage then shows a still picture.
-    window.FleetSea = { create(canvas, sky2) { try { return create(canvas, sky2); } catch (error) { console.warn('fleet sea', error); return null; } } };
+    const attempt = action => { try { return action(); } catch (error) { console.warn('fleet sea', error); return null; } };
+    // The last few pictures stay unpacked. A browser that cannot do it beside the page gets the image as it is.
+    const KEEP = 5, unpacked = new Map();
+    const unpack = async url => {
+        try {
+            const answer = await fetch(url);
+            if (answer.ok) return await createImageBitmap(await answer.blob(), { premultiplyAlpha: 'premultiply' });
+        } catch { /* as an image */ }
+        const image = new Image(); image.src = url; await image.decode(); return image;
+    };
+    function picture(url) {
+        const own = unpacked.get(url) ?? unpack(url);
+        unpacked.delete(url); unpacked.set(url, own);
+        own.catch(() => { if (unpacked.get(url) === own) unpacked.delete(url); });
+        if (unpacked.size > KEEP) unpacked.delete(unpacked.keys().next().value);
+        return own;
+    }
+    window.FleetSea = { create: (canvas, sky2) => attempt(() => prepare(canvas, sky2)?.open() ?? null), picture };
 
-    // The page has two seas. The section on the screen holds them; when another one takes them over, its leave() is called.
-    let seas = null, holder = null, losses = 0;
+    /* The page has two seas. The section on the screen holds them; when another one takes them over, its leave() is called.
+     *   SeaPool.ready()       promise: both seas are made and the first words of the page have come in (false: this browser has none).
+     *                         Who waits for it before claim() never makes the page stand still
+     *   SeaPool.claim(guest)  the two seas, or null; at once, whether they are ready or not. guest: leave(lost), again(), and visible(),
+     *                         true while its picture is on the screen
+     *   SeaPool.free(guest)   false while another section that is still on the screen holds them
+     *   SeaPool.holds(guest)
+     */
+    let seas = null, holder = null, losses = 0, coming = null, prepared = null;
+
+    const frame = () => new Promise(next => requestAnimationFrame(next));
+    const idle = () => new Promise(next => (window.requestIdleCallback ? requestIdleCallback(next, { timeout: 2000 }) : setTimeout(next, 80)));
+    const start = () => (coming ??= [0, 1].map(() => attempt(() => prepare(document.createElement('canvas')))));
+    async function warm() {
+        const made = start();
+        if (!made.every(Boolean)) return;
+        if (!made.every(one => one.beside)) await window.CompanyMotion?.entered;      // here the page stands still for it: not while the first words come in
+        while (made === coming && !made.every(one => FIRST.every(one.done))) await frame();
+        for (const one of made) { if (made !== coming) return; attempt(one.open); await frame(); }
+        if (made === coming && !seas) take();
+        later(made);
+    }
+    // northern lights, snow, rain: before the page gets there
+    async function later(made) {
+        for (const name of LATER) {
+            await idle();
+            made.forEach(one => one.send(name));
+            while (made === coming && !made.every(one => one.done(name))) await frame();
+            if (made !== coming) return;
+            attempt(() => made.forEach(one => one.get(name)));
+        }
+    }
+    function take() {
+        const own = seas = start().map(one => one && attempt(one.open));
+        for (const sea of own) sea?.canvas.addEventListener('webglcontextlost', () => { if (seas === own) lost(); }, { once: true });
+    }
 
     // Driver reset, or a phone short of memory: the section shows its finished picture and gets new seas a moment later.
     // When it happens again and again, the finished pictures stay.
     function lost() {
-        const was = holder;
-        seas = holder = null;
+        const was = holder, own = seas;
+        seas = holder = coming = prepared = null;
+        for (const sea of own) if (sea && !sea.lost()) sea.release();            // the other one goes with it: new ones are made in pairs
         losses += 1;
         was?.leave(true);
         const again = () => (document.hidden ? document.addEventListener('visibilitychange', again, { once: true }) : was?.again());
         setTimeout(again, 800);
     }
     window.SeaPool = {
+        ready() {
+            if (losses > 3) return Promise.resolve(false);
+            return (prepared ??= Promise.all([warm(), window.CompanyMotion?.entered]).then(() => Boolean(seas?.every(Boolean))));
+        },
         claim(next) {
             if (holder && holder !== next) holder.leave();
             holder = next;
             if (losses > 3) return null;
-            if (!seas || seas.some(sea => !sea || sea.lost())) {
-                const own = seas = [0, 1].map(() => window.FleetSea.create(document.createElement('canvas')));
-                for (const sea of own) sea?.canvas.addEventListener('webglcontextlost', () => { if (seas === own) lost(); }, { once: true });
-            }
+            if (!seas || seas.some(sea => !sea || sea.lost())) { if (seas) coming = null; take(); }
             return seas.every(Boolean) ? seas : null;
         },
+        free: next => !holder || holder === next || !holder.visible?.(),
         holds: next => holder === next,
     };
+    requestAnimationFrame(() => setTimeout(() => window.SeaPool.ready()));       // the loading screen first
 })();

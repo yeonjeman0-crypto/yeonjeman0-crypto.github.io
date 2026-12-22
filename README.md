@@ -65,6 +65,8 @@ npm run audit
 │   ├── fleet-ships.js    # 배 그림의 촬영 위치 값(자동 생성)
 │   ├── sea-scene.js      # 다른 구역에서 쓰는 실시간 바다
 │   ├── sections.js       # 구역별 효과
+│   ├── strengths.js      # 관리 역량: 한 화면에서 네 역량 차례 교체
+│   ├── pen.js            # 신조선 감리: 만년필로 배 도면을 그리는 효과
 │   ├── vendor/           # Anime.js 4.5.0 + MIT 라이선스
 │   ├── i18n.js
 │   ├── api.js
@@ -91,6 +93,14 @@ npm run audit
   정지 버튼으로 모든 움직임을 멈출 수 있고, 선택은 그 브라우저에 저장됩니다(`localStorage samjoo-motion`).
 - 멈춘 상태, 인쇄, WebGL2가 없는 기기에서는 같은 장면의 완성 그림이 나오고 글은 모두 그대로 보입니다.
 - 장면 전환은 느린 디졸브만 씁니다. 밀어내기·물결·확대 전환은 쓰지 않습니다.
+- 첫 화면 필름은 글 구역(첫 화면·수치 네 개·회사소개)마다 장면 목록이 있습니다(`FILM`, `js/voyage.js`).
+  머물러 있으면 11초마다 다음 배·다른 각도로, 글이 넘어가면 그 구역의 장면으로 바뀝니다. 배가 먼저 옅어지고
+  바다와 하늘이 바뀐 뒤 다음 배가 나타나므로 두 척이 한 화면에 함께 나오지 않습니다. 회사소개 문구 다음에는
+  필름이 페이지 배경색으로 바뀌고 그 위로 글이 이어집니다.
+- 다른 구역이 바다를 쓰는 동안 첫 화면에는 마지막 장면이나 완성 그림이 남습니다. 다시 돌아오면 그 그림 위로
+  실시간 바다가 천천히 겹칩니다.
+- 글 뒤의 어두운 바탕은 `css/voyage.css`의 `.voyage__shade--*`, 색은 `js/voyage.js`의 `SCRIM`에서 정합니다.
+  장면을 바꾸면 글자 대비(4.5, 큰 글자 3 이상)를 다시 확인합니다.
 - 바다 화면은 페이지 전체에서 두 장만 만들고, 보이는 구역이 이어받아 씁니다(`SeaPool`, `js/fleet-sea.js`).
   화면 밖과 백그라운드 탭에서는 계산하지 않습니다.
 - 구역 효과를 더할 때는 `CompanyMotion.section('<구역 id>', (element, tools) => 되돌리기)`로 등록합니다.
@@ -109,9 +119,13 @@ npm run audit
 | `images/fleet/vessels/<선명>-<구도>-gap.png` | 카메라에서 선체 각 부분까지의 거리(시점 이동용) |
 | `images/fleet/vessels/<선명>-still.webp` | WebGL2가 없는 기기용 완성 그림 |
 | `images/fleet/skies/` | 장면별 하늘 |
+| `images/fleet/voyage/first*.webp` | 첫 장면의 완성 그림, 화면 비율별 5종. 실시간 첫 장면과 같은 자리에 놓임 |
+| `images/fleet/voyage/<선명>-<구도>.webp` | 필름의 나머지 완성 그림 |
+| `images/fleet/voyage/*-sea.webp` | 위 그림에서 배만 뺀 바다와 하늘 |
 | `images/fleet/profiles/` | 선박 목록용 측면 그림(전 선박 같은 축척) |
 
 배 그림을 바꾸면 `js/fleet-ships.js`의 값도 함께 바뀌어야 바다와 배가 맞습니다.
+`js/voyage.js`에서 첫 장면의 구도(`KINDS`, `FILM`)를 바꾸면 `first*.webp`도 다시 만들어야 이어집니다.
 `js/fleet-ships.js`와 `js/fleet-scenes.js`에 없는 선박은 관리 선박 목록과 숫자에만 나오고 항해 화면에는 나오지 않습니다.
 
 ## 콘텐츠 수정

@@ -30,11 +30,11 @@
     <meta name="twitter:image:alt" content="노을 진 바다 위 벌크선 SJ ASIA 우현 측면 / Bulk carrier SJ ASIA under way, starboard side, low sun on the horizon">
     <link rel="icon" type="image/png" sizes="192x192" href="images/brand/site-icon.png">
     <link rel="apple-touch-icon" href="images/brand/site-icon.png">
-    <link rel="preload" as="image" href="images/fleet/voyage/still-side.webp" media="(min-width: 700px) and (min-aspect-ratio: 5/4) and (max-aspect-ratio: 11/5)" fetchpriority="high">
-    <link rel="preload" as="image" href="images/fleet/voyage/still-side-tall.webp" media="(min-width: 700px) and (max-aspect-ratio: 5/4)" fetchpriority="high">
-    <link rel="preload" as="image" href="images/fleet/voyage/still-side-wide.webp" media="(min-width: 700px) and (min-aspect-ratio: 11/5) and (max-aspect-ratio: 11/4)" fetchpriority="high">
-    <link rel="preload" as="image" href="images/fleet/voyage/still-side-ultra.webp" media="(min-width: 700px) and (min-aspect-ratio: 11/4)" fetchpriority="high">
-    <link rel="preload" as="image" href="images/fleet/voyage/still-front.webp" media="(max-width: 699px)" fetchpriority="high">
+    <link rel="preload" as="image" href="images/fleet/voyage/first.webp" media="(min-width: 700px) and (min-aspect-ratio: 6/5) and (max-aspect-ratio: 21/10)" fetchpriority="high">
+    <link rel="preload" as="image" href="images/fleet/voyage/first-tall.webp" media="(min-width: 700px) and (max-aspect-ratio: 6/5)" fetchpriority="high">
+    <link rel="preload" as="image" href="images/fleet/voyage/first-wide.webp" media="(min-width: 700px) and (min-aspect-ratio: 21/10) and (max-aspect-ratio: 11/4)" fetchpriority="high">
+    <link rel="preload" as="image" href="images/fleet/voyage/first-ultra.webp" media="(min-width: 700px) and (min-aspect-ratio: 11/4)" fetchpriority="high">
+    <link rel="preload" as="image" href="images/fleet/voyage/first-phone.webp" media="(max-width: 699px)" fetchpriority="high">
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -115,9 +115,9 @@
             document.documentElement.setAttribute('data-motion', v === 'off' ? 'off' : 'on');
         })();
     </script>
-    <link rel="stylesheet" href="css/style.css?v=20261222g">
-    <link rel="stylesheet" href="css/voyage.css?v=20261222g">
-    <link rel="stylesheet" href="css/sections.css?v=20261222g">
+    <link rel="stylesheet" href="css/style.css?v=20261222h">
+    <link rel="stylesheet" href="css/voyage.css?v=20261222h">
+    <link rel="stylesheet" href="css/sections.css?v=20261222h">
     <style>
         /* 인라인 로딩 — 외부 CSS 의존 없음 */
         #loading { position: fixed; inset: 0; z-index: 9999; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5rem; transition: opacity .5s ease, visibility .5s ease; }
@@ -323,18 +323,19 @@
         <div class="voyage__track" aria-hidden="true">
             <div class="voyage__stage">
                 <picture>
-                    <source media="(max-width: 699px)" srcset="images/fleet/voyage/still-front.webp">
-                    <source media="(max-aspect-ratio: 5/4)" srcset="images/fleet/voyage/still-side-tall.webp">
-                    <source media="(min-aspect-ratio: 11/4)" srcset="images/fleet/voyage/still-side-ultra.webp">
-                    <source media="(min-aspect-ratio: 11/5)" srcset="images/fleet/voyage/still-side-wide.webp">
-                    <img class="voyage__still voyage__still--first is-on" src="images/fleet/voyage/still-side.webp" alt="">
+                    <source media="(max-width: 699px)" srcset="images/fleet/voyage/first-phone.webp">
+                    <source media="(max-aspect-ratio: 6/5)" srcset="images/fleet/voyage/first-tall.webp">
+                    <source media="(min-aspect-ratio: 11/4)" srcset="images/fleet/voyage/first-ultra.webp">
+                    <source media="(min-aspect-ratio: 21/10)" srcset="images/fleet/voyage/first-wide.webp">
+                    <img class="voyage__still voyage__still--first is-on" src="images/fleet/voyage/first.webp" alt="">
                 </picture>
-                <img class="voyage__still" data-src="images/fleet/voyage/still-plan.webp" alt="">
-                <img class="voyage__still" data-src="images/fleet/voyage/still-bridge.webp" alt="">
-                <div class="voyage__layer"><div class="voyage__sky"></div></div>
-                <div class="voyage__layer"><div class="voyage__sky"></div></div>
                 <div class="voyage__shade voyage__shade--head"></div>
                 <div class="voyage__shade voyage__shade--figures"></div>
+                <div class="voyage__shade voyage__shade--quote"></div>
+                <div class="voyage__film">
+                    <div class="voyage__layer"><div class="voyage__sky"></div></div>
+                    <div class="voyage__layer"><div class="voyage__sky"></div></div>
+                </div>
             </div>
         </div>
 
@@ -552,8 +553,9 @@
                 <p class="lead" data-i18n="why.lead">실적과 증서로 입증</p>
             </div>
             <div class="why">
-                <article class="why__item">
-                    <img class="why__pic" src="images/sections/why-1.webp" srcset="images/sections/why-1-s.webp 1100w, images/sections/why-1.webp 2200w" sizes="(min-width: 1520px) 1520px, max(100vw, 140vh)" width="2200" height="1238" alt="" loading="lazy" decoding="async">
+                <div class="why__stage"><div class="why__frame">
+                <article class="why__item" id="why-safety">
+                    <img class="why__pic" src="images/sections/why-1.webp" srcset="images/sections/why-1-s.webp 1100w, images/sections/why-1.webp 2200w" sizes="(min-width: 1520px) 1400px, (max-aspect-ratio: 1/1) 130vw, 105vw" width="2200" height="1200" alt="" loading="lazy" decoding="async">
                     <div class="why__num">01</div>
                     <div class="why__words">
                         <h3 data-i18n="why.1">안전운항(Safety)</h3>
@@ -561,8 +563,8 @@
                         <p class="why__evi" id="evi-1"></p>
                     </div>
                 </article>
-                <article class="why__item">
-                    <img class="why__pic" src="images/sections/why-2.webp" srcset="images/sections/why-2-s.webp 1100w, images/sections/why-2.webp 2200w" sizes="(min-width: 1520px) 1520px, max(100vw, 140vh)" width="2200" height="1114" alt="" loading="lazy" decoding="async">
+                <article class="why__item" id="why-technical">
+                    <img class="why__pic" src="images/sections/why-2.webp" srcset="images/sections/why-2-s.webp 1100w, images/sections/why-2.webp 2200w" sizes="(min-width: 1520px) 1400px, (max-aspect-ratio: 1/1) 130vw, 105vw" width="2200" height="1200" alt="" loading="lazy" decoding="async">
                     <div class="why__num">02</div>
                     <div class="why__words">
                         <h3 data-i18n="why.2">기술관리(Technical)</h3>
@@ -570,8 +572,8 @@
                         <p class="why__evi" id="evi-2"></p>
                     </div>
                 </article>
-                <article class="why__item">
-                    <img class="why__pic" src="images/sections/why-3.webp" srcset="images/sections/why-3-s.webp 1100w, images/sections/why-3.webp 2200w" sizes="(min-width: 1520px) 1520px, max(100vw, 140vh)" width="2200" height="1238" alt="" loading="lazy" decoding="async">
+                <article class="why__item" id="why-crew">
+                    <img class="why__pic" src="images/sections/why-3.webp" srcset="images/sections/why-3-s.webp 1100w, images/sections/why-3.webp 2200w" sizes="(min-width: 1520px) 1400px, (max-aspect-ratio: 1/1) 130vw, 105vw" width="2200" height="1200" alt="" loading="lazy" decoding="async">
                     <div class="why__num">03</div>
                     <div class="why__words">
                         <h3 data-i18n="why.3">선원관리(Crew)</h3>
@@ -579,8 +581,8 @@
                         <p class="why__evi" id="evi-3"></p>
                     </div>
                 </article>
-                <article class="why__item">
-                    <img class="why__pic" src="images/sections/why-4.webp" srcset="images/sections/why-4-s.webp 1100w, images/sections/why-4.webp 2200w" sizes="(min-width: 1520px) 1520px, max(100vw, 140vh)" width="2200" height="1139" alt="" loading="lazy" decoding="async">
+                <article class="why__item" id="why-quality">
+                    <img class="why__pic" src="images/sections/why-4.webp" srcset="images/sections/why-4-s.webp 1100w, images/sections/why-4.webp 2200w" sizes="(min-width: 1520px) 1400px, (max-aspect-ratio: 1/1) 130vw, 105vw" width="2200" height="1200" alt="" loading="lazy" decoding="async">
                     <div class="why__num">04</div>
                     <div class="why__words">
                         <h3 data-i18n="why.4">품질경영(Quality)</h3>
@@ -588,6 +590,7 @@
                         <p class="why__evi" id="evi-4"></p>
                     </div>
                 </article>
+                </div></div>
             </div>
         </div>
     </section>
@@ -1218,18 +1221,20 @@
     </button>
 
     <script src="js/icons.js?v=20260821h"></script>
-    <script src="js/i18n.js?v=20261222g"></script>
-    <script src="js/data.js?v=20261222g"></script>
+    <script src="js/i18n.js?v=20261222h"></script>
+    <script src="js/data.js?v=20261222h"></script>
     <script src="js/api.js?v=20260821h"></script>
     <script src="js/vendor/animejs-4.5.0.min.js"></script>
-    <script src="js/motion.js?v=20261222g"></script>
-    <script src="js/fleet-ships.js?v=20261222g"></script>
-    <script src="js/fleet-scenes.js?v=20261222g"></script>
-    <script src="js/fleet-sea.js?v=20261222g"></script>
-    <script src="js/fleet-stage.js?v=20261222g"></script>
-    <script src="js/voyage.js?v=20261222g"></script>
-    <script src="js/sea-scene.js?v=20261222g"></script>
-    <script src="js/sections.js?v=20261222g"></script>
-    <script src="js/main.js?v=20261222g"></script>
+    <script src="js/motion.js?v=20261222h"></script>
+    <script src="js/fleet-ships.js?v=20261222h"></script>
+    <script src="js/fleet-scenes.js?v=20261222h"></script>
+    <script src="js/fleet-sea.js?v=20261222h"></script>
+    <script src="js/fleet-stage.js?v=20261222h"></script>
+    <script src="js/voyage.js?v=20261222h"></script>
+    <script src="js/sea-scene.js?v=20261222h"></script>
+    <script src="js/pen.js?v=20261222h"></script>
+    <script src="js/sections.js?v=20261222h"></script>
+    <script src="js/strengths.js?v=20261222h"></script>
+    <script src="js/main.js?v=20261222h"></script>
 </body>
 </html>

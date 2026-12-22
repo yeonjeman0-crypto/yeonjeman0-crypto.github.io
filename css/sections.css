@@ -1,5 +1,16 @@
 /* The sections of the page, in the order of the page. Base values and shared parts: style.css; first screen and stage: voyage.css and the part "fleet". */
 
+/* ==================== passages ==================== */
+/* Where a light page meets a dark sea there is no edge: the page falls into the night, or rises out of it, through the colours of the
+   evening sky. These are lists of stops for a gradient, from the light side (clear) to the dark one (solid): into the night, into a
+   deep blue sky, into the sunset. */
+:root {
+    --nightfall: rgb(80 160 180 / 0) 0%, rgb(69 149 169 / .034) 11%, rgb(58 138 159 / .126) 22%, rgb(47 127 148 / .259) 33%, rgb(36 112 133 / .417) 44%, rgb(27 92 111 / .583) 56%, rgb(17 72 89 / .741) 67%, rgb(12 56 70 / .874) 78%, rgb(10 43 52 / .966) 89%, rgb(7 29 34) 100%;
+    --blue-hour: rgb(80 160 180 / 0) 0%, rgb(69 149 172 / .034) 11%, rgb(59 139 163 / .126) 22%, rgb(48 128 155 / .259) 33%, rgb(39 116 144 / .417) 44%, rgb(33 101 128 / .583) 56%, rgb(26 86 113 / .741) 67%, rgb(23 73 98 / .874) 78%, rgb(21 60 83 / .966) 89%, rgb(19 47 68) 100%;
+    --sunset: rgb(255 214 176 / 0) 0%, rgb(254 206 170 / .1) 16%, rgb(250 192 158 / .32) 33%, rgb(240 172 142 / .6) 52%, rgb(224 152 128 / .84) 72%, rgb(208 137 121 / .97) 90%, rgb(204 134 120) 100%;
+    --passage: 34svh;
+}
+
 /* ==================== ceo ==================== */
 /* CEO message: the heading stands still on the left, on the right one large sentence, the letter in two columns, the signature */
 .ceo__quote { max-width: 21em; font-size: clamp(1.75rem, 3.2vw, 3rem); font-weight: 700; line-height: 1.36; letter-spacing: -.025em; color: var(--ink); text-wrap: balance; }
@@ -29,6 +40,9 @@ body.lang-en .ceo__quote { line-height: 1.22; }
 @media (max-width: 760px) {
     .ceo__text { columns: 1; }
 }
+@media screen {
+    #ceo { padding-bottom: calc(var(--sec-s) + var(--passage)); background: linear-gradient(180deg, var(--blue-hour)) 0 100% / 100% var(--passage) no-repeat var(--bg-alt); }
+}
 @media print {
     .ceo__text { display: block; }
     .ceo .link-btn { display: none; }
@@ -38,6 +52,11 @@ body.lang-en .ceo__quote { line-height: 1.22; }
 #fleet { padding-top: 0; }
 .fleet-top { --rail: 92px; --sky-low: #E6EDEC; position: relative; display: grid; margin-bottom: clamp(3rem, 6vw, 5rem); overflow: clip; color: #fff; background: #071D22; }
 .fleet-top > * { grid-area: 1 / 1; min-width: 0; }
+@media screen {
+    .fleet-top { margin-bottom: clamp(1rem, 2vw, 2rem); }
+    .fleet-top::before { content: ''; z-index: 2; grid-area: 1 / 1; align-self: start; height: 104px; background: linear-gradient(180deg, rgb(19 47 68) 0, rgb(19 47 68 / .82) 22%, rgb(19 47 68 / .4) 55%, rgb(19 47 68 / .1) 82%, rgb(19 47 68 / 0) 100%); pointer-events: none; }
+    .fleet-top::after { content: ''; grid-area: 2 / 1; height: var(--passage); background: linear-gradient(0deg, var(--nightfall)) var(--bg); }
+}
 .fleet-top__head { z-index: 3; align-self: start; padding-top: clamp(1.4rem, 3.4vh, 2.4rem); pointer-events: none; }
 .fleet-top .section__head { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 0 2rem; margin: 0; }
 .fleet-top .eyebrow { grid-column: 1 / -1; margin-bottom: 0.7rem; color: #fff; }
@@ -45,7 +64,9 @@ body.lang-en .ceo__quote { line-height: 1.22; }
 .fleet-top h2 { margin: 0; font-size: clamp(1.5rem, 2.1vw, 2rem); color: #fff; }
 .fleet-top .lead { font-size: 1rem; font-weight: 500; color: #fff; }
 .fleet-stage { --horizon: 56%; position: relative; display: grid; grid-template-rows: 1fr auto; height: clamp(620px, calc(100svh - var(--nav-h)), 1180px); overflow: hidden; background: #071D22; }
-.fleet-stage__film { position: absolute; inset: 0; isolation: isolate; }
+.fleet-stage__film { position: absolute; inset: 0; isolation: isolate; opacity: 0; transition: opacity var(--d-picture) var(--ease-dissolve); }
+.fleet-stage:is(.is-afloat, .is-plain) .fleet-stage__film { opacity: 1; }      /* comes up from the dark when the first picture is drawn (js/fleet-stage.js) */
+html[data-motion="off"] .fleet-stage__film { transition: none; }
 .fleet-stage__layer { position: absolute; inset: 0; overflow: hidden; will-change: opacity; }
 .fleet-stage__sky { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(180deg, #0C2A31 0, var(--sky-low) var(--horizon), #071D22 calc(var(--horizon) + 40%)); }
 .fleet-stage__sea { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -73,11 +94,11 @@ body.lang-en .ceo__quote { line-height: 1.22; }
 .fleet-stage__angle { position: relative; min-width: 60px; height: 44px; padding: 0 0.7rem; font-size: 0.95rem; font-weight: 600; white-space: nowrap; color: rgba(255, 255, 255, 0.8); background: none; border: 0; transition: color var(--t); }
 .fleet-stage__angle::before { content: ''; position: absolute; inset: auto 0 4px; height: 2px; background: rgba(255, 255, 255, 0.3); }
 .fleet-stage__angle i { content: ''; position: absolute; inset: auto 0 4px; height: 2px; background: #fff; transform: scaleX(0); transform-origin: left; }
-.fleet-stage__angle:hover, .fleet-stage__angle[aria-pressed="true"] { color: #fff; }
-.fleet-stage__angle:hover::before { background: rgba(255, 255, 255, 0.75); }
+.fleet-stage__angle[aria-pressed="true"] { color: #fff; }
+@media (hover: hover) and (pointer: fine) { .fleet-stage__angle:hover { color: #fff; } .fleet-stage__angle:hover::before { background: rgba(255, 255, 255, 0.75); } }
 .fleet-stage__control { display: flex; align-items: center; margin-right: -0.6rem; }
 .fleet-stage__control button { display: grid; place-items: center; width: 44px; height: 44px; color: #fff; background: none; border: 0; border-radius: var(--r-ctl); transition: background-color var(--t); }
-.fleet-stage__control button:hover { background: rgba(255, 255, 255, 0.16); }
+@media (hover: hover) and (pointer: fine) { .fleet-stage__control button:hover { background: rgba(255, 255, 255, 0.16); } }
 .fleet-stage__control svg { grid-area: 1 / 1; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .fleet-stage__play svg:last-child, .fleet-stage:not(.is-playing) .fleet-stage__play svg:first-child { display: none; }
 .fleet-stage:not(.is-playing) .fleet-stage__play svg:last-child { display: block; }
@@ -87,8 +108,8 @@ body.lang-en .ceo__quote { line-height: 1.22; }
 .fleet-stage__pick i { content: ''; position: absolute; inset: 0 0 auto; height: 2px; background: var(--coral); transform: scaleX(0); transform-origin: left; }
 .fleet-stage__pick small { font-family: var(--font-sans); font-size: 0.75rem; font-weight: 500; }
 .fleet-stage__pick span { font-size: clamp(0.78rem, 0.92vw, 0.95rem); font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; }
-.fleet-stage__pick:hover, .fleet-stage__pick[aria-selected="true"] { color: #fff; }
-.fleet-stage__pick:hover::before { background: rgba(255, 255, 255, 0.75); }
+.fleet-stage__pick[aria-selected="true"] { color: #fff; }
+@media (hover: hover) and (pointer: fine) { .fleet-stage__pick:hover { color: #fff; } .fleet-stage__pick:hover::before { background: rgba(255, 255, 255, 0.75); } }
 .fleet-stage__pick[aria-selected="true"] span { font-weight: 800; }
 .fleet-stage :is(button):focus-visible { outline-color: #fff; outline-offset: 2px; }
 
@@ -252,60 +273,73 @@ button.vessel-ship__name:hover { color: var(--teal-deep); text-decoration-color:
 }
 
 /* ==================== why ==================== */
-/* Core strengths: four pictures on one pile. Each card stops a little lower than the one before, so the edges of the
-   earlier ones stay in sight; the next card slides over them with the page. js/sections.js adds the drift of the picture
-   and the shade on a card that is being covered. */
-#why { padding-bottom: max(var(--sec), 26svh); }          /* the last card is well on its way out before the next ship comes in */
-.why { --card: min(76svh, 760px); --edge: 14px; --gap: clamp(1.5rem, 7svh, 4.5rem); display: flex; flex-direction: column; }
-.why__item { --i: 1; position: relative; display: flex; align-items: flex-end; min-height: max(var(--card), 24rem); overflow: hidden; border-radius: var(--r-lg); background: var(--sea-deep); color: var(--on-dark); }
-.why__item:nth-child(2) { --i: 2; }
-.why__item:nth-child(3) { --i: 3; }
-.why__item:nth-child(4) { --i: 4; }
-.why__item + .why__item { margin-top: var(--gap); }
-
+/* Core strengths. Without motion: four cards, one below the other. With motion (.is-in-turn, set by js/strengths.js): one frame that
+   stays in its place while the page moves on; pictures and words follow each other in it, the four names stand in a row below it. */
+#why { padding-bottom: var(--sec); }
+@media screen {
+    #why { padding-bottom: calc(var(--passage) + 6svh); background: linear-gradient(180deg, var(--nightfall)) 0 calc(100% + 1px) / 100% var(--passage) no-repeat var(--bg-alt); }      /* 1px: no light line where the height is a fraction */
+}
+.why { --card: min(76svh, 760px); }
+.why__frame { display: flex; flex-direction: column; gap: clamp(1.5rem, 7svh, 4.5rem); }
+.why__item { position: relative; display: flex; align-items: flex-end; min-height: max(var(--card), 24rem); overflow: hidden; border-radius: var(--r-lg); background: var(--sea-deep); color: var(--on-dark); }
 .why__num { display: none; }
-.why__pic { position: absolute; left: 0; top: -5%; width: 100%; max-width: none; height: 110%; object-fit: cover; }
+/* all pictures have their horizon at half height and the ship in the right two thirds: one place for all of them */
+.why__pic, .why__sea { position: absolute; left: 0; top: 0; width: 100%; max-width: none; height: 100%; object-fit: cover; object-position: 100% 50%; }
 /* the shade lies only in the corner where the words stand */
-.why__item::before { content: ''; position: absolute; inset: 0; z-index: 1; background: radial-gradient(92% 78% at 0% 100%, rgb(var(--scrim) / .84) 0%, rgb(var(--scrim) / .68) 38%, rgb(var(--scrim) / .26) 72%, rgb(var(--scrim) / 0) 100%); }
-.why__words { position: relative; z-index: 2; width: 100%; padding: clamp(1.5rem, 3vw, 3rem); }
-.why__words h3 { font-size: clamp(1.75rem, 3vw, 2.75rem); font-weight: 700; line-height: 1.2; letter-spacing: -.025em; }
-.why__words p { max-width: 34em; margin-top: .7rem; font-size: clamp(1.0625rem, 1.5vw, 1.375rem); font-weight: 500; line-height: 1.5; }
+.why__item::before, .is-in-turn .why__frame::before { content: ''; position: absolute; inset: 0; z-index: 1; background: radial-gradient(86% 84% at 0% 100%, rgb(var(--scrim) / .82) 0%, rgb(var(--scrim) / .64) 38%, rgb(var(--scrim) / .22) 72%, rgb(var(--scrim) / 0) 100%); pointer-events: none; }
+.why__words { position: relative; z-index: 2; width: 100%; padding: clamp(1.5rem, min(3vw, 4.8svh), 3rem); }
+.why__words h3 { font-size: clamp(1.75rem, min(3vw, 5svh), 2.75rem); font-weight: 700; line-height: 1.2; letter-spacing: -.025em; }
+.why__words p { max-width: 34em; margin-top: .7rem; font-size: clamp(1.0625rem, min(1.5vw, 2.4svh), 1.375rem); font-weight: 500; line-height: 1.5; }
 .why__words .why__evi { max-width: 46em; margin-top: .9rem; font-size: var(--t-meta); font-weight: 400; color: var(--on-dark-soft); }
 .why__evi:empty { display: none; }
-.why__cover { position: absolute; inset: 0; z-index: 3; background: rgb(var(--scrim)); opacity: 0; pointer-events: none; }
 
-/* the pile: only where a whole card fits on the screen. The lower margins let all four leave together */
-@media (min-height: 560px) {
-    html:not([data-motion="off"]) .why__item { position: sticky; top: calc(var(--nav-h) + 1rem + (var(--i) - 1) * var(--edge)); margin-bottom: calc((4 - var(--i)) * var(--edge)); }
-    html:not([data-motion="off"]) .why__item + .why__item { margin-top: calc(var(--gap) - (5 - var(--i)) * var(--edge)); }
+@media screen {
+    .why.is-in-turn { position: relative; }
+    .is-in-turn .why__stage { position: sticky; }
+    .is-in-turn .why__frame { position: relative; display: grid; align-content: end; gap: 0; height: min(var(--card), 100svh - var(--nav-h) - 96px); overflow: hidden; isolation: isolate; border-radius: var(--r-lg); background: var(--sea-deep); color: var(--on-dark); }
+    .is-in-turn .why__frame.is-filled { background: none; }      /* else its colour shows as a thin line at the round corners */
+    .is-in-turn .why__item { display: contents; }
+    .is-in-turn .why__item::before { content: none; }
+    .is-in-turn .why__frame::before { z-index: 7; }
+    .is-in-turn .why__sea { will-change: opacity; }
+    .is-in-turn .why__pic { z-index: 6; will-change: opacity; }
+    /* one after the other in the same place: the words before have gone when the next ones come */
+    .is-in-turn .why__words { z-index: 8; grid-area: 1 / 1; opacity: 0; pointer-events: none; transition: opacity .45s var(--ease-dissolve); }
+    .is-in-turn .why__words.is-on { opacity: 1; pointer-events: auto; transition-duration: var(--d-words); transition-delay: .5s; }
+    .is-fresh .why__words { transition: none !important; }
+
+    /* the names: the line above each fills while the page belongs to it */
+    .why__index { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 1.25rem; color: var(--ink); }
+    .why__index a { position: relative; display: flex; align-items: center; min-height: 48px; border-top: 1px solid var(--line); font-size: var(--t-body); font-weight: 500; line-height: 1.3; }
+    .why__index a::before { content: ''; position: absolute; top: -2px; left: 0; width: 100%; height: 3px; background: currentColor; transform: scaleX(var(--done, 0)); transform-origin: 0 50%; }
+    .why__index a.is-on { font-weight: 700; }
+    .why__index span::after { content: attr(data-name); display: block; height: 0; overflow: hidden; font-weight: 700; visibility: hidden; }      /* room for the bold name: the row does not move */
+    .why__index a:is(:hover, :focus-visible) span { text-decoration: underline; text-underline-offset: .3em; }
+    .why__index a:focus-visible { outline: none; }
+    .why__index a:focus-visible span { outline: 2px solid var(--teal); outline-offset: 6px; border-radius: 4px; }
+    .why__spot { position: absolute; left: 0; width: 1px; height: 1px; pointer-events: none; }
 }
-/* narrower cards show a part of the picture: the part with the bow and the name, or the look ahead */
-.why__item:nth-child(1) .why__pic { object-position: 72% 50%; }
-.why__item:nth-child(2) .why__pic { object-position: 0% 50%; }
-.why__item:nth-child(4) .why__pic { object-position: 32% 50%; }
 
-@media (max-width: 1100px) {
-    .why__item::before { background: linear-gradient(to top, rgb(var(--scrim) / .86) 0%, rgb(var(--scrim) / .7) 26%, rgb(var(--scrim) / 0) 56%); }
-    .why__item:nth-child(1) .why__pic { object-position: 86% 50%; }
-    .why__item:nth-child(2) .why__pic { object-position: 25% 50%; }
-    .why__item:nth-child(4) .why__pic { object-position: 26% 50%; }
+/* upright screens: the picture above, the words below it on the dark water */
+@media screen and (max-aspect-ratio: 1/1) {
+    .why { --picture: min((100vw - 2 * var(--page-pad)) / 1.3, 44svh); }
+    .why__item, .is-in-turn .why__frame { display: block; height: auto; min-height: 0; padding-top: var(--picture); background: rgb(var(--scrim)); }
+    .is-in-turn .why__frame { display: grid; }
+    .is-in-turn .why__frame.is-filled { background: linear-gradient(transparent calc(var(--picture) - 4px), rgb(var(--scrim)) 0); }
+    .why__pic, .why__sea { height: var(--picture); }
+    .why__item::before, .is-in-turn .why__frame::before { bottom: auto; height: calc(var(--picture) + 1px); background: linear-gradient(0deg, rgb(var(--scrim)) 0, rgb(var(--scrim) / .74) 8%, rgb(var(--scrim) / .3) 20%, rgb(var(--scrim) / 0) 34%); }
+    .why__words { padding-top: clamp(.5rem, 1.4vw, 1rem); }
 }
-
-/* phones: the picture takes the upper three quarters and runs into the dark water where the words stand */
-@media (max-width: 760px) {
-    .why { --card: 74svh; --edge: 12px; }
-    .why__item { background: rgb(var(--scrim)); }
-    .why__item::before { background: linear-gradient(to top, rgb(var(--scrim)) 30%, rgb(var(--scrim) / .82) 38%, rgb(var(--scrim) / .3) 48%, rgb(var(--scrim) / 0) 58%); }
-    .why__pic { top: -5%; height: 80%; }
-    .why__item:nth-child(1) .why__pic { object-position: 88% 50%; }
-    .why__item:nth-child(2) .why__pic { object-position: 27% 50%; }
-    .why__item:nth-child(4) .why__pic { object-position: 25.5% 50%; }
+@media screen and (max-width: 640px) {
+    .why__index { grid-template-columns: repeat(4, auto); }
+    .why__index a { font-size: var(--t-meta); }
 }
 
 @media print {
-    .why { display: block; }
-    html .why .why__item.why__item { position: static; display: block; min-height: 0; margin: 0 0 1.25rem; overflow: visible; background: none; color: var(--ink); break-inside: avoid; }
-    .why__pic, .why__cover, .why__item::before { display: none; }
+    .why__frame { display: block; }
+    .why .why__item { display: block; min-height: 0; margin: 0 0 1.25rem; overflow: visible; background: none; color: var(--ink); break-inside: avoid; }
+    .why__pic, .why__sea, .why__item::before, .why .why__frame::before, .why__index, .why__spot { display: none; }
+    .why { height: auto !important; }
     .why__words { padding: 0; }
     .why__words h3 { font-size: var(--t-title); }
     .why__words .why__evi { color: var(--gray); }
@@ -318,7 +352,7 @@ button.vessel-ship__name:hover { color: var(--teal-deep); text-decoration-color:
    ------------------------------------------------------------ */
 .sea-box { position: absolute; inset: 0; overflow: hidden; }
 .sea-still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.sea-live { position: absolute; inset: 0; overflow: hidden; opacity: 0; transition: opacity 1.6s cubic-bezier(.45, 0, .55, 1); }
+.sea-live { position: absolute; inset: 0; overflow: hidden; opacity: 0; transition: opacity var(--d-sea) var(--ease-dissolve); }
 .sea-live.is-on { opacity: 1; }
 .sea-live > img { position: absolute; left: 0; top: 0; max-width: none; }
 .sea-live__water, .sea-live__copy { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -328,7 +362,8 @@ button.vessel-ship__name:hover { color: var(--teal-deep); text-decoration-color:
    ------------------------------------------------------------ */
 #commitment { position: relative; display: flex; align-items: flex-end; min-height: max(100svh, 50rem); padding: calc(44svh + 3.25rem) 0 clamp(2.5rem, 6svh, 4.5rem); scroll-margin-top: calc(-1 * (var(--nav-h) + 16px)); overflow: hidden; background: var(--sea-night); color: var(--on-dark); }
 #commitment .sea-still { object-position: 53% 44%; }
-#commitment .sea-box::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgb(var(--scrim) / .56) 0, rgb(var(--scrim) / .46) 34%, rgb(var(--scrim) / 0) 55%); }
+#commitment .sea-box::after { content: ''; position: absolute; inset: 0; background: var(--rims), linear-gradient(0deg, rgb(var(--scrim) / .56) 0, rgb(var(--scrim) / .46) 34%, rgb(var(--scrim) / 0) 55%); }
+#commitment { --rims: linear-gradient(180deg, #071D22 0, rgb(7 29 34 / .55) 7svh, rgb(7 29 34 / 0) 18svh), linear-gradient(0deg, #071D22 0, rgb(7 29 34 / .7) 6svh, rgb(7 29 34 / 0) 20svh); }      /* above and below it is night as well */
 #commitment .container { position: relative; }
 #commitment .section__head { margin: 0 0 clamp(1.5rem, 3.4svh, 2.5rem); }
 #commitment :is(.eyebrow, h2, .lead) { color: inherit; }
@@ -345,7 +380,7 @@ button.vessel-ship__name:hover { color: var(--teal-deep); text-decoration-color:
     #commitment { min-height: 100svh; padding-top: 43svh; }
     #commitment .sea-box { bottom: auto; height: 100svh; }
     #commitment .sea-still { object-position: 47% 34%; }
-    #commitment .sea-box::after { background: linear-gradient(0deg, var(--sea-night) 0, rgb(7 29 34 / .8) 34%, rgb(7 29 34 / .62) 52%, rgb(7 29 34 / 0) 63%); }
+    #commitment .sea-box::after { background: var(--rims), linear-gradient(0deg, var(--sea-night) 0, rgb(7 29 34 / .8) 34%, rgb(7 29 34 / .62) 52%, rgb(7 29 34 / 0) 63%); }
 }
 @media (max-width: 900px) {
     .stats-dark__grid { grid-template-columns: 1fr 1fr; gap: 1.75rem 1.25rem; }
@@ -379,6 +414,10 @@ button.vessel-ship__name:hover { color: var(--teal-deep); text-decoration-color:
 }
 
 @media screen {
+    /* without the stage: the night of the section above ends in the colour of the sky at the upper edge of the picture */
+    #services:not(.is-voyage) { padding-top: var(--passage); scroll-margin-top: calc(-1 * (var(--nav-h) + 16px) - var(--passage)); background: linear-gradient(0deg, var(--nightfall)) 0 0 / 100% var(--passage) no-repeat, linear-gradient(rgb(165 187 211), rgb(165 187 211)) 0 0 / 100% calc(var(--passage) + 2px) no-repeat; }
+    #services:not(.is-voyage) .sea-box::after { content: ''; position: absolute; inset: 0 0 auto; height: 40%; background: linear-gradient(180deg, rgb(165 187 211) 0, rgb(165 187 211 / .74) 25%, rgb(165 187 211 / .3) 60%, rgb(165 187 211 / .07) 85%, rgb(165 187 211 / 0) 100%); }
+
     #services.is-voyage { height: calc(var(--screens) * 100svh); }
     .is-voyage .services__stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
     #services.is-voyage .sea-box { position: absolute; inset: 0; height: auto; }
@@ -400,9 +439,13 @@ button.vessel-ship__name:hover { color: var(--teal-deep); text-decoration-color:
         margin: 0;
         opacity: 0;
         pointer-events: none;
-        transition: opacity .25s cubic-bezier(.45, 0, .55, 1);
+        transition: opacity .45s cubic-bezier(.45, 0, .55, 1);
     }
-    .is-voyage :is(.section__head, .service).is-on { opacity: 1; pointer-events: auto; transition-duration: .45s; transition-delay: .22s; }      /* the words before have gone */
+    .is-voyage :is(.section__head, .service).is-on { opacity: 1; pointer-events: auto; transition-duration: .8s; transition-delay: .25s; }      /* the words before have gone */
+    /* only the name stands in the sky: a crane or the mast is passing where the rest would be */
+    .is-voyage :is(.lead, .service > :not(h3)) { transition: color .8s cubic-bezier(.45, 0, .55, 1) .25s; }
+    #services.is-voyage .is-name :is(.lead, .service__team, .service__desc, .service__features) { color: transparent; transition: color .45s cubic-bezier(.45, 0, .55, 1); }
+    .is-fresh :is(.section__head, .service, .service > *, .services__ring, .services__leader) { transition: none !important; }
     .is-voyage .section__head :is(.lead, .eyebrow) { color: var(--text); }
     .is-voyage .service { width: var(--wide, 30rem); }
     .is-voyage .service__team { margin-bottom: var(--gap); color: var(--text); }
@@ -413,10 +456,10 @@ button.vessel-ship__name:hover { color: var(--teal-deep); text-decoration-color:
     .is-voyage .service--newbuilding .service__features { grid-column: 2; grid-row: 1 / span 3; margin-top: .35rem; }
 
     /* the marked part: a ring and one leader */
-    .services__ring, .services__leader { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity .5s cubic-bezier(.45, 0, .55, 1); will-change: transform; }
+    .services__ring, .services__leader { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity .45s cubic-bezier(.45, 0, .55, 1); will-change: transform; }
     .services__ring { width: 26px; height: 26px; margin: -13px 0 0 -13px; border: 1.5px solid var(--ink); border-radius: 50%; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .75), inset 0 0 0 1.5px rgba(255, 255, 255, .75); }
     .services__leader { width: 100px; height: 1.5px; margin-top: -.75px; background: var(--ink); transform-origin: 0 50%; }
-    :is(.services__ring, .services__leader).is-on { opacity: 1; transition-duration: .7s; transition-delay: .35s; }
+    :is(.services__ring, .services__leader).is-on { opacity: 1; transition-duration: .8s; transition-delay: .4s; }
 
     /* the four names at the lower edge: the line above each fills while the page belongs to it */
     .is-voyage .services__index {
@@ -428,10 +471,9 @@ button.vessel-ship__name:hover { color: var(--teal-deep); text-decoration-color:
         display: grid;
         grid-template-columns: repeat(4, 1fr);
         color: #fff;
-        transition: color .6s ease;
     }
-    .services__index::before { content: ""; position: absolute; z-index: -1; inset: -3rem -100vw -2rem; background: linear-gradient(180deg, rgb(4 34 46 / 0), rgb(4 34 46 / .72) 62%); transition: opacity .6s ease; pointer-events: none; }
-    .services__index a { position: relative; display: flex; align-items: center; min-height: 48px; border-top: 1px solid rgb(255 255 255 / .5); font-size: var(--t-body); font-weight: 500; line-height: 1.3; transition: border-color .6s ease; }
+    .services__index::before { content: ""; position: absolute; z-index: -1; inset: -3rem -100vw -2rem; background: linear-gradient(180deg, rgb(4 34 46 / 0), rgb(4 34 46 / .72) 62%); pointer-events: none; }
+    .services__index a { position: relative; display: flex; align-items: center; min-height: 48px; border-top: 1px solid rgb(255 255 255 / .5); font-size: var(--t-body); font-weight: 500; line-height: 1.3; }
     .services__index a::before { content: ""; position: absolute; top: -2px; left: 0; width: 100%; height: 3px; background: currentColor; transform: scaleX(var(--done, 0)); transform-origin: 0 50%; }
     .services__index a.is-on { font-weight: 700; }
     .services__index a:is(:hover, :focus-visible) span { text-decoration: underline; text-underline-offset: .3em; }
@@ -439,6 +481,11 @@ button.vessel-ship__name:hover { color: var(--teal-deep); text-decoration-color:
     .services__index.is-ink { color: var(--ink); }
     .services__index.is-ink::before { opacity: 0; }
     .services__index.is-ink a { border-color: var(--line); }
+
+    /* the night of the section above (js/sections.js): a veil over the stage, and its rim, which goes up with the page */
+    .services__night { position: absolute; inset: 0; mix-blend-mode: multiply; pointer-events: none; }
+    .services__rim { position: absolute; inset: 0 0 auto; height: 52svh; background: linear-gradient(0deg, var(--nightfall)); pointer-events: none; }
+    #services.is-voyage { scroll-margin-top: calc(-1 * (var(--nav-h) + 16px) - 22svh); }      /* a link leads to the place where the rim has gone */
 
     /* paper and the drawing of the ship */
     .services__paper { position: absolute; inset: 0; background: var(--bg-alt); opacity: 0; will-change: opacity; }
@@ -453,6 +500,18 @@ button.vessel-ship__name:hover { color: var(--teal-deep); text-decoration-color:
     }
     .services__drawing.is-drawn { -webkit-mask-position: 0 0; mask-position: 0 0; transition: mask-position 2.6s cubic-bezier(.4, 0, .4, 1), -webkit-mask-position 2.6s cubic-bezier(.4, 0, .4, 1); }
     .services__drawing img { width: 100%; height: auto; }
+    /* drawn by the pen (js/pen.js): the ink comes on a canvas; when it is dry it dissolves into the picture itself */
+    .services__drawing.is-penned:not(.is-inked) { border-color: transparent; -webkit-mask: none; mask: none; }
+    .services__drawing.is-inked { -webkit-mask-position: 0 0; mask-position: 0 0; isolation: isolate; }
+    .services__drawing.is-inked > :is(img, .services__ink) { transition: opacity .6s linear; mix-blend-mode: plus-lighter; }
+    .services__drawing.is-penned:not(.is-inked) > img { opacity: 0; }
+    .services__drawing.is-penned:not(.is-inked) > .services__ink { opacity: 1; }
+    .services__drawing:not(.is-penned) > .services__line, .is-inked > .services__line { visibility: hidden; }
+    .services__ink { position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0; }
+    .services__line { position: absolute; left: 0; right: 0; top: 100%; border-bottom: 1.5px solid var(--ink); transform: scaleX(0); transform-origin: 100% 0; }
+    .services__pen { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
+    .services__pen img { position: absolute; left: 0; top: 0; max-width: none; will-change: transform; }
+    .services__pen.is-lying img { will-change: auto; }
 }
 @media screen and (max-width: 999px) {
     .is-voyage :is(.section__head, .service) { right: var(--page-pad); }
@@ -471,7 +530,7 @@ button.vessel-ship__name:hover { color: var(--teal-deep); text-decoration-color:
 @media print {
     #services .sea-box { print-color-adjust: exact; -webkit-print-color-adjust: exact; break-inside: avoid; }
     .service { break-inside: avoid; }
-    .services__calm, .services__paper, .services__ring, .services__leader, #services .sea-live { display: none; }
+    .services__calm, .services__paper, .services__night, .services__rim, .services__ring, .services__leader, #services .sea-live { display: none; }
 }
 
 /* ==================== esg ==================== */
@@ -677,7 +736,7 @@ body.lang-en :is(.tl__year, .tl__tag span)::first-letter { text-transform: upper
 #certifications { padding: var(--sec-s) 0; }
 #certifications .lead { max-width: none; text-wrap: wrap; }
 @media screen {
-    #certifications { --ink: #fff; --text: #fff; --gray: rgb(255 255 255 / .84); --gray-light: rgb(255 255 255 / .74); --teal-deep: #8FD0D6; --line: rgb(255 255 255 / .24); padding: var(--sec) 0; background: var(--sea-night); color: #fff; }
+    #certifications { --ink: #fff; --text: #fff; --gray: rgb(255 255 255 / .84); --gray-light: rgb(255 255 255 / .74); --teal-deep: #8FD0D6; --line: rgb(255 255 255 / .24); padding: calc(var(--passage) + var(--sec-s)) 0; background: linear-gradient(180deg, var(--nightfall)) 0 0 / 100% var(--passage) no-repeat, linear-gradient(0deg, var(--nightfall)) 0 100% / 100% var(--passage) no-repeat, linear-gradient(var(--sea-night), var(--sea-night)) 50% 50% / 100% calc(100% - 2 * var(--passage) + 2px) no-repeat, linear-gradient(var(--bg) 50%, var(--bg-alt) 50%); color: #fff; }
 }
 
 .cert { display: grid; gap: .5rem 0; padding: 1.75rem 0; border-top: 1px solid var(--line); }
@@ -920,6 +979,9 @@ html[data-motion="off"] .contact-panel__addr a::after { transition: none; }
 /* ==================== directions ==================== */
 /* DIRECTIONS: two offices, a large map and the words beside it; the second one is mirrored. The position fix is js/sections.js. */
 #directions { padding: var(--sec-s) 0; }
+@media screen {
+    #directions { padding-bottom: calc(var(--sec-s) + var(--passage)); background: linear-gradient(180deg, var(--sunset)) 0 100% / 100% var(--passage) no-repeat var(--bg-alt); }
+}
 .directions { display: grid; gap: clamp(4rem, 8vw, 8rem); }
 .direction { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: clamp(2.5rem, 6vw, 6.5rem); align-items: center; }
 .direction:nth-child(even) { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
@@ -927,6 +989,8 @@ html[data-motion="off"] .contact-panel__addr a::after { transition: none; }
 
 .direction__map { position: relative; aspect-ratio: 4 / 3; max-height: 640px; width: 100%; overflow: hidden; border-radius: var(--r-lg); background: #E4EBED; }
 .direction__map iframe { position: absolute; inset: 0; display: block; width: 100%; height: 100%; border: 0; filter: saturate(.72); }
+.direction__map.is-idle { cursor: pointer; }
+.direction__map.is-idle iframe { pointer-events: none; }      /* js/sections.js: the page scrolls over it */
 .direction__coord { margin: .8rem 0 0; font-size: var(--t-meta); line-height: 1.5; color: var(--gray); }
 
 .direction__info h3 { margin: 0 0 .9rem; font-size: clamp(1.75rem, 3vw, 2.75rem); font-weight: 700; line-height: 1.2; letter-spacing: -.025em; color: var(--ink); }
@@ -942,10 +1006,9 @@ html[data-motion="off"] .contact-panel__addr a::after { transition: none; }
 .direction__route-btn { background: var(--teal-deep); color: #fff; }
 .direction__route-btn:hover { background: var(--ink); }
 
-/* the position fix: two hairlines run over a pale cover and cross where the pin is, a ring closes there, everything goes */
+/* the position fix: two hairlines run over the map and cross where the pin is, a ring closes there, everything goes */
 .direction__fix, .direction__fix > * { position: absolute; pointer-events: none; }
 .direction__fix { inset: 0; }
-.direction__cover { inset: 0; background: #E4EBED; }
 .direction__lat { left: 0; right: 0; top: 50%; height: 1px; background: var(--teal); }
 .direction__lon { top: 0; bottom: 0; left: 50%; width: 1px; background: var(--teal); }
 .direction__ring { top: 50%; left: 50%; width: 56px; height: 56px; margin: -27.5px 0 0 -27.5px; fill: none; stroke: var(--teal); stroke-width: 1.5; }
@@ -969,7 +1032,8 @@ html[data-motion="off"] .contact-panel__addr a::after { transition: none; }
 /* Footer: the ship sails away into the sunset (js/sections.js), the words stand on the dark water */
 .footer { position: relative; display: flex; align-items: flex-end; min-height: max(112svh, 58rem); padding: 60svh 0 clamp(1.5rem, 3.4svh, 2.5rem); overflow: hidden; background: #071D22; color: var(--on-dark); font-size: var(--t-meta); line-height: 1.6; }
 .footer .sea-still { object-position: 54% 39%; }
-.footer .sea-box::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgb(4 22 30 / .88) 0, rgb(4 22 30 / .76) 32%, rgb(4 22 30 / .52) 45%, rgb(4 22 30 / 0) 57%); }
+.footer .sea-box::after { content: ''; position: absolute; inset: 0; background: var(--rim), linear-gradient(0deg, rgb(4 22 30 / .88) 0, rgb(4 22 30 / .76) 32%, rgb(4 22 30 / .52) 45%, rgb(4 22 30 / 0) 57%); }
+.footer { --rim: linear-gradient(180deg, rgb(204 134 120) 0, rgb(204 134 120 / .62) 7svh, rgb(204 134 120 / .2) 15svh, rgb(204 134 120 / 0) 22svh); }      /* the colour in which the page above ends */
 .footer .container { position: relative; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 3.4fr); gap: 2.5rem clamp(2rem, 5vw, 6rem); }
 .footer__logo { display: flex; gap: 1rem; margin-bottom: 1.4rem; }
 .footer__logo img { width: 56px; height: 56px; }
@@ -1001,7 +1065,7 @@ body.lang-en :is(.footer__ko, .footer__aliases) { display: none; }
     .footer { min-height: 100svh; padding-top: 48svh; }
     .footer .sea-box { bottom: auto; height: 100svh; }
     .footer .sea-still { object-position: 50% 26%; }
-    .footer .sea-box::after { background: linear-gradient(0deg, #071D22 0, rgb(4 22 30 / .84) 34%, rgb(4 22 30 / .66) 50%, rgb(4 22 30 / 0) 62%); }
+    .footer .sea-box::after { background: var(--rim), linear-gradient(0deg, #071D22 0, rgb(4 22 30 / .84) 34%, rgb(4 22 30 / .66) 50%, rgb(4 22 30 / 0) 62%); }
 }
 @media (max-width: 640px) {
     .footer__top { flex-direction: column; align-items: flex-start; gap: 1.1rem; }
