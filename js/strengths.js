@@ -33,19 +33,27 @@ CompanyMotion.section('why', (section, tools) => {
     const LOW = 148;                                            // px: the picture above the words may become this low in a small window
     const dissolve = q => (q < 0.5 ? 2 * q * q : 1 - 2 * (1 - q) * (1 - q));      // cubic-bezier(.45, 0, .55, 1)
 
-    let undoStage = null, seas = [], index = null, links = [], spots = [];
+    let undoStage = null, seas = [], index = null, names = [];
     let at = 0;                                                 // the strength that is shown, or on its way
     let time = 0;                                               // since it was its turn
     let called = false;                                         // by the reader
     let pile = [];                                              // seas from the lowest to the highest; the one of this strength comes up, what lies above it goes
-    let size = '';
+    let size = '', air = 0;                                     // px free above and below the frame together
+    let held = null;                                            // where the reader has the frame before him, if he has
     const top = element => element.getBoundingClientRect().top;
     const header = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 0;
 
     /* ---------- pictures ---------- */
     const ready = cards.map(() => false);                       // loaded and decoded, or not to be had
     function prepare(n) {
-        Promise.allSettled([ships[n].picture.decode(), seas[n].picture.decode()]).then(() => { ready[n] = true; });
+        if (ready[n]) return;
+        const { picture } = seas[n];
+        Promise.allSettled([ships[n].picture.decode(), picture.decode()]).then(() => {
+            if (ready[n] || seas[n]?.picture !== picture || !undoStage) return;
+            ready[n] = true;
+            const box = track.getBoundingClientRect();
+            if (n === at && (box.top > innerHeight || box.bottom < 0)) settle(n);      // not on the screen yet: she is there when it comes
+        });
     }
     const after = (n, by = 1) => (n + by + cards.length) % cards.length;
     function turn(n, byReader = false) {
@@ -54,9 +62,9 @@ CompanyMotion.section('why', (section, tools) => {
         called = byReader;
         [n, after(n), after(n, -1)].forEach(prepare);
         words.forEach((one, i) => one.classList.toggle('is-on', i === n));
-        links.forEach((link, i) => {
-            link.classList.toggle('is-on', i === n);
-            if (i === n) link.setAttribute('aria-current', 'true'); else link.removeAttribute('aria-current');
+        names.forEach((name, i) => {
+            name.classList.toggle('is-on', i === n);
+            if (i === n) name.setAttribute('aria-current', 'true'); else name.removeAttribute('aria-current');
         });
     }
     function pass(dt) {
@@ -93,7 +101,7 @@ CompanyMotion.section('why', (section, tools) => {
         ships.forEach((ship, n) => put(ship, ship.q, n === at));
         frame.classList.toggle('is-filled', seas[pile[0]].q === 1);
     }
-    // All at once, without the slow changes: when the frame is built.
+    // All at once, without the slow changes: while nobody sees the frame.
     let calmDown = 0;
     function settle(n) {
         track.classList.add('is-fresh');
@@ -111,11 +119,11 @@ CompanyMotion.section('why', (section, tools) => {
     /* ---------- one after the other ---------- */
     const round = () => (called ? LONGER : ROUND);
     function fill(dt) {                                         // the line above the name: how much of its time has gone
-        links.forEach((link, i) => {
+        names.forEach((name, i) => {
             const due = i === at ? tools.clamp(time / (round() - 0.5)) : 0;
-            link.line = dt ? link.line + (due - link.line) * (1 - Math.exp(-dt / 0.2)) : due;
-            const done = link.line.toFixed(3);
-            if (link.done !== done) { link.done = done; link.style.setProperty('--done', done); }
+            name.line = dt ? name.line + (due - name.line) * (1 - Math.exp(-dt / 0.2)) : due;
+            const done = name.line.toFixed(3);
+            if (name.done !== done) { name.done = done; name.style.setProperty('--done', done); }
         });
     }
     function isSeen(box) {
@@ -123,23 +131,20 @@ CompanyMotion.section('why', (section, tools) => {
         return shown > SEEN * Math.min(box.height, innerHeight - nav);
     }
     function follow(dt, box) {
-        if (ready[at] && isSeen(box)) time += dt;
-        if (time >= round() && ships[at].q === 1 && ready[after(at)]) turn(after(at));
+        const seen = isSeen(box);
+        held = seen ? { top: box.top, withHeading: headingShows() } : null;
+        if (ready[at] && seen) time += dt;
+        if (time >= round() && ships[at].q === 1) {             // one whose picture has not come yet is left out this time
+            const next = [1, 2, 3].map(by => after(at, by)).find(n => ready[n]);
+            if (next !== undefined) turn(next);
+        }
         pass(called ? dt * HASTE : dt);
         paint();
         fill(dt);
     }
 
     /* ---------- the reader calls one ---------- */
-    function choose(event) {
-        const link = event.target.closest('a');
-        if (!link || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-        event.preventDefault();                                 // the frame is there already: only the picture changes
-        history.replaceState(history.state, '', link.hash);
-        turn(links.indexOf(link), true);
-    }
-    const named = () => spots.findIndex(spot => `#${spot.id}` === location.hash);
-    function arrive() { const n = named(); if (n >= 0) turn(n, true); }      // a link to one of them from elsewhere
+    function choose({ target }) { const n = names.indexOf(target.closest('button')); if (n >= 0) turn(n, true); }
     let finger = null;
     function touch({ touches }) { finger = touches.length === 1 ? { x: touches[0].clientX, y: touches[0].clientY } : null; }
     function swipe({ changedTouches: [end] }) {
@@ -168,15 +173,14 @@ CompanyMotion.section('why', (section, tools) => {
         const over = stage.offsetHeight + AIR - room;
         if (over > 0 && picture - over >= LOW) track.style.setProperty('--picture', `${Math.floor(picture - over)}px`);
         size = sizeNow();
-        const air = room - stage.offsetHeight;
-        spots.forEach(spot => { spot.style.scrollMarginTop = `${Math.round(Math.max(air, 0) / 2) - 16}px`; });      // a link leads to the frame in the middle of the window
+        air = room - stage.offsetHeight;
         return air >= AIR;
     }
     // The row of names: the headings, without what is the same in all of them or stands in brackets.
     function label() {
-        links.forEach((link, i) => {
-            const name = link.firstElementChild;
-            name.textContent = name.dataset.name = words[i].querySelector('h3').textContent.trim().replace(/\s*(\(.*\)|Management)$/, '');
+        names.forEach((name, i) => {
+            const text = name.firstElementChild;
+            text.textContent = text.dataset.name = words[i].querySelector('h3').textContent.trim().replace(/\s*(\(.*\)|Management)$/, '');
         });
         index.setAttribute('aria-label', section.querySelector('h2').textContent.trim());
     }
@@ -190,39 +194,28 @@ CompanyMotion.section('why', (section, tools) => {
             return { picture, q: 0 };
         });
         frame.prepend(...seas.map(sea => sea.picture));
-        // links to a strength lead to the frame instead of to the card, which lies in it
-        spots = cards.map(card => {
-            const spot = document.createElement('span');
-            spot.className = 'why__spot';
-            spot.id = card.id;
-            card.removeAttribute('id');
-            return spot;
-        });
-        track.append(...spots);
-        index = document.createElement('nav');
+        index = document.createElement('div');
         index.className = 'why__index';
-        links = spots.map(spot => {
-            const link = document.createElement('a');
-            link.href = `#${spot.id}`;
-            link.append(document.createElement('span'));
-            return link;
+        index.setAttribute('role', 'group');
+        names = cards.map(() => {
+            const name = document.createElement('button');
+            name.type = 'button';
+            name.append(document.createElement('span'));
+            return name;
         });
-        index.append(...links);
+        index.append(...names);
         label();
         stage.append(index);
         const fits = measure();
-        const asked = named();
-        settle(asked < 0 ? n : asked);
-        called = asked >= 0;
+        settle(n);
         const listening = new AbortController(), { signal } = listening;
         index.addEventListener('click', choose, { signal });
         frame.addEventListener('touchstart', touch, { signal, passive: true });
         frame.addEventListener('touchend', swipe, { signal, passive: true });
-        addEventListener('hashchange', arrive, { signal });
         const sizes = new ResizeObserver(sized);
         sizes.observe(stage);
         const stop = tools.scene(track, {
-            leave() { time = 0; called = false; },              // whoever comes back has all the time again
+            leave() { time = 0; called = false; held = null; },  // whoever comes back has all the time again
             frame({ dt, box }) { follow(dt, box); },
             rest() { settle(at); },
         });
@@ -233,14 +226,14 @@ CompanyMotion.section('why', (section, tools) => {
             listening.abort();
             seas.forEach(sea => sea.picture.remove());
             index.remove();
-            spots.forEach((spot, i) => { spot.remove(); cards[i].id = spot.id; });
             ships.forEach(ship => { ship.shown = undefined; ship.picture.style.removeProperty('opacity'); ship.picture.style.removeProperty('visibility'); });
             words.forEach(one => one.classList.remove('is-on'));
             track.classList.remove('is-in-turn', 'is-fresh');
             frame.classList.remove('is-filled');
             track.style.removeProperty('--picture');
             ready.fill(false);
-            links = [];
+            names = [];
+            held = null;
             undoStage = null;
         };
         if (!fits) undoStage();
@@ -258,8 +251,10 @@ CompanyMotion.section('why', (section, tools) => {
         requestAnimationFrame(move);
     }
     const heading = section.querySelector('.section__head');
+    const headingShows = () => heading.getBoundingClientRect().bottom > header();
     function where() {
-        if (heading.getBoundingClientRect().bottom > header()) return null;      // the heading or something further up: nothing moves there
+        if (held) return held.withHeading ? null : at;          // as it was before the window changed
+        if (headingShows()) return null;                        // the heading or something further up: nothing moves there
         if (track.getBoundingClientRect().bottom < innerHeight * 0.4) return 'above';
         return undoStage ? at : Math.max(0, cards.findLastIndex(card => top(card) < innerHeight * 0.5));
     }
@@ -269,11 +264,17 @@ CompanyMotion.section('why', (section, tools) => {
         keep(() => {
             if (spot === null) return 0;
             if (spot === 'above') return next ? top(next) - before : 0;
-            if (undoStage) return top(spots[0]) - header() - 16 - parseFloat(spots[0].style.scrollMarginTop);
+            if (undoStage) return top(stage) - header() - Math.max(air, 0) / 2;
             return top(cards[spot]) - header() - 24;
         });
     }
-    function sized() { if (undoStage && sizeNow() !== size && !measure()) change(); }
+    function sized() {
+        if (!undoStage || sizeNow() === size) return;
+        if (!measure()) return change();
+        if (!held) return;
+        const place = Math.min(held.top, header() + air);       // where he had it, and the names still in the window
+        keep(() => top(stage) - place);
+    }
     function arrange() { if (wanted() === Boolean(undoStage)) sized(); else change(); }
 
     if (wanted()) build();                                      // nothing is measured before: the page must not move when it is rendered anew

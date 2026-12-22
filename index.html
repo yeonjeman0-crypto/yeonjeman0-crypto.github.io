@@ -108,6 +108,15 @@
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
     <script>
+        // 접속과 새로고침은 항상 첫 화면: 주소의 구역 표시(#)와 브라우저가 기억한 자리는 쓰지 않음.
+        // 예외: 방침 제출용 주소(README 「회사 방침」)와 사이트 안의 링크(404.html)
+        (function () {
+            var nav = performance.getEntriesByType('navigation')[0];
+            var leads = /^#(policy|shqe|drug|ethics)$/.test(location.hash) || document.referrer.indexOf(location.origin + '/') === 0;
+            if (nav && nav.type !== 'navigate') leads = false;
+            if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+            if (location.hash && !leads) history.replaceState(null, '', location.pathname + location.search);
+        })();
         // 모션 켜짐·꺼짐: 방문자가 정지 버튼으로 고른 값, 기본은 켜짐
         (function () {
             var v = null;

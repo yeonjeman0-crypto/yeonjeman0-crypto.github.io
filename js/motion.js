@@ -206,7 +206,7 @@
         ready = true;
         if (!started) start();
         if (still()) return come();
-        if (location.hash) come();                          // the page opens further down: nobody sees the first screen
+        if (location.hash || scrollY > innerHeight) come(); // the page opens further down: nobody sees the first screen
         const line = createTimeline({ onComplete: self => { jobs.delete(self); come(); } });
         line.set('.hero__eyebrow, .hero__title > span, .hero__lead, .hero__cta, .hero__dock > a', { opacity: 0 }, 0)
             .add('.hero__eyebrow, .hero__title > span', { ...COME, delay: stagger(90) }, 240)

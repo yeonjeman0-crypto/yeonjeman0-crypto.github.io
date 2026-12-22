@@ -162,18 +162,24 @@ function goToHeight(y, isReturn) {
     passTo(() => window.scrollTo({ top: y, behavior: 'instant' }), y - window.scrollY, isReturn);
     return true;
 }
-// 뒤로·앞으로: 떠난 자리로 복귀. 자리는 스크롤이 끝날 때마다 방문 기록에 저장
+// 뒤로·앞으로: 떠난 자리로 복귀. 자리는 스크롤이 끝날 때마다 방문 기록에 저장: 구역과 그 안의 거리 (그 사이 방침을 펼치면 페이지 길이가 달라짐).
+// 이때 주소의 구역 표시(#)도 지움: 다음 접속이 첫 화면에서 시작
 function setupHistory() {
     let late = 0;
-    const mine = () => history.scrollRestoration === 'manual';      // 해시로 들어온 화면은 브라우저가 직접 복귀
-    const mark = () => { if (mine() && !wish?.isReturn) history.replaceState({ y: window.scrollY }, ''); };
+    const mark = () => {
+        if (wish?.isReturn) return;
+        const here = [...document.querySelectorAll('section[id], footer')].filter(el => el.getBoundingClientRect().top <= window.innerHeight * 0.4).pop();
+        history.replaceState({ id: here?.id, y: window.scrollY - (here ? here.getBoundingClientRect().top + window.scrollY : 0) }, '', location.pathname + location.search);
+    };
     mark();
     if ('onscrollend' in window) window.addEventListener('scrollend', mark);
     else window.addEventListener('scroll', () => { clearTimeout(late); late = setTimeout(mark, 150); }, { passive: true });
     window.addEventListener('popstate', e => {
-        const y = e.state?.y;
         clearTimeout(late);
-        if (!mine() || typeof y !== 'number' || goToHeight(y, true)) return;
+        if (typeof e.state?.y !== 'number') return;
+        const here = e.state.id && document.getElementById(e.state.id);
+        const y = e.state.y + (here ? here.getBoundingClientRect().top + window.scrollY : 0);
+        if (goToHeight(y, true)) return;
         closeNav();
         window.scrollTo(0, y);
     });
@@ -610,7 +616,7 @@ function setupPolicyPrint() {
 }
 
 // 방침 전문은 접어 두고 제목을 누르면 펼침. 인쇄 때와 스크립트가 없을 때는 전문이 그대로 보임 (css/sections.css policy)
-function setupPolicyFold() {
+function setupPolicyFold(entryHash) {
     const docs = [...document.querySelectorAll('#policy .pol-doc')].map(doc => {
         const text = doc.querySelector('.pol-doc__body'), title = doc.querySelector('.pol-doc__title');
         text.id = `${doc.id}-text`;
@@ -646,7 +652,7 @@ function setupPolicyFold() {
         // 제목 줄 전체가 단추 (글자를 끌어 고르는 동안은 제외)
         doc.addEventListener('click', e => {
             if (text.contains(e.target) || !upper.contains(e.target) && String(window.getSelection())) return;
-            if (text.hasAttribute('hidden')) unfold(); else fold(false);
+            if (text.hasAttribute('hidden')) unfold(); else if (e.target.closest('.pol-doc__head')) fold(false);
         });
         lower.addEventListener('click', () => {
             fold(false);
@@ -658,9 +664,9 @@ function setupPolicyFold() {
         return { doc, fold };
     });
     // 방침 주소(#shqe, #drug, #ethics)로 들어오면 그 방침은 펼친 상태
-    const asked = () => docs.find(({ doc }) => `#${doc.id}` === location.hash)?.fold(true);
-    asked();
-    window.addEventListener('hashchange', asked);
+    const ask = hash => docs.find(({ doc }) => `#${doc.id}` === hash)?.fold(true);
+    ask(entryHash);
+    window.addEventListener('hashchange', e => ask(new URL(e.newURL).hash));
 }
 
 function setupMailpick() {
@@ -933,12 +939,9 @@ function setupReveal() {
 }
 
 async function init() {
-    // 해시 없이 들어오면 최상단 고정(브라우저 스크롤 복원 차단), 해시가 있으면 그 섹션으로 보냄
+    // 접속은 항상 첫 화면. 해시가 남아 있으면 사이트 안의 링크로 온 경우 (index.html 첫 스크립트)
     const entryHash = location.hash;
-    if (!entryHash) {
-        if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-        window.scrollTo(0, 0);
-    }
+    if (!entryHash) window.scrollTo(0, 0);
 
     setupLoading();
     setupScrollProgress();
@@ -975,7 +978,7 @@ async function init() {
 
     setLanguage(state.lang);
     setupPolicyPrint();
-    setupPolicyFold();
+    setupPolicyFold(entryHash);
     setupMailpick();
     window.Voyage?.start();
     setupReveal();

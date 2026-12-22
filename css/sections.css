@@ -294,8 +294,7 @@ button.vessel-ship__name:hover { color: var(--teal-deep); text-decoration-color:
 .why__evi:empty { display: none; }
 
 @media screen {
-    .why.is-in-turn { position: relative; }
-    .is-in-turn .why__frame { position: relative; display: grid; align-content: end; gap: 0; height: min(var(--card), 100svh - var(--nav-h) - 96px); overflow: hidden; isolation: isolate; border-radius: var(--r-lg); background: var(--sea-deep); color: var(--on-dark); touch-action: pan-y pinch-zoom; }      /* a swipe to the side is for the strengths */
+    .is-in-turn .why__frame { position: relative; display: grid; align-content: end; gap: 0; height: min(var(--card), 100svh - var(--nav-h) - 96px); overflow: hidden; isolation: isolate; border-radius: var(--r-lg); background: var(--sea-deep); color: var(--on-dark); }
     .is-in-turn .why__frame.is-filled { background: none; }      /* else its colour shows as a thin line at the round corners */
     .is-in-turn .why__item { display: contents; }
     .is-in-turn .why__item::before { content: none; }
@@ -309,14 +308,14 @@ button.vessel-ship__name:hover { color: var(--teal-deep); text-decoration-color:
 
     /* the names: the line above the one that is shown fills until the next comes */
     .why__index { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: clamp(.75rem, 2.3svh, 1.25rem); color: var(--ink); }
-    .why__index a { position: relative; display: flex; align-items: center; min-height: 48px; border-top: 1px solid var(--line); font-size: var(--t-body); font-weight: 500; line-height: 1.3; }
-    .why__index a::before { content: ''; position: absolute; top: -2px; left: 0; width: 100%; height: 3px; background: currentColor; transform: scaleX(var(--done, 0)); transform-origin: 0 50%; }
-    .why__index a.is-on { font-weight: 700; }
+    .why__index button { position: relative; display: flex; align-items: center; min-height: 48px; padding: 0; border: 0; border-top: 1px solid var(--line); background: none; font-size: var(--t-body); font-weight: 500; line-height: 1.3; text-align: left; color: inherit; }
+    .why__index button::before { content: ''; position: absolute; top: -2px; left: 0; width: 100%; height: 3px; background: currentColor; transform: scaleX(var(--done, 0)); transform-origin: 0 50%; }
+    .why__index button.is-on { font-weight: 700; }
     .why__index span::after { content: attr(data-name); display: block; height: 0; overflow: hidden; font-weight: 700; visibility: hidden; }      /* room for the bold name: the row does not move */
-    .why__index a:is(:hover, :focus-visible) span { text-decoration: underline; text-underline-offset: .3em; }
-    .why__index a:focus-visible { outline: none; }
-    .why__index a:focus-visible span { outline: 2px solid var(--teal); outline-offset: 6px; border-radius: 4px; }
-    .why__spot { position: absolute; left: 0; top: 0; width: 1px; height: 1px; pointer-events: none; }
+    .why__index button:focus-visible span { text-decoration: underline; text-underline-offset: .3em; }
+    .why__index button:focus-visible { outline: none; }
+    @media (hover: hover) and (pointer: fine) { .why__index button:hover span { text-decoration: underline; text-underline-offset: .3em; } }
+    .why__index button:focus-visible span { outline: 2px solid var(--teal); outline-offset: 6px; border-radius: 4px; }
 }
 
 /* upright screens: the picture above, the words below it on the dark water */
@@ -331,13 +330,13 @@ button.vessel-ship__name:hover { color: var(--teal-deep); text-decoration-color:
 }
 @media screen and (max-width: 640px) {
     .why__index { grid-template-columns: repeat(4, auto); }
-    .why__index a { font-size: var(--t-meta); }
+    .why__index button { font-size: var(--t-meta); }
 }
 
 @media print {
     .why__frame { display: block; }
     .why .why__item { display: block; min-height: 0; margin: 0 0 1.25rem; overflow: visible; background: none; color: var(--ink); break-inside: avoid; }
-    .why__pic, .why__sea, .why__item::before, .why .why__frame::before, .why__index, .why__spot { display: none; }
+    .why__pic, .why__sea, .why__item::before, .why .why__frame::before, .why__index { display: none; }
     .why__words { padding: 0; }
     .why__words h3 { font-size: var(--t-title); }
     .why__words .why__evi { color: var(--gray); }
@@ -802,13 +801,12 @@ body.lang-en :is(.tl__year, .tl__tag span)::first-letter { text-transform: upper
 .pol-doc + .pol-doc { margin-top: clamp(.75rem, 1.2vw, 1.25rem); }
 .pol-doc__head { margin: 0 0 clamp(2.25rem, 4vw, 4rem); }
 /* folded (js/main.js): the title line stands where it stands in the open sheet, all of it is the button */
-.pol-doc.is-folded { padding-bottom: var(--edge); }
-.is-folded .pol-doc__head { margin: 0; }
 .pol-doc__fold { margin-top: 1.1rem; }
 .pol-doc__body .pol-doc__fold { margin-top: 2.5rem; }
 @media screen {
-    .pol-doc__head { cursor: pointer; }
-    .pol-doc.is-folded { cursor: pointer; }
+    .pol-doc.is-folded { padding-bottom: var(--edge); }
+    .is-folded .pol-doc__head { margin: 0; }
+    .pol-doc__head, .pol-doc.is-folded { cursor: pointer; }
     .pol-doc__body[hidden=""] { display: none; }
 }
 @media (hover: hover) and (pointer: fine) { .is-folded:hover .pol-doc__fold { border-color: var(--teal-deep); background: var(--teal-deep); color: #fff; } }

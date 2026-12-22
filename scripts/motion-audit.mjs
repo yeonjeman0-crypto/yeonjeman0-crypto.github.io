@@ -315,7 +315,7 @@ async function checkStrengthsInTurn() {
         if (picture.height < 140) return `the picture is only ${Math.round(picture.height)} px high`;
         const over = [...list.querySelectorAll('.why__words')].find(words => box(words).top < picture.bottom - 1 || box(words).bottom > box(list.querySelector('.why__frame')).bottom + 1);
         if (over) return `the words "${over.querySelector('h3').textContent.trim()}" lie on the picture or are cut off`;
-        const name = [...list.querySelectorAll('.why__index a')].find(link => link.scrollWidth > link.clientWidth + 1 || box(link).right > window.innerWidth || box(link).height < 44);
+        const name = [...list.querySelectorAll('.why__index button')].find(link => link.scrollWidth > link.clientWidth + 1 || box(link).right > window.innerWidth || box(link).height < 44);
         return name ? `the name "${name.textContent.trim()}" below the frame is cut off or too low to be tapped` : '';
       });
       if (fault) issues.push(`${viewport.width}x${viewport.height} ${lang} | ${fault}`);
@@ -333,6 +333,16 @@ async function checkStrengthsInTurn() {
       const light = node => { const style = getComputedStyle(node); return style.visibility === 'hidden' ? 0 : Number(style.opacity); };
       const items = [...list.querySelectorAll('.why__item')];
       const look = () => items.map(item => ({ name: item.querySelector('h3').textContent.trim(), words: light(item.querySelector('.why__words')), ship: light(item.querySelector('.why__pic')) }));
+      // the reader comes down to the frame: words and picture stand there already
+      const near = box(list).top + window.scrollY - window.innerHeight;
+      window.scrollTo({ top: near - window.innerHeight * 0.3, behavior: 'instant' });
+      const loaded = () => [...items[0].querySelectorAll('img')].every(picture => picture.complete && picture.naturalWidth);
+      for (let i = 0; i < 60 && !loaded(); i++) await wait(100);
+      await wait(600);
+      window.scrollTo({ top: near + window.innerHeight * 0.5, behavior: 'instant' });
+      await new Promise(requestAnimationFrame);
+      await new Promise(requestAnimationFrame);
+      const arrival = Math.min(look()[0].words, look()[0].ship);
       // the page goes on by as much as it is scrolled, wherever the frame is
       const held = [];
       for (let y = box(list).top + window.scrollY - window.innerHeight; y < box(list).bottom + window.scrollY; y += 90) {
@@ -356,15 +366,16 @@ async function checkStrengthsInTurn() {
         await wait(50);
       }
       // called by name, in quick succession: the last one counts, and the page stays where it is
-      const links = [...list.querySelectorAll('.why__index a')];
+      const links = [...list.querySelectorAll('.why__index button')];
       const place = window.scrollY;
       for (const n of [3, 1, 2]) { links[n].click(); await wait(500); }
       await wait(4500);
-      return { held, best, order, crowd, called: look().map(({ words, ship }) => Math.min(words, ship)), marked: links.findIndex(link => link.getAttribute('aria-current') === 'true'), moved: Math.abs(window.scrollY - place), names: items.map(item => item.querySelector('h3').textContent.trim()) };
+      return { arrival, held, best, order, crowd, called: look().map(({ words, ship }) => Math.min(words, ship)), marked: links.findIndex(link => link.getAttribute('aria-current') === 'true'), moved: Math.abs(window.scrollY - place), names: items.map(item => item.querySelector('h3').textContent.trim()) };
     });
     const at = `${viewport.width}px | `;
     if (!seen) issues.push(`${at}the frame of the strengths did not start`);
     else {
+      if (seen.arrival < 0.99) issues.push(`${at}the frame comes on the screen without its picture (opacity ${seen.arrival.toFixed(2)})`);
       if (seen.held.length) issues.push(`${at}the page is held at ${seen.held.slice(0, 5).join(', ')} px`);
       if (seen.names.length !== 4) issues.push(`${at}${seen.names.length} strengths instead of four`);
       for (const name of seen.names) if (!(seen.best[name] >= 0.99)) issues.push(`${at}"${name}" never shows fully with its picture (highest opacity ${(seen.best[name] ?? 0).toFixed(2)})`);
@@ -375,6 +386,95 @@ async function checkStrengthsInTurn() {
     }
     await page.close();
   }
+  // a thumb seldom goes straight up: the page follows all the same, and a stroke to the side brings the next strength
+  {
+    const page = await openPage({ width: 360, height: 614, touch: true });
+    await page.waitForTimeout(800);
+    await page.evaluate(() => { const box = document.querySelector('#why .why').getBoundingClientRect(); window.scrollTo({ top: box.top + window.scrollY - 90, behavior: 'instant' }); });
+    await page.waitForTimeout(500);
+    const cdp = await page.context().newCDPSession(page);
+    const stroke = async points => {
+      const send = (type, [x, y] = []) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: x === undefined ? [] : [{ x, y }] });
+      await send('touchStart', points[0]);
+      for (let i = 1; i < points.length; i++) for (let k = 1; k <= 10; k++) { await send('touchMove', points[i].map((to, axis) => points[i - 1][axis] + (to - points[i - 1][axis]) * k / 10)); await page.waitForTimeout(12); }
+      await send('touchEnd');
+      await page.waitForTimeout(500);
+    };
+    const state = () => page.evaluate(() => ({ y: window.scrollY, on: [...document.querySelectorAll('#why .why__index button')].findIndex(name => name.hasAttribute('aria-current')) }));
+    const before = await state();
+    await stroke([[280, 300], [120, 305]]);
+    const side = await state();
+    if (side.on !== (before.on + 1) % 4 || Math.abs(side.y - before.y) > 2) issues.push(`a stroke to the side leads from strength ${before.on + 1} to ${side.on + 1} and moves the page by ${Math.round(side.y - before.y)} px`);
+    await stroke([[200, 420], [214, 420], [214, 220]]);
+    const up = await state();
+    if (up.y - side.y < 80) issues.push(`a stroke up that starts to the side moves the page by ${Math.round(up.y - side.y)} px only`);
+    await page.close();
+  }
+  // another window while the reader looks at the frame: it stays before him, as a frame or as the card of the same strength
+  for (const [from, to] of [[{ width: 1440, height: 900 }, { width: 1200, height: 800 }], [{ width: 390, height: 844, touch: true }, { width: 844, height: 390 }], [{ width: 820, height: 1180, touch: true }, { width: 1180, height: 820 }], [{ width: 1440, height: 900 }, { width: 1440, height: 560 }]]) {
+    const page = await openPage(from);
+    await page.waitForTimeout(800);
+    await page.evaluate(() => { const box = document.querySelector('#why .why').getBoundingClientRect(); window.scrollTo({ top: box.top + window.scrollY - 100, behavior: 'instant' }); });
+    await page.waitForTimeout(600);
+    await page.locator('#why .why__index button').nth(1).click();
+    await page.waitForTimeout(600);
+    await page.setViewportSize({ width: to.width, height: to.height });
+    await page.waitForTimeout(900);
+    const top = await page.evaluate(() => {
+      const list = document.querySelector('#why .why'), inFrame = list.classList.contains('is-in-turn');
+      return (inFrame ? list : list.querySelectorAll('.why__item')[1]).getBoundingClientRect().top;
+    });
+    if (top < 0 || top > to.height * 0.4) issues.push(`${from.width}x${from.height} to ${to.width}x${to.height} | the second strength is at ${Math.round(top)} px afterwards`);
+    await page.close();
+  }
+  return issues;
+}
+
+// Whoever opens or reloads the page sees the first screen, whatever stands behind the # in the address, and moving about in the page leaves
+// nothing there. Only the addresses of the policies (README) and the page 404.html lead further down.
+async function checkEntry() {
+  const issues = [];
+  const page = await browser.newPage({ viewport: { width: 360, height: 614 }, isMobile: true, hasTouch: true });
+  const place = async () => {
+    await page.waitForFunction(() => document.body.classList.contains('is-ready'), null, { timeout: 8000 });
+    await page.waitForTimeout(700);
+    return page.evaluate(() => ({ y: Math.round(window.scrollY), hash: location.hash }));
+  };
+  for (const hash of ['', '#fleet', '#contact', '#:~:text=%ED%9A%8C%EC%82%AC%20%EB%B0%A9%EC%B9%A8']) {
+    await page.goto('about:blank');
+    await page.goto(TARGET + hash, { waitUntil: 'load' });
+    const { y, hash: left } = await place();
+    if (y > 1 || left) issues.push(`${hash || 'no hash'} | opens at ${y} px${left ? `, ${left} stays in the address` : ''}`);
+  }
+  for (const hash of ['#policy', '#shqe', '#drug', '#ethics']) {
+    await page.goto('about:blank');
+    await page.goto(TARGET + hash, { waitUntil: 'load' });
+    await place();
+    const found = await page.evaluate(id => ({ top: document.getElementById(id).getBoundingClientRect().top, open: id === 'policy' || document.getElementById(`${id}-text`).offsetHeight > 0 }), hash.slice(1));
+    if (Math.abs(found.top) > 160 || !found.open) issues.push(`${hash} | the policy is at ${Math.round(found.top)} px, ${found.open ? 'open' : 'folded'}`);
+  }
+  await page.reload({ waitUntil: 'load' });
+  if ((await place()).y > 1) issues.push('reload at a policy does not open the first screen');
+  // to a section by the menu: the address stays clean, back leads to the place left, reload to the first screen
+  await page.evaluate(() => document.querySelector('.nav__menu a[href="#directions"]').click());
+  await page.waitForTimeout(3500);
+  const left = await place();
+  await page.evaluate(() => document.querySelector('.nav__menu a[href="#policy"]').click());
+  await page.waitForTimeout(3500);
+  const there = await place();
+  if (left.y < 1000 || there.y < 1000 || left.hash || there.hash) issues.push(`the menu leads to ${left.y} and ${there.y} px and leaves "${left.hash}${there.hash}" in the address`);
+  await page.evaluate(() => document.getElementById('drug-upper').click());
+  await page.goBack();
+  await page.waitForTimeout(3500);
+  const back = await page.evaluate(() => document.getElementById('directions').getBoundingClientRect().top);
+  if (Math.abs(back) > 160) issues.push(`back, after a policy was opened | the section left is at ${Math.round(back)} px`);
+  await page.reload({ waitUntil: 'load' });
+  if ((await place()).y > 1) issues.push('reload further down does not open the first screen');
+  await page.goto(`${TARGET}404.html`, { waitUntil: 'load' });
+  await page.locator('a[href="/#careers"]').click();
+  await page.waitForLoadState('load');
+  if ((await place()).y < 1000) issues.push('the link of 404.html to #careers opens the first screen');
+  await page.close();
   return issues;
 }
 
@@ -628,6 +728,7 @@ async function checkTicker() {
 }
 
 const CHECKS = [
+  ['opens at the first screen', checkEntry],
   ['motion loaded', checkMotionLoaded],
   ['stop button clear of the first screen', checkHeroControls],
   ['motion switch', checkMotionSwitch],
