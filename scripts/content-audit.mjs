@@ -16,11 +16,11 @@ const expectedOwnersByVessel = new Map([
   ['SOO SHIN', 'SAMJOO MARITIME CO., LTD.'],
   ['YOUNG SHIN', 'SAMJOO MARITIME CO., LTD.'],
   ['G POSEIDON', 'GMT'],
+  ['BT TREVIA', 'DAEBO L&S'],
+  ['SJ ASIA', 'SAMJOO MARITIME CO., LTD.'],
   ['SJ BUSAN', 'SAMJOO MARINE CO., LTD.'],
   ['SJ COLOMBO', 'SAMJOO MARITIME CO., LTD.'],
-  ['SJ ASIA', 'SAMJOO MARITIME CO., LTD.'],
-  ['DAEBO GLADSTONE', 'DAEBO L&S'],
-  ['BT TREVIA', 'DAEBO L&S'],
+  ['SJ GLORY', 'SAMJOO MARINE CO., LTD.'],
 ]);
 
 const expectedOwners = [
@@ -128,11 +128,47 @@ await auditRequiredFiles();
 
 const datasets = await parseJsonFiles();
 if (datasets.fleet) auditFleet('data/fleet.json', datasets.fleet);
+if (datasets.fleet && datasets.company) {
+  const { total, bulk, pctc } = datasets.fleet.summary;
+  const page = await readFile(path.join(ROOT, 'index.html'), 'utf8');
+  for (const [, count] of page.matchAll(/(\d+)척 관리/g)) {
+    if (Number(count) !== total) issues.push(`index.html: "${count}척 관리" does not match the ${total} vessels of the register`);
+  }
+  const building = datasets.fleet.newbuildings?.length ?? 3;
+  const said = Object.fromEntries(Object.entries(datasets.company.description).map(([lang, text]) => [lang, text.replaceAll('\u00a0', ' ')]));
+  if (!said.ko.includes(`자동차운반선 ${pctc}척·벌크선 ${bulk}척`)) issues.push(`data/company.json: the first screen must name ${pctc} car carriers and ${bulk} bulk carriers (ko)`);
+  if (!said.en.includes(`${pctc} car carriers and ${bulk} bulk carriers`)) issues.push(`data/company.json: the first screen must name ${pctc} car carriers and ${bulk} bulk carriers (en)`);
+  if (!said.ko.includes(`신조 벌크선 ${building}척`) || !said.en.includes(`${building} bulk carrier newbuildings`)) issues.push(`data/company.json: the first screen must name ${building} newbuildings`);
+  const [vessels, mix] = datasets.company.kpi;
+  if (vessels.value !== String(total) || mix.value !== `${bulk}/${pctc}`) issues.push(`data/company.json: kpi must be ${total} and ${bulk}/${pctc}`);
+}
+
+// The Korean words written in the page are the ones of the dictionary: search engines, link previews and visitors without
+// JavaScript read them. The approved policy texts are left out: they are kept as they were issued.
+try {
+  const context = { window: {}, document: { documentElement: {}, querySelectorAll: () => [] } };
+  vm.runInNewContext(await readFile(path.join(ROOT, 'js/i18n.js'), 'utf8'), context, { filename: 'js/i18n.js' });
+  const { ko, en } = context.window.I18N;
+  for (const key of Object.keys(ko)) if (!(key in en)) issues.push(`js/i18n.js: "${key}" has no English words`);
+  for (const key of Object.keys(en)) if (!(key in ko)) issues.push(`js/i18n.js: "${key}" has no Korean words`);
+  const page = await readFile(path.join(ROOT, 'index.html'), 'utf8');
+  const plain = text => text.replace(/&nbsp;/g, '\u00a0').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+  for (const [, , key, text] of page.matchAll(/<(\w+)[^<>]*\sdata-i18n="([^"]+)"[^<>]*>([^<]*)<\/\1>/g)) {
+    if (key.startsWith('pol.')) continue;
+    if (!(key in ko)) issues.push(`index.html: "${key}" is not in the dictionary`);
+    else if (plain(text).trim() !== ko[key]) issues.push(`index.html: "${key}" says "${plain(text).trim().slice(0, 40)}", the dictionary "${ko[key].slice(0, 40)}"`);
+  }
+} catch (error) {
+  issues.push(`js/i18n.js: could not compare the words (${error.message})`);
+}
 
 try {
   const embeddedSource = await readFile(path.join(ROOT, 'js/data.js'), 'utf8');
   const context = { window: {} };
   vm.runInNewContext(embeddedSource, context, { filename: 'js/data.js' });
+  for (const [name, data] of Object.entries(context.window.SAMJOO_DATA ?? {})) {
+    if (name !== 'fleet' && datasets[name] && !sameData(datasets[name], data)) issues.push(`js/data.js: embedded ${name} data does not match data/${name}.json`);
+  }
   const embeddedFleet = context.window.SAMJOO_DATA?.fleet;
   auditFleet('js/data.js', embeddedFleet);
 

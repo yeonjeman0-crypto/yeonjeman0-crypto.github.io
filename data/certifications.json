@@ -2,34 +2,42 @@
   {
     "code": "DOC-DNV",
     "name": "DOC (DNV)",
-    "labelKo": "ISM Code 적합증서 — DNV 발행",
-    "labelEn": "Document of Compliance — issued by DNV",
+    "labelKo": "ISM Code 안전관리적합증서",
+    "labelEn": "ISM Code Document of Compliance",
     "icon": "file-shield",
     "category": "doc",
     "scope": {
-      "ko": "BULK CARRIER · VEHICLE CARRIER",
-      "en": "BULK CARRIER · VEHICLE CARRIER"
+      "ko": "OTHER CARGO SHIP",
+      "en": "OTHER CARGO SHIP"
     },
     "issuer": "DNV",
     "certNo": "",
     "issued": "",
-    "expires": ""
+    "expires": "",
+    "status": {
+      "ko": "도리코 보유 · 자동차운반선 선대",
+      "en": "Held by DORIKO · Car carrier fleet"
+    }
   },
   {
     "code": "DOC-KR",
     "name": "DOC (KR)",
-    "labelKo": "ISM Code 적합증서 — KR 발행",
-    "labelEn": "Document of Compliance — issued by KR",
+    "labelKo": "ISM Code 안전관리적합증서",
+    "labelEn": "ISM Code Document of Compliance",
     "icon": "file-shield",
     "category": "doc",
     "scope": {
-      "ko": "BULK CARRIER · VEHICLE CARRIER",
-      "en": "BULK CARRIER · VEHICLE CARRIER"
+      "ko": "BULK CARRIER",
+      "en": "BULK CARRIER"
     },
     "issuer": "KR",
     "certNo": "",
     "issued": "",
-    "expires": ""
+    "expires": "",
+    "status": {
+      "ko": "삼주에스엠 보유 · 벌크선 선대",
+      "en": "Held by SAMJOO SM · Bulk carrier fleet"
+    }
   },
   {
     "code": "ISO9001",
@@ -75,7 +83,7 @@
     "code": "ISO45001",
     "name": "ISO 45001:2018",
     "labelKo": "안전보건경영시스템",
-    "labelEn": "Occupational Health & Safety",
+    "labelEn": "Occupational Health & Safety Management System",
     "icon": "hard-hat",
     "category": "iso",
     "scope": {

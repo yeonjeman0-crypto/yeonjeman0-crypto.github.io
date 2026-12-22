@@ -1,116 +1,136 @@
 [
   {
-    "year": { "ko": "현재", "en": "PRESENT" },
-    "title": { "ko": "전 관리 선박 스타링크 설치 완료", "en": "Starlink Installation Completed Across the Managed Fleet" },
-    "desc": {
-      "ko": "선내 인터넷 이용을 위한 스타링크(Starlink)를 전 관리 선박에 설치 완료",
-      "en": "Completed installation of Starlink across all managed vessels to support onboard internet access"
-    },
-    "completed": true,
-    "highlight": true
-  },
-  {
     "year": "2027",
-    "title": { "ko": "신조 벌크선 3척 인도 예정", "en": "Delivery of Three New Bulk Carriers Planned" },
+    "title": { "ko": "신조 벌크선 3척 인도 예정", "en": "Three New Bulk Carriers to Be Delivered" },
     "desc": {
-      "ko": "SJ DUET, SJ EVER, SJ FORTUNE의 2027년 인도 예정. 현재 건조 감리 및 기술관리를 수행하며 선대 편입을 준비 중",
-      "en": "SJ DUET, SJ EVER and SJ FORTUNE are scheduled for delivery in 2027. Construction supervision and technical management are underway in preparation for fleet entry"
+      "ko": "SJ DUET · SJ EVER · SJ FORTUNE",
+      "en": "SJ DUET · SJ EVER · SJ FORTUNE"
     },
     "planned": true
   },
   {
-    "year": "2026.10",
-    "title": { "ko": "삼주에스엠 ISO 통합인증 취득", "en": "SAMJOO SM Obtains Integrated ISO Certification" },
+    "year": "2026.12",
+    "title": { "ko": "SJ GLORY 관리 개시", "en": "SJ GLORY under Management" },
     "desc": {
-      "ko": "삼주에스엠(주), 한국선급(KR) 인증 취득(2026.10.26) — 선박관리 및 안전관리 서비스",
-      "en": "SAMJOO SM CO., LTD. obtained the following certifications from Korean Register (KR) on October 26, 2026, for ship management and safety management services."
+      "ko": "180,120 DWT Capesize 벌크선",
+      "en": "180,120 DWT Capesize bulk carrier"
+    }
+  },
+  {
+    "year": "2026.10",
+    "title": { "ko": "삼주에스엠 ISO 통합인증 취득", "en": "Integrated ISO Certification for SAMJOO SM" },
+    "desc": {
+      "ko": "한국선급(KR), 2026.10.26",
+      "en": "Korean Register (KR), October 26, 2026"
     },
     "standards": [
       { "code": "ISO 9001", "name": { "ko": "품질경영", "en": "Quality management" } },
       { "code": "ISO 14001", "name": { "ko": "환경경영", "en": "Environmental management" } },
       { "code": "ISO 45001", "name": { "ko": "안전보건경영", "en": "Occupational health and safety management" } }
-    ],
-    "completed": true
+    ]
+  },
+  {
+    "year": "2026.08",
+    "title": { "ko": "전 관리 선박 스타링크 설치 완료", "en": "Starlink Installed on All Managed Vessels" },
+    "desc": {
+      "ko": "선내 인터넷, 2026.08 기준",
+      "en": "Internet on board, as of August 2026"
+    }
   },
   {
     "year": "2026.04.15",
-    "title": { "ko": "통합경영시스템 회사 방침 개정·시행", "en": "Revised Integrated Management Policies Implemented" },
+    "title": { "ko": "회사 방침 개정·시행", "en": "Revised Corporate Policies" },
     "desc": {
-      "ko": "주 매뉴얼 MM-00 Rev. 1.2에 따른 안전·보건·품질·환경보호, 마약·알코올 통제 및 윤리경영 방침 개정·시행",
-      "en": "Implemented revised safety, health, quality and environmental protection, drug and alcohol control, and ethical management policies under Main Manual MM-00 Rev. 1.2"
+      "ko": "안전·보건·품질·환경, 마약·알코올, 윤리경영(MM-00)",
+      "en": "Safety, health, quality and environment, drug and alcohol, ethics (MM-00)"
     }
   },
   {
     "year": "2026.04",
-    "title": { "ko": "SAMJOO MARITIME 자회사 편입", "en": "Incorporated as Subsidiary of SAMJOO MARITIME" },
+    "title": { "ko": "SAMJOO MARITIME 자회사 편입", "en": "Subsidiaries of SAMJOO MARITIME" },
     "desc": {
-      "ko": "2026년 4월 15일부로 SAMJOO SM CO., LTD. 및 DORIKO LIMITED가 SAMJOO MARITIME의 자회사로 편입",
-      "en": "Effective April 15, 2026, SAMJOO SM CO., LTD. and DORIKO LIMITED incorporated as subsidiaries of SAMJOO MARITIME"
-    },
-    "highlight": true
+      "ko": "SAMJOO SM CO., LTD. · DORIKO LIMITED, 2026.04.15",
+      "en": "SAMJOO SM CO., LTD. · DORIKO LIMITED, April 15, 2026"
+    }
+  },
+  {
+    "year": "2024",
+    "title": { "ko": "벌크선 2척 관리 개시", "en": "Two Bulk Carriers under Management" },
+    "desc": {
+      "ko": "중고선 인수",
+      "en": "Second-hand vessels taken over"
+    }
   },
   {
     "year": "2023-2024",
-    "title": { "ko": "ESG 경영 체계 완성", "en": "ESG Management Framework Established" },
+    "title": { "ko": "ESG 관리 체계 수립", "en": "ESG Management Framework" },
     "desc": {
-      "ko": "ESG 프레임워크 구축 완료, PSC 검사 맞춤형 프로그램 개발, 선종별 특화 안전교육 시행",
-      "en": "Completed ESG framework, developed PSC tailored programs, implemented vessel-specific safety training"
+      "ko": "PSC 대비 프로그램, 선종별 안전교육",
+      "en": "PSC preparation programs, safety training by ship type"
+    }
+  },
+  {
+    "year": "2022.09",
+    "title": { "ko": "삼주에스엠 설립", "en": "SAMJOO SM CO., LTD. Founded" },
+    "desc": {
+      "ko": "2022.09.08",
+      "en": "September 8, 2022"
     }
   },
   {
     "year": "2020-2021",
-    "title": { "ko": "혁신 기술 도입 및 사업 확장", "en": "Technology Innovation & Business Expansion" },
+    "title": { "ko": "자동차운반선 5척 관리 개시", "en": "Five Car Carriers under Management" },
     "desc": {
-      "ko": "로봇 선체 청소 시스템(HULLWIPER) 도입, 중고 벌크선 및 PCTC 관리 서비스 확대",
-      "en": "Introduced HULLWIPER robotic hull cleaning system, expanded second-hand bulker and PCTC management services"
+      "ko": "중고선 인수(2021), 로봇 선체 청소 HullWiper 도입(2020)",
+      "en": "Second-hand vessels taken over (2021), HullWiper robotic hull cleaning (2020)"
     }
   },
   {
     "year": "2015",
-    "title": { "ko": "자체 선박관리 소프트웨어 개발", "en": "Proprietary Ship Management Software Developed" },
+    "title": { "ko": "선박관리 소프트웨어 개발", "en": "Ship Management Software Developed" },
     "desc": {
-      "ko": "독자적 선박관리 소프트웨어 'VAS' 개발 및 시스템화 완료",
-      "en": "Completed development and systematization of proprietary ship management software 'VAS'"
+      "ko": "VAS",
+      "en": "VAS"
     }
   },
   {
     "year": "2009",
-    "title": { "ko": "대규모 신조선 프로젝트 수행", "en": "Large-scale Newbuilding Project" },
+    "title": { "ko": "케미컬 탱커 8척 신조선 감리", "en": "Eight Chemical Tanker Newbuildings Supervised" },
     "desc": {
-      "ko": "13,000 DWT급 케미컬 탱커 8척 신조 감리 및 인수 관리",
-      "en": "Supervised construction and delivery of eight 13,000 DWT chemical tankers"
+      "ko": "13,000 DWT급",
+      "en": "13,000 DWT class"
     }
   },
   {
-    "year": "2005-2008",
-    "title": { "ko": "선박 복구 및 운항 관리", "en": "Vessel Recovery Operations" },
+    "year": "2004-2008",
+    "title": { "ko": "화재·침수 자동차운반선 복원", "en": "Fire- and Flood-Damaged Car Carriers Restored" },
     "desc": {
-      "ko": "화재·침수 피해 선박의 성공적인 복구 및 운항 관리 수행",
-      "en": "Successfully restored and managed fire/flood damaged vessels"
+      "ko": "2004년·2007년 복원, 2008년까지 관리",
+      "en": "Restored in 2004 and 2007, managed until 2008"
     }
   },
   {
     "year": "2004",
-    "title": { "ko": "선박 개조 프로젝트", "en": "Vessel Conversion Projects" },
+    "title": { "ko": "벌크선의 시멘트 운반선 개조", "en": "Bulk Carrier Converted into a Cement Carrier" },
     "desc": {
-      "ko": "PCC 및 벌크선의 시멘트 운반선 특수 개조 작업 성공적 수행",
-      "en": "Successfully converted PCCs and bulkers into specialized cement carriers"
+      "ko": "11,880 DWT, 공압식 하역장치 탑재",
+      "en": "11,880 DWT, pneumatic discharging system fitted"
     }
   },
   {
     "year": "2002",
-    "title": { "ko": "전문 경력의 시작", "en": "Beginning of Expertise" },
+    "title": { "ko": "케미컬 탱커 신조선 감리", "en": "Chemical Tanker Newbuilding Supervised" },
     "desc": {
-      "ko": "케미컬 탱커 신조선 감독 프로젝트를 통한 선박관리 전문성 구축",
-      "en": "Established ship management expertise through chemical tanker newbuilding supervision"
+      "ko": "자동차운반선 내항선 개조 병행",
+      "en": "Car carrier converted for coastal service"
     }
   },
   {
-    "year": "2000",
-    "title": { "ko": "선박관리 전문 역량 구축", "en": "Foundation of Ship Management Expertise" },
+    "year": "2000.12",
+    "title": { "ko": "도리코 설립", "en": "DORIKO LIMITED Founded" },
     "desc": {
-      "ko": "선박관리 전문 기업으로 출범, 해운업계 전문 서비스 기반 구축",
-      "en": "Launched as a specialized ship management company"
+      "ko": "2000.12.29",
+      "en": "December 29, 2000"
     }
   }
 ]

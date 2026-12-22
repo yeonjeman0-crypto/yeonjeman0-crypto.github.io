@@ -15,13 +15,29 @@ const state = {
 // ============================================================
 // Language toggle
 // ============================================================
+// 페이지 길이가 달라져도 보고 있던 구역을 그 자리에 유지 — 바뀌기 전에 호출, 돌려받은 함수를 바뀐 뒤에 호출
+function holdPlace() {
+    const here = [...document.querySelectorAll('section[id], footer')].filter(el => el.getBoundingClientRect().top <= window.innerHeight * 0.4).pop();
+    const was = here?.getBoundingClientRect();
+    return () => {
+        if (!here) return;
+        const now = here.getBoundingClientRect();
+        const top = was.top > 0 ? was.top : was.top * now.height / was.height;
+        if (Math.abs(now.top - top) > 1) window.scrollTo({ top: window.scrollY + now.top - top, behavior: 'instant' });
+    };
+}
+
 function setLanguage(lang) {
+    const page = document.documentElement;
+    const back = holdPlace();                                       // 언어가 바뀌면 글 길이가 달라짐
+    page.style.overflowAnchor = 'none';
     state.lang = lang;
-    localStorage.setItem('samjoo-lang', lang);
+    try { localStorage.setItem('samjoo-lang', lang); } catch { /* storage blocked: the choice lasts for this visit */ }
     applyI18n(lang);
-    document.querySelector('.lang-current').textContent = lang.toUpperCase();
-    document.querySelector('.lang-other').textContent = lang === 'ko' ? 'EN' : 'KO';
     renderAllI18nDependent();
+    const keep = () => { if (document.body.classList.contains('is-ready')) back(); };
+    keep();
+    requestAnimationFrame(() => { keep(); page.style.overflowAnchor = ''; });
 }
 function toggleLang() {
     setLanguage(state.lang === 'ko' ? 'en' : 'ko');
@@ -91,51 +107,36 @@ function renderKPI() {
     const cards = [
         {
             value: n(f.dwtTotal),
-            label: ko ? '총 재화중량' : 'Total Deadweight',
+            label: ko ? '총 재화중량(DWT)' : 'Total Deadweight (DWT)',
             desc: ko
-                ? `벌크 ${n(f.dwtBulk)} · 자동차운반 ${n(f.dwtCar)}`
+                ? `벌크선 ${n(f.dwtBulk)} · 자동차운반선 ${n(f.dwtCar)}`
                 : `Bulk ${n(f.dwtBulk)} · PCC/PCTC ${n(f.dwtCar)}`,
         },
         {
             value: String(f.owners.length),
-            label: ko ? '선주사' : 'Principals',
-            desc: f.owners.map(([o, c]) => `${shortOwner(o)} ${c}`).join(' · '),
+            label: ko ? '선주사' : 'Shipowners',
+            desc: f.owners.map(([o, c]) => `<span class="nowrap">${shortOwner(o)} ${c}</span>`).join(' · '),
         },
         {
             value: String(f.classes.length),
-            label: ko ? '선급' : 'Class Societies',
+            label: ko ? '선급' : 'Classification Societies',
             desc: f.classes.map(([c, k]) => `${c} ${k}`).join(' · '),
         },
         {
             value: '3',
             label: ko ? '신조 벌크선' : 'Newbuildings',
-            desc: ko ? '2026년 인도 예정 · 건조 감리 수행' : 'Delivery 2026 · under supervision',
+            desc: ko ? '2027년 인도 예정 · 신조선 감리' : 'Delivery due in 2027 · Newbuilding supervision',
         },
     ];
 
-    grid.innerHTML = cards.map((k, i) => {
-        const plain = k.value.replace(/,/g, '');
-        const num = /^\d+$/.test(plain)
-            ? `<span data-count="${plain}">${k.value}</span>`
-            : k.value;
-        return `
+    // 값은 그대로 표시 — 카드가 배 옆에 고정된 채 카메라가 지나가는 화면이라 숫자가 도는 효과는 쓰지 않음
+    grid.innerHTML = cards.map(k => `
         <div class="kpi__card">
-            <span class="kpi__idx">${String(i + 1).padStart(2, '0')}</span>
-            <div class="kpi__num">${num}</div>
+            <div class="kpi__num">${k.value}</div>
             <div class="kpi__label">${k.label}</div>
             <div class="kpi__desc">${k.desc}</div>
-        </div>`;
-    }).join('');
-    observeCounts();
+        </div>`).join('');
 }
-
-// 서비스별 준거 기준 — 삽화 대신 실제 표준을 라벨로 (FIG 자리 대체)
-const SERVICE_STANDARDS = {
-    technical: ['CLASS', 'DRY DOCK', 'SPARES', 'PMS'],
-    crew: ['STCW', 'MLC', 'FLAG DOC'],
-    shqe: ['ISM', 'ISPS', 'ISO 9001', 'ISO 14001', 'ISO 45001'],
-    newbuilding: ['PLAN REVIEW', 'SEA TRIAL', 'WARRANTY'],
-};
 
 // 선박 명부 티커 — 실제 관리 선박 데이터로 채움
 function renderTicker() {
@@ -153,96 +154,71 @@ function renderCeoMessage() {
     const paragraphs = state.company.ceo.message[state.lang] || state.company.ceo.message.ko;
     const target = document.getElementById('ceoMessage');
     target.innerHTML = paragraphs.map(p => `<p>${p}</p>`).join('');
-    target.classList.add('expanded');
-    syncCeoToggle(true);
+    syncCeoToggle(target.classList.contains('expanded'));
 
     const stamp = document.getElementById('ceoStampFleet');
     if (stamp && state.fleet?.vessels) {
         const f = fleetFacts();
-        stamp.textContent = `${f.count} ${state.lang === 'ko' ? '척' : 'VESSELS'} · ${f.dwtTotal.toLocaleString('en-US')} DWT`;
+        stamp.textContent = `${f.count}${state.lang === 'ko' ? '척' : ' VESSELS'} · ${f.dwtTotal.toLocaleString('en-US')} DWT`;
     }
 }
 
 function renderFleet() {
     if (!state.fleet) return;
+    window.FleetStage?.render(state.fleet.vessels, state.lang);
     const s = state.fleet.summary;
     const ko = state.lang === 'ko';
-    // 선대 구성 도넛 (실데이터: 벌크 vs PCTC) — 둘레 r=52
-    const C = 2 * Math.PI * 52;
-    const pctcLen = (s.pctc / s.total) * C;
-    const bulkLen = (s.bulk / s.total) * C;
-    const bulkRot = -90 + (s.pctc / s.total) * 360; // pctc 다음부터 시작
-    const donut = `
-        <div class="fleet-donut" aria-label="${ko ? '선대 구성' : 'Fleet composition'}">
-            <div class="fleet-donut__chart">
-                <svg class="fleet-donut__svg" viewBox="0 0 140 140" role="img"
-                     aria-label="${ko ? '벌크선' : 'Bulk'} ${s.bulk}, ${ko ? '자동차운반선' : 'PCTC'} ${s.pctc}">
-                    <circle class="fleet-donut__track" cx="70" cy="70" r="52"></circle>
-                    <circle class="fleet-donut__seg fleet-donut__seg--pctc" cx="70" cy="70" r="52"
-                        style="--len:${pctcLen.toFixed(2)};--gap:${(C - pctcLen).toFixed(2)};--rot:-90deg"></circle>
-                    <circle class="fleet-donut__seg fleet-donut__seg--bulk" cx="70" cy="70" r="52"
-                        style="--len:${bulkLen.toFixed(2)};--gap:${(C - bulkLen).toFixed(2)};--rot:${bulkRot.toFixed(2)}deg"></circle>
-                </svg>
-                <div class="fleet-donut__center">
-                    <strong data-count="${s.total}">${s.total}</strong>
-                    <span>${ko ? '척' : 'vessels'}</span>
-                </div>
-            </div>
-            <ul class="fleet-donut__legend">
-                <li data-pillar="bulk"><span class="fleet-donut__dot"></span>${ko ? '벌크선' : 'Bulk'} <b>${s.bulk}</b><em>${s.ratioBulk}%</em></li>
-                <li data-pillar="pctc"><span class="fleet-donut__dot"></span>${ko ? '자동차운반선' : 'PCTC'} <b>${s.pctc}</b><em>${s.ratioPctc}%</em></li>
-            </ul>
-        </div>`;
-    document.getElementById('fleetSummary').innerHTML = donut + `
-        <div class="fleet__sum-cards">
-        <div class="fleet__sum-card">
-            <span class="fleet__sum-k">TOTAL</span>
-            <div><strong data-count="${s.total}">${s.total}</strong><span>${ko ? '총 관리 선박' : 'Total Vessels'}</span></div>
-        </div>
-        <div class="fleet__sum-card">
-            <span class="fleet__sum-k">BULK</span>
-            <div><strong data-count="${s.bulk}">${s.bulk}</strong><span>${ko ? '벌크선' : 'Bulk Carriers'} · ${s.ratioBulk}%</span></div>
-        </div>
-        <div class="fleet__sum-card">
-            <span class="fleet__sum-k">PCTC</span>
-            <div><strong data-count="${s.pctc}">${s.pctc}</strong><span>${ko ? '자동차운반선' : 'PCTCs'} · ${s.ratioPctc}%</span></div>
-        </div>
-        </div>
-    `;
-    observeDonut();
-    observeCounts();
+    document.querySelector('meta[name="description"]').content = window.I18N[state.lang]['meta.desc'].replace('{n}', s.total);
+    // 선대 구성: 숫자 셋과 막대 하나 (움직임은 js/sections.js)
+    document.getElementById('fleetSummary').innerHTML = `
+        <ul class="fleet-sum" aria-label="${ko ? '선대 구성' : 'Fleet composition'}">
+            <li><strong>${s.total}</strong><span>${ko ? '총 관리 선박' : 'Total Vessels'}</span></li>
+            <li class="fleet-sum__bulk"><strong>${s.bulk}</strong><span>${ko ? '벌크선' : 'Bulk Carriers'}&nbsp;<em>· ${s.ratioBulk}%</em></span></li>
+            <li class="fleet-sum__pctc"><strong>${s.pctc}</strong><span>${ko ? '자동차운반선' : 'Car Carriers'}&nbsp;<em>· ${s.ratioPctc}%</em></span></li>
+        </ul>
+        <div class="fleet-bar" style="grid-template-columns:${s.bulk}fr ${s.pctc}fr" aria-hidden="true"><i></i><i></i></div>`;
 
     const operatorByCat = { bulk: 'SAMJOO SM', pctc: 'DORIKO' };
     document.getElementById('fleetCats').innerHTML = state.fleet.categories.map(c => {
         const op = operatorByCat[c.id];
         return `
-        <div class="fleet__cat fleet__cat--${c.id}">
+        <article class="fleet__cat">
             <div class="fleet__cat-media">
-                <img src="images/${c.image}" alt="${L(c.name)}" loading="lazy">
-                ${op ? `<span class="fleet__cat-badge fleet__cat-badge--${c.id}">${op}</span>` : ''}
+                ${op ? `<span class="fleet__cat-op">${op}</span>` : ''}
+                <img src="images/${c.image}" alt="${L(c.imageAlt)}" loading="lazy" decoding="async">
             </div>
-            <div class="fleet__cat-body">
-                <h3>${L(c.name)}</h3>
-                <p>${L(c.description)}</p>
-                <ul>${L(c.features).map(f => `<li>${f}</li>`).join('')}</ul>
-            </div>
-        </div>`;
+            <h3>${L(c.name)}</h3>
+            <p>${L(c.description)}</p>
+            <ul>${L(c.features).map(f => `<li>${f}</li>`).join('')}</ul>
+        </article>`;
     }).join('');
 
     const flagCode = { PANAMA: 'pa', KOREA: 'kr', LIBERIA: 'lr', SINGAPORE: 'sg', MARSHALL: 'mh', 'MARSHALL ISLANDS': 'mh', HONGKONG: 'hk', 'HONG KONG': 'hk' };
     const flagImg = (f) => {
         const code = flagCode[f.toUpperCase()];
-        return code ? `<img src="https://flagcdn.com/24x18/${code}.png" srcset="https://flagcdn.com/48x36/${code}.png 2x" alt="${f}" class="flag-icon">` : '';
+        return code ? `<img src="https://flagcdn.com/24x18/${code}.png" srcset="https://flagcdn.com/48x36/${code}.png 2x" alt="" class="flag-icon">` : '';
     };
+    // 선박 정측면 그림: 가장 긴 배를 100 % 로 한 같은 축척 (전장은 js/fleet-ships.js). 그림이 없는 선박은 글자만 표시
+    const slugOf = v => v.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const lengthOf = v => window.FLEET_SHIPS?.[slugOf(v)]?.beam?.L || 0;
+    const longest = Math.max(...state.fleet.vessels.map(lengthOf)) || 1;
+    const onStage = new Set([...document.querySelectorAll('.fleet-stage__pick span')].map(el => el.textContent));
+    const words = window.I18N[state.lang];
+    const label = (key, shown) => `<span class="vessel-k${shown ? ' vessel-k--shown' : ''}">${words[key]}</span>`;
     document.getElementById('vesselBody').innerHTML = state.fleet.vessels.map(v => `
-        <tr>
-            <td><strong>${v.name}</strong></td>
-            <td>${v.owner}</td>
-            <td><span class="type-badge ${v.type}">${v.type}</span></td>
-            <td><span class="flag-cell">${flagImg(v.flag)}<span>${v.flag}</span></span></td>
-            <td>${v.dwt.toLocaleString()}</td>
-            <td>${v.built}</td>
-            <td>${v.class}</td>
+        <tr role="row">
+            <th scope="row" role="rowheader">
+                <div class="vessel-ship">
+                    <span class="vessel-ship__pic">${lengthOf(v) ? `<img src="images/fleet/profiles/${slugOf(v)}.webp" alt="" loading="lazy" decoding="async" style="--m:${(lengthOf(v) / longest).toFixed(4)}">` : ''}</span>
+                    ${onStage.has(v.name) ? `<button class="vessel-ship__name" type="button" aria-controls="fleetStage">${v.name}</button>` : `<span class="vessel-ship__name">${v.name}</span>`}
+                </div>
+            </th>
+            <td role="cell">${label('v.owner')}${v.owner}</td>
+            <td role="cell">${label('v.type')}${v.type}</td>
+            <td role="cell">${label('v.flag')}<span class="flag-cell">${flagImg(v.flag)}<span>${v.flag}</span></span></td>
+            <td role="cell">${label('v.dwt', true)}${v.dwt.toLocaleString()}</td>
+            <td role="cell">${label('v.built')}${v.built}</td>
+            <td role="cell">${label('v.class')}${v.class}</td>
         </tr>
     `).join('');
 
@@ -259,58 +235,39 @@ function renderFleet() {
 
 function renderServices() {
     if (!state.services) return;
-    // 에디토리얼 행 + 도판(FIG.) 프레임 일러스트
-    document.getElementById('servicesGrid').innerHTML = state.services.map((s, i) => {
-        const num = String(i + 1).padStart(2, '0');
-        return `
-        <div class="service">
-            <div class="service__index">
-                <span class="service__num">${num}</span>
-            </div>
-            <figure class="service__media">
-                <img src="images/${s.image}" alt="${L(s.name)}" loading="lazy">
-                <figcaption>FIG. ${num}</figcaption>
-            </figure>
-            <div class="service__body">
-                <h3>${L(s.name)}</h3>
-                <p class="service__standards">${(SERVICE_STANDARDS[s.id] || []).map(c => `<span>${c}</span>`).join('')}</p>
-                <p>${L(s.description)}</p>
-            </div>
+    document.getElementById('servicesGrid').innerHTML = state.services.map(s => `
+        <article class="service service--${s.id}" id="service-${s.id}">
+            <h3>${L(s.name)}</h3>
+            <p class="service__team">${L(s.team)}</p>
+            <p class="service__desc">${L(s.description)}</p>
             <ul class="service__features">${L(s.features).map(f => `<li>${f}</li>`).join('')}</ul>
-        </div>`;
-    }).join('');
+        </article>`).join('');
 }
 
 function renderOrg() {
     if (!state.org) return;
     const root = document.getElementById('orgChart');
     // h4 (eyebrow) — 항상 영문 고정 (디자인: 작은 대문자 태그)
-    const divLabelEn = { smd: 'Ship Management', bsd: 'Business Support' };
+    const divLabelEn = { smd: 'Ship Management Division', bsd: 'Business Support Department' };
 
     // 본부별 소속 팀으로 가지 분기 (SMD 3팀 / BSD 1팀)
-    const GAP = 1.1; // rem — CSS 그리드 gap과 일치해야 함
     const branches = state.org.divisions.map(d => ({
         div: d,
         teams: state.org.teams.filter(t => t.division === d.id)
     }));
-    const totalFr = branches.reduce((a, b) => a + Math.max(b.teams.length, 1), 0);
-    const frs = branches.map(b => Math.max(b.teams.length, 1));
-    // CEO 가로선 — 첫/끝 가지(본부) 중심을 정확히 연결
-    const lineL = `calc((100% - ${GAP * (branches.length - 1)}rem) * ${(frs[0] / 2 / totalFr).toFixed(4)})`;
-    const lineR = `calc((100% - ${GAP * (branches.length - 1)}rem) * ${(frs[frs.length - 1] / 2 / totalFr).toFixed(4)})`;
+    // 팀 하나가 한 칸. 본부는 소속 팀의 가운데, 대표이사는 첫 본부와 끝 본부의 가운데에 놓인다 (선은 js/sections.js)
+    const sizes = branches.map(b => Math.max(b.teams.length, 1));
+    const total = sizes.reduce((a, n) => a + n, 0);
+    const shift = (sizes[0] - sizes[sizes.length - 1]) / 4 / total;
 
     const branchHtml = branches.map(b => {
-        const n = b.teams.length;
-        const teamsStyle = n > 1
-            ? `grid-template-columns:repeat(${n},1fr);--rail-inset:calc((100% - ${((n - 1) * GAP).toFixed(1)}rem) / ${2 * n})`
-            : `grid-template-columns:minmax(0,236px);justify-content:center`;
         return `
-        <div class="org__branch">
+        <div class="org__branch" style="--org-n:${Math.max(b.teams.length, 1)}">
             <div class="org__box org__box--division">
-                <h4>${divLabelEn[b.div.id]}</h4>
+                <h4 aria-level="3">${divLabelEn[b.div.id]}</h4>
                 <p>${L(b.div.name)}</p>
             </div>
-            <div class="org__teams" data-teams="${n}" style="${teamsStyle}">
+            <div class="org__teams">
                 ${b.teams.map(t => `
                 <div class="org__box org__box--team">
                     <span class="org__code">${t.id}</span>
@@ -322,13 +279,13 @@ function renderOrg() {
     }).join('');
 
     root.innerHTML = `
-        <div class="org__row org__row--ceo">
+        <div class="org__row org__row--ceo" style="--org-n:${total};--org-shift:${shift}">
             <div class="org__box org__box--ceo">
-                <h4>Chief Executive Officer</h4>
+                <h4 aria-level="3">Chief Executive Officer</h4>
                 <p>${L(state.org.ceo.title)}</p>
             </div>
         </div>
-        <div class="org__branches" style="grid-template-columns:${frs.map(f => f + 'fr').join(' ')};--line-l:${lineL};--line-r:${lineR}">
+        <div class="org__branches" style="--org-n:${total}">
             ${branchHtml}
         </div>
     `;
@@ -342,7 +299,7 @@ function renderHistory() {
     // 연대 그룹으로 묶어 시대 단위로 읽히게
     const decadeOf = (y) => Math.floor(parseInt(String(y).slice(0, 4), 10) / 10) * 10;
     let lastDecade = null;
-    const rows = state.history.map((h, i) => {
+    const rows = state.history.map(h => {
         const year = L(h.year);
         const d = decadeOf(year);
         const marker = Number.isFinite(d) && d !== lastDecade
@@ -351,11 +308,9 @@ function renderHistory() {
         if (Number.isFinite(d)) lastDecade = d;
         const tag = h.planned
             ? `<span class="tl__planned">${ko ? '예정' : 'PLANNED'}</span>`
-            : h.completed
-                ? `<span class="tl__now">${ko ? '완료' : 'COMPLETED'}</span>`
-                : h.highlight
-                    ? `<span class="tl__now">${ko ? '현재' : 'PRESENT'}</span>`
-                    : `<span class="tl__seq">${String(state.history.length - i).padStart(2, '0')}</span>`;
+            : h.highlight
+                ? `<span class="tl__now">${ko ? '현재' : 'PRESENT'}</span>`
+                : '';
         const standards = h.standards?.length ? `
             <ul class="tl__standards">${h.standards.map(s => `
                 <li><span class="tl__standard-code">${protectText(s.code)}</span><span>${protectText(L(s.name))}</span></li>
@@ -363,13 +318,12 @@ function renderHistory() {
         return marker + `
         <article class="tl__row${h.planned ? ' is-planned' : h.highlight ? ' is-now' : ''}">
             <div class="tl__year">${year}</div>
-            <div class="tl__rail" aria-hidden="true"><span class="tl__node"></span></div>
             <div class="tl__body">
                 <h3>${protectText(L(h.title))}</h3>
                 <p>${protectText(L(h.desc))}</p>
                 ${standards}
             </div>
-            <div class="tl__tag">${tag}</div>
+            ${tag && `<div class="tl__tag">${tag}</div>`}
         </article>`;
     }).join('');
     document.getElementById('timeline').innerHTML = rows;
@@ -377,29 +331,27 @@ function renderHistory() {
 
 function renderCerts() {
     if (!state.certs) return;
-    // 증서 기록부(ledger) — 선내 증서 목록처럼 행 단위로
+    // 증서 기록부 — 증서 한 건이 한 행 (열 구성: css/sections.css)
     const ko = state.lang === 'ko';
-    document.getElementById('certGrid').innerHTML = state.certs.map((c, i) => {
+    const esc = window._escAndProtectBrand;
+    document.getElementById('certGrid').innerHTML = state.certs.map(c => {
         // 증서번호·발행일·만료일은 채워졌을 때만 노출 (미기입 필드는 조용히 생략)
-        const meta = [
-            c.issuer && `${ko ? '발행' : 'Issued by'} ${c.issuer}`,
-            c.certNo && `NO. ${c.certNo}`,
-            c.issued && `${ko ? '발행일' : 'Issued'} ${c.issued}`,
-            c.expires && `${ko ? '만료' : 'Valid to'} ${c.expires}`,
-            ...L(c.scope).split(' · '),
-        ].filter(Boolean);
+        const facts = [
+            ['issuer', ko ? '발행기관' : 'Issued by', c.issuer],
+            ['no', ko ? '증서번호' : 'No.', c.certNo],
+            ['issued', ko ? '발행일' : 'Issued', c.issued],
+            ['expires', ko ? '만료일' : 'Valid to', c.expires],
+        ].filter(([, , value]) => value);
         const status = L(c.status);
         return `
         <div class="cert cert--${c.category}">
-            <span class="cert__no">${String(i + 1).padStart(2, '0')}</span>
-            <span class="cert__code">${c.code}</span>
             <h3>${c.name}</h3>
-            <p>${ko ? c.labelKo : c.labelEn}</p>
-            ${status || meta.length ? `<div class="cert__meta">
-                ${status ? `<span class="cert__status">${window._escAndProtectBrand(status)}</span>` : ''}
-                ${meta.length ? `<div class="cert__details">${meta.map(text => `<span>${window._escAndProtectBrand(text)}</span>`).join('')}</div>` : ''}
-            </div>` : ''}
-            <span class="cert__cat">${c.category.toUpperCase()}</span>
+            <div class="cert__what">
+                <p>${ko ? c.labelKo : c.labelEn}</p>
+                ${status ? `<span class="cert__status">${esc(status)}</span>` : ''}
+            </div>
+            <div class="cert__scope">${L(c.scope).split(' · ').map(text => `<span>${esc(text)}</span>`).join(' ')}</div>
+            <dl class="cert__facts">${facts.map(([id, label, value]) => `<div class="cert__fact cert__fact--${id}"><dt>${label}</dt> <dd>${esc(value)}</dd></div>`).join(' ')}</dl>
         </div>`;
     }).join('');
 }
@@ -411,17 +363,15 @@ function renderWhyEvidence() {
     const ko = state.lang === 'ko';
     const grouped = pairs => pairs.map(([name, count]) => `<span class="nowrap">${window._escAndProtectBrand(`${name} ${count}`)}</span>`).join(' · ');
     const rows = {
-        'evi-1': (ko ? '기국 ' : 'Flag ') + grouped(f.flags),
+        'evi-1': window._escAndProtectBrand(ko ? 'ISM Code DOC · 도리코(DNV) · 삼주에스엠(KR)' : 'ISM Code DOC · DORIKO (DNV) · SAMJOO SM (KR)'),
         'evi-2': (ko ? '선급 ' : 'Class ') + grouped(f.classes),
-        'evi-3': window._escAndProtectBrand(ko ? 'CMT · 부산 사무소 · STCW / MLC' : 'CMT · Busan office · STCW / MLC'),
-        'evi-4': window._escAndProtectBrand('ISO 9001 · 14001 · 45001'),
+        'evi-3': window._escAndProtectBrand(ko ? '해상인사팀 · 부산사무소 · STCW / MLC' : 'Crew Management Team · Busan Office · STCW / MLC'),
+        'evi-4': window._escAndProtectBrand(ko ? 'ISO 통합인증 · 삼주에스엠(KR)' : 'Integrated ISO certification · SAMJOO SM (KR)'),
     };
     Object.entries(rows).forEach(([id, text]) => {
         const el = document.getElementById(id);
-        if (el) el.innerHTML = text;
+        if (el) el.innerHTML = text.replace(/ · /g, '\u00a0· ');          // 가운뎃점이 줄 첫머리에 오지 않게
     });
-    const hours = document.getElementById('commitHours');
-    if (hours) hours.textContent = L(state.company?.offices?.[0]?.hours || '');
 }
 
 function renderDirections() {
@@ -429,8 +379,8 @@ function renderDirections() {
     const grid = document.getElementById('directionsGrid');
     if (!grid) return;
     const dict = window.I18N?.[state.lang] || {};
-    const openLabel  = dict['directions.openMap']  || '큰 지도로 보기';
-    const routeLabel = dict['directions.route']    || '네이버 길찾기';
+    const openLabel  = dict['directions.openMap']  || 'Google 지도';
+    const routeLabel = dict['directions.route']    || '네이버 지도';
     // 사무소별 좌표 — 지도 프레임 라벨 (해도 주기 스타일)
     const coords = {
         seoul: `37°33'N 126°58'E`,
@@ -438,40 +388,39 @@ function renderDirections() {
     };
     grid.innerHTML = state.company.offices.map(o => {
         const addr = L(o.address);
-        // mapQuery(도로명+건물명) 우선 — 서울/부산 지도 핀 정확도 (사용자 라이브 수정 반영)
+        // mapQuery(도로명+건물명) 우선 — 서울/부산 지도 핀 정확도
         const q = encodeURIComponent(o.mapQuery || addr);
         const embed = `https://www.google.com/maps?q=${q}&hl=${state.lang}&z=17&output=embed`;
         const link  = `https://www.google.com/maps/search/?api=1&query=${q}`;
         const emails = o.emails || (o.email ? [o.email] : []);
-        const emailRows = emails.map((e, i) => `
-            <p class="direction__row">
-                <strong>${i === 0 ? 'EMAIL' : ''}</strong>
-                <a href="mailto:${e}">${e}</a>
-            </p>`).join('');
+        const emailLinks = emails.map(e => `<a href="mailto:${e}">${e}</a>`).join('');
         return `
         <article class="direction">
-            <div class="direction__map">
-                <iframe src="${embed}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
-                    allowfullscreen title="${L(o.name)} map"></iframe>
-                <span class="direction__coord">${coords[o.id] || ''}</span>
+            <div class="direction__place">
+                <div class="direction__map">
+                    <iframe src="${embed}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+                        allowfullscreen title="${L(o.name)} ${state.lang === 'ko' ? '지도' : 'map'}"></iframe>
+                </div>
+                <p class="direction__coord">${coords[o.id] || ''}</p>
             </div>
             <div class="direction__info">
                 <h3>${L(o.name)}</h3>
-                <p class="direction__addr">${window.icon('pin')}${addr}</p>
-                <p class="direction__row"><strong>TEL</strong> <a href="tel:${o.tel}">${o.tel}</a></p>
-                <p class="direction__row"><strong>FAX</strong> <span>${o.fax}</span></p>
-                ${emailRows}
-                <p class="direction__hours">${L(o.hours)}</p>
+                <p class="direction__addr">${addr.replace(/(로|길|빌딩) (?=\d)/g, '$1\u00A0').replace(/\w+-\w+/g, '<span class="nowrap">$&</span>')}</p>
+                <dl class="direction__lines">
+                    <div><dt>TEL</dt><dd><a href="tel:${o.tel}">${o.tel}</a></dd></div>
+                    <div><dt>FAX</dt><dd>${o.fax}</dd></div>
+                    <div><dt>EMAIL</dt><dd>${emailLinks}</dd></div>
+                </dl>
+                <p class="direction__hours">${L(o.hours).replace('24/7 ', '24/7\u00A0')}</p>
                 <div class="direction__actions">
-                    <a class="direction__route-btn"
+                    <a class="btn direction__route-btn"
                        href="https://map.naver.com/p/search/${q}"
                        target="_blank" rel="noopener"
-                       title="${routeLabel}">
-                        <span class="naver-n">N</span>
+                       aria-label="${routeLabel} - ${L(o.name)}">
                         <span>${routeLabel}</span>
                         ${window.icon('arrow-up-right')}
                     </a>
-                    <a class="direction__open" href="${link}" target="_blank" rel="noopener">
+                    <a class="btn btn--ghost direction__open" href="${link}" target="_blank" rel="noopener" aria-label="${openLabel} - ${L(o.name)}">
                         ${openLabel}${window.icon('arrow-up-right')}
                     </a>
                 </div>
@@ -527,7 +476,7 @@ function setupMailpick() {
         // Update visible emails under the picker
         const toEl = document.getElementById('mailpickTo');
         if (toEl) {
-            toEl.innerHTML = emails.map(e => `<a href="mailto:${e}">${e}</a>`).join('<span class="mailpick__sep">·</span>');
+            toEl.innerHTML = emails.map(e => `<a href="mailto:${e}">${e}</a>`).join('');
         }
     };
     refresh();
@@ -562,27 +511,38 @@ function setupNav() {
     document.getElementById('langToggle').addEventListener('click', toggleLang);
 
     // 메뉴 열린 동안 뒤 페이지 스크롤 잠금 (iOS 사파리는 overflow:hidden만으로 안 잠김)
-    let lockedY = 0;
+    let lockedY = 0, back = null;
+    const burger = document.getElementById('burger');
     function setNavOpen(open) {
         const body = document.body;
+        burger.setAttribute('aria-expanded', String(open));
+        for (const el of body.children) if (el !== nav) el.inert = open;       // 키보드·화면 낭독기도 메뉴 안에만 머묾
         if (open) {
             lockedY = window.scrollY;
+            back = holdPlace();                                    // 메뉴 안에서 언어·동작 버튼을 누르면 페이지 길이가 달라짐
             nav.classList.add('is-open');
             body.classList.add('is-nav-open');
             body.style.top = -lockedY + 'px';
+            nav.querySelector('.nav__top').focus({ preventScroll: true });
         } else {
             nav.classList.remove('is-open');
             body.classList.remove('is-nav-open');
             body.style.top = '';
-            window.scrollTo(0, lockedY);
+            window.scrollTo({ top: lockedY, behavior: 'instant' });
+            back?.();
         }
     }
     closeNav = () => { if (nav.classList.contains('is-open')) setNavOpen(false); };
 
-    document.getElementById('burger').addEventListener('click', () => {
+    burger.addEventListener('click', () => {
         setNavOpen(!nav.classList.contains('is-open'));
     });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeNav(); });
+    document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape' || !nav.classList.contains('is-open')) return;
+        closeNav();
+        burger.focus({ preventScroll: true });
+    });
+    window.matchMedia('(max-width: 1024px)').addEventListener('change', () => closeNav());
 
     document.querySelectorAll('[data-nav-toggle]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -637,8 +597,8 @@ function syncCeoToggle(expanded) {
     if (!btn) return;
     btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
     btn.querySelector('span').textContent = expanded
-        ? (state.lang === 'ko' ? '접기' : 'Show Less')
-        : (state.lang === 'ko' ? '전체 인사말 보기' : 'Read Full Message');
+        ? (state.lang === 'ko' ? '인사말 접기' : 'Close message')
+        : (state.lang === 'ko' ? '인사말 전문' : 'Full message');
 }
 
 function setupTickerPause() {
@@ -648,7 +608,8 @@ function setupTickerPause() {
     tick.addEventListener('click', () => tick.classList.toggle('is-paused'));
 }
 
-// Pause the ticker off-screen, in background tabs, and when motion is disabled.
+// 티커 구동 — CSS 애니메이션 대신 JS 직접 구동.
+// 감속모션 OS설정과 무관하게 움직인다(2026-07-11 결정). 화면 밖·백그라운드 탭·모션 일시정지 버튼에서만 멈춘다.
 function setupTickerMotion() {
     const ticker = document.querySelector('.ticker');
     const track = document.getElementById('vesselTicker');
@@ -658,31 +619,52 @@ function setupTickerMotion() {
     let last = null;
     let hover = false;
     let visible = true;
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }).observe(ticker);
+    let id = 0;
+    // 화면 밖이거나 모션이 멈춘 동안에는 계산도 멈춤
+    const wake = () => { if (!id && visible && !document.hidden && (window.CompanyMotion?.isOn() ?? true)) { last = null; id = requestAnimationFrame(frame); } };
+    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; wake(); }).observe(ticker);
+    document.addEventListener('visibilitychange', wake);
+    document.addEventListener('companymotion', wake);
     const SPEED = 60; // px/s
     ticker.addEventListener('mouseenter', () => { hover = true; });
     ticker.addEventListener('mouseleave', () => { hover = false; });
     function frame(now) {
+        id = 0;
         if (last === null) last = now;
-        if (visible && !document.hidden && !reducedMotion.matches && !window.CompanyMotion?.isPaused()
-            && !hover && !ticker.classList.contains('is-paused')) {
+        if (!visible || document.hidden || !(window.CompanyMotion?.isOn() ?? true)) return;
+        if (!hover && !ticker.classList.contains('is-paused')) {
             x -= SPEED * (now - last) / 1000;
             const half = track.scrollWidth / 2;
             if (half > 0 && -x >= half) x += half; // 절반(1세트) 지나면 이어붙여 무한루프
             track.style.transform = 'translateX(' + x + 'px)';
         }
         last = now;
-        requestAnimationFrame(frame);
+        id = requestAnimationFrame(frame);
     }
-    requestAnimationFrame(frame);
+    wake();
 }
 
 function setupBackTop() {
     const btn = document.getElementById('backTop');
+    // 첫 화면 필름이 끝난 뒤부터 표시
+    const film = document.getElementById('voyage');
+    // 손가락으로 쓰는 화면에서는 내용을 가리지 않도록 위로 올릴 때만 표시
+    const mouse = window.matchMedia('(hover: hover)');
+    let was = window.scrollY;
+    // 선대 화면의 선박 전환 버튼이 같은 자리에 놓이는 동안에는 숨김
+    const covers = () => {
+        return [...document.querySelectorAll('.fleet-stage__side, .is-voyage .services__index')].some(one => {
+            const other = one.getBoundingClientRect();
+            return other.bottom > window.innerHeight - 84 && other.top < window.innerHeight && other.right > window.innerWidth - 96;
+        });
+    };
     window.addEventListener('scroll', () => {
-        btn.classList.toggle('visible', window.scrollY > 600);
-    });
+        const y = window.scrollY;
+        const past = y > (film ? film.offsetTop + film.offsetHeight - window.innerHeight * 0.6 : 600) && !covers();
+        if (!past || mouse.matches) btn.classList.toggle('visible', past);
+        else if (Math.abs(y - was) > 4) btn.classList.toggle('visible', y < was);
+        was = y;
+    }, { passive: true });
     btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 }
 
@@ -704,11 +686,13 @@ function setupLoading() {
 
 function setupScrollProgress() {
     const bar = document.getElementById('scrollProgress');
+    const film = document.getElementById('voyage');
     if (!bar) return;
     window.addEventListener('scroll', () => {
         const h = document.documentElement;
         const p = h.scrollTop / (h.scrollHeight - h.clientHeight || 1);
         bar.style.transform = 'scaleX(' + Math.min(Math.max(p, 0), 1) + ')';
+        bar.classList.toggle('is-off', Boolean(film) && h.scrollTop < film.offsetTop + film.offsetHeight - 80);
     }, { passive: true });
 }
 
@@ -720,103 +704,9 @@ function setupNavScrollShadow() {
 }
 
 
-// ============================================================
-// Data infographics — count-up, fleet donut, timeline progress
-// ============================================================
-function prefersReduced() {
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
-
-function animateCount(el) {
-    const to = parseFloat(el.getAttribute('data-count'));
-    if (isNaN(to)) return;
-    if (prefersReduced()) { el.textContent = to.toLocaleString(); return; }
-    const dur = 1100;
-    const start = performance.now();
-    function tick(now) {
-        const p = Math.min((now - start) / dur, 1);
-        const eased = 1 - Math.pow(1 - p, 3);
-        el.textContent = Math.round(to * eased).toLocaleString();
-        if (p < 1) requestAnimationFrame(tick);
-        else el.textContent = to.toLocaleString();
-    }
-    requestAnimationFrame(tick);
-}
-
-let _countIO;
-function observeCounts() {
-    if (!_countIO) {
-        _countIO = new IntersectionObserver((entries) => {
-            entries.forEach(e => {
-                if (e.isIntersecting) { animateCount(e.target); _countIO.unobserve(e.target); }
-            });
-        }, { threshold: 0.6 });
-    }
-    document.querySelectorAll('[data-count]:not([data-counted])').forEach(el => {
-        el.setAttribute('data-counted', '');
-        if (!prefersReduced()) el.textContent = '0';
-        _countIO.observe(el);
-    });
-}
-
-function observeDonut() {
-    const d = document.querySelector('.fleet-donut');
-    if (!d) return;
-    if (prefersReduced()) { d.classList.add('is-drawn'); return; }
-    const io = new IntersectionObserver((entries) => {
-        entries.forEach(e => {
-            if (e.isIntersecting) { e.target.classList.add('is-drawn'); io.unobserve(e.target); }
-        });
-    }, { threshold: 0.35 });
-    io.observe(d);
-}
-
-function setupTimelineProgress() {
-    const tl = document.getElementById('timeline');
-    if (!tl) return;
-    const update = () => {
-        const r = tl.getBoundingClientRect();
-        const vh = window.innerHeight || document.documentElement.clientHeight;
-        const passed = (vh * 0.65) - r.top;
-        const p = Math.max(0, Math.min(1, passed / Math.max(r.height, 1)));
-        tl.style.setProperty('--tl-progress', (p * 100).toFixed(1) + '%');
-        // 레일 x좌표 실측 — 그리드 폭이 바뀌어도 진행선이 따라붙음
-        const rail = tl.querySelector('.tl__rail');
-        if (rail) {
-            const rr = rail.getBoundingClientRect();
-            tl.style.setProperty('--tl-rail-x', Math.round(rr.left - r.left) + 'px');
-        }
-    };
-    window.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
-    update();
-}
-
-const REVEAL_SELECTOR = '.kpi__card, .mv, .tl__row, .org__box, .fleet__cat, .service, .stats-dark__card, .cert, .why__item, .careers-portal, .esg-col, .safety-col, .safety-cycle__step, .direction';
-let _revealIO;
+const REVEAL_SELECTOR = '.mv, .cert, .careers-portal';
 function setupReveal() {
-    if (window.CompanyMotion) {
-        window.CompanyMotion.refresh(REVEAL_SELECTOR);
-        return;
-    }
-    // 재렌더(언어 전환 등)로 새로 생성된 노드도 매번 다시 관찰한다.
-    // 새 노드가 관찰되지 않으면 opacity:0 상태로 영영 안 보이는 버그가 생긴다.
-    if (!_revealIO) {
-        _revealIO = new IntersectionObserver((entries) => {
-            entries.forEach(e => {
-                if (e.isIntersecting) {
-                    e.target.classList.add('in-view');
-                    _revealIO.unobserve(e.target);
-                }
-            });
-        }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
-    }
-    document.querySelectorAll(REVEAL_SELECTOR).forEach(t => {
-        if (!t.hasAttribute('data-revealed')) {
-            t.setAttribute('data-revealed', '');
-            _revealIO.observe(t);
-        }
-    });
+    window.CompanyMotion?.refresh(REVEAL_SELECTOR);
 }
 
 async function init() {
@@ -836,8 +726,10 @@ async function init() {
     setupTickerPause();
     setupTickerMotion();
 
-    const savedLang = localStorage.getItem('samjoo-lang') || 'ko';
-    state.lang = savedLang;
+    let savedLang = null;
+    try { savedLang = localStorage.getItem('samjoo-lang'); } catch { /* storage blocked */ }
+    const askedLang = new URLSearchParams(location.search).get('lang');      // 영문 화면 바로 열기: ?lang=en
+    state.lang = (askedLang || savedLang) === 'en' ? 'en' : 'ko';
 
     try {
         const [company, fleet, services, history, org, certs] = await Promise.all([
@@ -854,19 +746,18 @@ async function init() {
         console.error('[INIT] data load failed:', err);
     }
 
-    setLanguage(savedLang);
+    setLanguage(state.lang);
     setupPolicyPrint();
     setupMailpick();
+    window.Voyage?.start();
     setupReveal();
-    setupTimelineProgress();
-    observeCounts();
     hideLoading();
 
     if (entryHash) {
-        // 렌더가 끝난 뒤에 해시 섹션으로 — 13,000px 스무스 스크롤은 부적절하므로 auto
+        // 렌더가 끝난 뒤에 해시 섹션으로 — 13,000px 스무스 스크롤은 부적절하므로 instant
         const land = () => {
             const el = document.querySelector(entryHash);
-            if (el) el.scrollIntoView({ behavior: 'auto', block: 'start' });
+            if (el) el.scrollIntoView({ behavior: 'instant', block: 'start' });
         };
         requestAnimationFrame(land);
         window.addEventListener('load', () => requestAnimationFrame(land), { once: true });

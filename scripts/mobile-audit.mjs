@@ -77,10 +77,12 @@ const IMPORTANT_SELECTORS = [
   '.hero__cta',
   '.hero__dock',
   '.kpi__grid',
-  '.about__grid',
+  '.about__visual',
+  '.about__mv',
   '.ceo',
   '.why',
   '.stats-dark__grid',
+  '.fleet-stage',
   '.fleet__summary',
   '.fleet__cats',
   '.fleet__table-wrap',
@@ -88,12 +90,12 @@ const IMPORTANT_SELECTORS = [
   '.esg__grid',
   '.safety__grid',
   '.org',
-  '.org__row--teams',
+  '.org__branches',
   '.timeline',
-  '.cert-grid',
+  '#certGrid',
   '.careers-portals',
   '.mailpick',
-  '.mailpick__to',
+  '#mailpickTo',
   '.directions',
   '.direction',
   '.footer__grid',
@@ -175,7 +177,9 @@ try {
       }
 
       if (viewportWidth <= 480) {
-        const minReadableWidth = viewportWidth - 48;
+        // Since 2026-12-22 the line of the chart and of the history runs at the left of the words (48 to 76 px, before: 24 px);
+        // 72% of the window still holds about 15 Korean letters of 17px in a line.
+        const minReadableWidth = viewportWidth * 0.72;
         const narrowTeamCards = Array.from(document.querySelectorAll('.org__box--team'))
           .filter(element => element.getBoundingClientRect().width < minReadableWidth);
         if (narrowTeamCards.length) {
@@ -186,12 +190,12 @@ try {
           });
         }
 
-        const narrowTimelineCards = Array.from(document.querySelectorAll('.timeline__content'))
+        const narrowTimelineCards = Array.from(document.querySelectorAll('.tl__body'))
           .filter(element => element.getBoundingClientRect().width < minReadableWidth);
         if (narrowTimelineCards.length) {
           issues.push({
             type: 'mobile-timeline-card-too-narrow',
-            selector: '.timeline__content',
+            selector: '.tl__body',
             message: `${narrowTimelineCards.length} timeline card(s) are narrower than ${Math.round(minReadableWidth)}px`,
           });
         }
@@ -201,6 +205,7 @@ try {
 
       for (const selector of selectors) {
         const elements = Array.from(document.querySelectorAll(selector));
+        if (!elements.length) issues.push({ type: 'missing', selector, message: 'not on the page: renamed or removed, so nothing was checked' });
         elements.forEach((element, index) => {
           const rect = element.getBoundingClientRect();
           if (!rect.width || !rect.height) return;
