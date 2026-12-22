@@ -13,7 +13,7 @@
 
 /* ==================== ceo ==================== */
 /* CEO message: the heading stands still on the left, on the right one large sentence, the letter in two columns, the signature */
-.ceo__quote { max-width: 21em; font-size: clamp(1.75rem, 3.2vw, 3rem); font-weight: 700; line-height: 1.36; letter-spacing: -.025em; color: var(--ink); text-wrap: balance; }
+.ceo__quote { max-width: 21em; font-size: clamp(1.75rem, 3.2vw, 3rem); font-weight: 800; line-height: 1.32; letter-spacing: -.035em; color: var(--ink); text-wrap: balance; }
 body.lang-en .ceo__quote { line-height: 1.22; }
 .ceo__media { display: none; }
 
@@ -32,7 +32,7 @@ body.lang-en .ceo__quote { line-height: 1.22; }
 @media (min-width: 1025px) {
     #ceo > .container { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: clamp(2rem, 5vw, 5rem); }
     #ceo .section__head { position: sticky; top: calc(var(--nav-h) + 3rem); align-self: start; margin: 0; }
-    #ceo .section__head h2 { font-size: clamp(2rem, 3.1vw, 3rem); }
+    #ceo .section__head h2 { font-size: clamp(2.125rem, 3.5vw, 3.375rem); }
     /* the first line of the sentence stands level with the heading, not with the small line above it */
     .ceo { padding-top: calc(var(--t-meta) * 1.5 + .7rem); }
     body.lang-en .ceo { padding-top: 0; }
@@ -162,7 +162,7 @@ html[data-motion="off"] .fleet-stage__film { transition: none; }
 /* 1. numbers: 5 and 7 stand over their own part of the bar */
 .fleet__summary { margin-bottom: clamp(3.5rem, 6vw, 6rem); }
 .fleet-sum { display: grid; grid-template-columns: 1.5fr 1.5fr 7fr; list-style: none; }
-.fleet-sum strong { display: block; font-size: clamp(3rem, 6vw, 5.5rem); font-weight: 600; font-feature-settings: "kern" 1; line-height: 1; letter-spacing: -.045em; color: var(--ink); }
+.fleet-sum strong { display: block; font-size: clamp(3.25rem, 6.6vw, 6.25rem); font-weight: 800; font-feature-settings: "kern" 1; line-height: 1; letter-spacing: -.05em; color: var(--ink); }
 .fleet-sum span { display: block; margin-top: .7rem; font-weight: 500; line-height: 1.45; color: var(--gray); }
 .fleet-sum em { font-style: normal; white-space: nowrap; }
 .fleet-sum__bulk strong { color: var(--teal-deep); }
@@ -288,7 +288,7 @@ button.vessel-ship__name:hover { color: var(--teal-deep); text-decoration-color:
 /* the shade lies only in the corner where the words stand */
 .why__item::before, .is-in-turn .why__frame::before { content: ''; position: absolute; inset: 0; z-index: 1; background: radial-gradient(86% 84% at 0% 100%, rgb(var(--scrim) / .82) 0%, rgb(var(--scrim) / .64) 38%, rgb(var(--scrim) / .22) 72%, rgb(var(--scrim) / 0) 100%); pointer-events: none; }
 .why__words { position: relative; z-index: 2; width: 100%; padding: clamp(1.5rem, min(3vw, 4.8svh), 3rem); }
-.why__words h3 { font-size: clamp(1.75rem, min(3vw, 5svh), 2.75rem); font-weight: 700; line-height: 1.2; letter-spacing: -.025em; }
+.why__words h3 { font-size: clamp(2.375rem, min(4.6vw, 7.6svh), 4.5rem); font-weight: 800; line-height: 1.1; letter-spacing: -.04em; }
 .why__words p { max-width: 34em; margin-top: .7rem; font-size: clamp(1.0625rem, min(1.5vw, 2.4svh), 1.375rem); font-weight: 500; line-height: 1.5; }
 .why__words .why__evi { max-width: 46em; margin-top: .9rem; font-size: var(--t-meta); font-weight: 400; color: var(--on-dark-soft); }
 .why__evi:empty { display: none; }
@@ -366,8 +366,8 @@ button.vessel-ship__name:hover { color: var(--teal-deep); text-decoration-color:
 #commitment :is(.eyebrow, h2, .lead) { color: inherit; }
 #commitment h2 { margin-bottom: .6rem; }
 .stats-dark__grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(1.25rem, 3vw, 3rem); padding-top: 1.4rem; border-top: 1px solid rgb(255 255 255 / .36); }
-.stats-dark__num { margin-bottom: .6rem; font-size: clamp(1.875rem, 2.8vw, 2.75rem); font-weight: 600; line-height: 1.1; letter-spacing: -.03em; }
-.stats-dark__label { margin-bottom: .25rem; font-weight: 700; line-height: 1.5; }
+.stats-dark__num { margin-bottom: .5rem; font-size: clamp(2.5rem, 4.4vw, 4.5rem); font-weight: 800; line-height: 1.05; letter-spacing: -.045em; }
+.stats-dark__label { margin-bottom: .25rem; font-size: 1.1875rem; font-weight: 700; line-height: 1.45; letter-spacing: -.01em; }
 .stats-dark__desc { max-width: 22em; line-height: 1.6; color: rgb(255 255 255 / .92); text-wrap: pretty; }
 .stats-dark__sub { margin-top: .6rem; font-size: var(--t-note); line-height: 1.6; color: var(--on-dark-soft); }
 .stats-dark__sub:empty { display: none; }
@@ -400,7 +400,7 @@ button.vessel-ship__name:hover { color: var(--teal-deep); text-decoration-color:
 #services .sea-box { position: relative; inset: auto; height: min(46vw, 62svh); background: #DCEAF0; }
 #services .container { padding-top: clamp(3.5rem, 6vw, 6rem); padding-bottom: var(--sec); }
 .services { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(3.5rem, 5.5vw, 5.5rem) clamp(2.5rem, 7vw, 7.5rem); }
-.service h3 { margin: 0 0 .5rem; font-size: clamp(1.75rem, 2.7vw, 2.5rem); font-weight: 700; line-height: 1.2; letter-spacing: -.025em; color: var(--ink); }
+.service h3 { margin: 0 0 .5rem; font-size: clamp(1.75rem, min(3.7vw, 6.2vh), 3.75rem); font-weight: 800; line-height: 1.12; letter-spacing: -.04em; color: var(--ink); }
 .service__team { margin: 0 0 1rem; font-size: var(--t-meta); font-weight: 600; color: var(--gray); }
 .services__index { display: none; }
 .service__desc { max-width: 34em; line-height: 1.7; color: var(--text); }
@@ -426,7 +426,11 @@ button.vessel-ship__name:hover { color: var(--teal-deep); text-decoration-color:
     .services__calm .services__ship { height: auto; max-width: none; object-fit: fill; transform-origin: 0 0; clip-path: inset(0 0 6.1% 0); will-change: transform; }
     .services__calm i { position: absolute; left: 0; top: 0; background: linear-gradient(180deg, rgb(4 40 52 / .42), rgb(4 40 52 / 0)); -webkit-mask: linear-gradient(90deg, transparent 1%, #000 9%, #000 88%, transparent 98%); mask: linear-gradient(90deg, transparent 1%, #000 9%, #000 88%, transparent 98%); will-change: transform; }
 
-    /* words: ink on the bright sky, one block at a time */
+    /* words: white, one block at a time. The sky behind them is a deeper blue; the ship and the sea pass in front of it in full light */
+    .services__calm, #services .sea-live { isolation: isolate; }
+    .services__calm::before, #services .sea-live::before { content: ""; position: absolute; inset: 0; z-index: 1; background: var(--azure); }
+    .services__calm > :is(i, .services__ship), #services .sea-live > canvas { z-index: 1; }
+    .is-voyage { --azure: radial-gradient(76% calc(var(--low) * 2) at 0 0, rgb(7 66 116 / .88) 0, rgb(7 66 116 / .84) 34%, rgb(7 66 116 / .66) 54%, rgb(7 66 116 / .22) 82%, rgb(7 66 116 / 0) 100%), linear-gradient(180deg, rgb(7 66 116 / .5) 0, rgb(7 66 116 / 0) calc(var(--low) * 1.3)); }      /* --low: where the words end (js/sections.js) */
     #services.is-voyage .container { position: absolute; inset: 0; padding-top: 0; padding-bottom: 0; }
     .is-voyage .services { display: contents; }
     .is-voyage :is(.section__head, .service) {
@@ -443,19 +447,22 @@ button.vessel-ship__name:hover { color: var(--teal-deep); text-decoration-color:
     .is-voyage :is(.lead, .service > :not(h3)) { transition: color .8s cubic-bezier(.45, 0, .55, 1) .25s; }
     #services.is-voyage .is-name :is(.lead, .service__team, .service__desc, .service__features) { color: transparent; transition: color .45s cubic-bezier(.45, 0, .55, 1); }
     .is-fresh :is(.section__head, .service, .service > *, .services__ring, .services__leader) { transition: none !important; }
-    .is-voyage .section__head :is(.lead, .eyebrow) { color: var(--text); }
+    .is-voyage :is(.section__head, .service:not(.service--newbuilding)) :is(h2, h3, .eyebrow, .lead, .service__team, .service__desc, .service__features) { color: #fff; }
     .is-voyage .service { width: var(--wide, 30rem); }
-    .is-voyage .service__team { margin-bottom: var(--gap); color: var(--text); }
+    .is-voyage .service__team { margin-bottom: var(--gap); }
+    .is-voyage .service--newbuilding .service__team { color: var(--text); }
     .is-voyage .service__features { margin-top: var(--gap); }
-    .is-voyage .service__desc, .is-voyage .service__features { color: var(--ink); line-height: 1.62; }
+    .is-voyage :is(.service__desc, .service__features) { font-weight: 500; line-height: 1.62; }
+    .is-voyage .service__desc { font-size: 1.1875rem; font-weight: 700; letter-spacing: -.01em; }
+    .is-voyage .service--newbuilding .service__desc { color: var(--ink); }
     @media (min-width: 1000px) and (max-height: 700px) { .is-voyage .service__desc, .is-voyage .service__features { line-height: 1.45; } }
     .is-voyage .service--newbuilding { right: calc(max(0px, 50% - 760px) + var(--page-pad)); display: grid; grid-template-columns: minmax(0, 34em) minmax(0, 1fr); align-content: start; column-gap: clamp(3rem, 8vw, 9rem); width: auto; }
     .is-voyage .service--newbuilding .service__features { grid-column: 2; grid-row: 1 / span 3; margin-top: .35rem; }
 
     /* the marked part: a ring and one leader */
     .services__ring, .services__leader { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity .45s cubic-bezier(.45, 0, .55, 1); will-change: transform; }
-    .services__ring { width: 26px; height: 26px; margin: -13px 0 0 -13px; border: 1.5px solid var(--ink); border-radius: 50%; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .75), inset 0 0 0 1.5px rgba(255, 255, 255, .75); }
-    .services__leader { width: 100px; height: 1.5px; margin-top: -.75px; background: var(--ink); transform-origin: 0 50%; }
+    .services__ring { width: 26px; height: 26px; margin: -13px 0 0 -13px; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1.5px rgb(var(--scrim) / .6), inset 0 0 0 1.5px rgb(var(--scrim) / .6); }
+    .services__leader { width: 100px; height: 2px; margin-top: -1px; background: #fff; box-shadow: 0 0 0 .75px rgb(var(--scrim) / .32); transform-origin: 0 50%; }
     :is(.services__ring, .services__leader).is-on { opacity: 1; transition-duration: .8s; transition-delay: .4s; }
 
     /* the four names at the lower edge: the line above each fills while the page belongs to it */
@@ -528,7 +535,8 @@ button.vessel-ship__name:hover { color: var(--teal-deep); text-decoration-color:
 @media screen and (max-width: 999px) {
     .is-voyage :is(.section__head, .service) { right: var(--page-pad); }
     .is-voyage .service, .is-voyage .service--newbuilding { display: block; width: auto; }
-    .is-voyage .service h3 { font-size: clamp(1.625rem, 4.4vw, 2.25rem); }
+    .is-voyage .service h3 { font-size: clamp(min(2.25rem, 9.2vw), 5.6vw, 3rem); }
+    .is-voyage { --azure: linear-gradient(180deg, rgb(7 66 116 / .88) 0, rgb(7 66 116 / .8) calc(var(--low) - 3rem), rgb(7 66 116 / .7) var(--low), rgb(7 66 116 / .28) calc(var(--low) + 7rem), rgb(7 66 116 / 0) calc(var(--low) + 13rem)); }
     .services__drawing { bottom: 12%; }
     .services__drawing img { width: 100%; }
 }
@@ -627,7 +635,7 @@ button.vessel-ship__name:hover { color: var(--teal-deep); text-decoration-color:
 
 @media (min-width: 1200px) {
     #safety > .container { display: grid; grid-template-columns: minmax(0, 3.7fr) minmax(0, 8.3fr); grid-template-rows: auto 1fr; column-gap: clamp(2.5rem, 4.4vw, 5rem); }
-    #safety .section__head h2 { font-size: min(4.2vw, 4rem); }     /* "Management" stays in one piece */
+    body.lang-en #safety .section__head h2 { font-size: min(3.7vw, 3.625rem); }     /* "Management" stays in one piece */
     .safety__grid { grid-template-columns: 1fr; gap: 2.25rem; align-content: start; }
     .safety-cycle { grid-area: 1 / 2 / span 2; align-self: center; align-content: center; margin: 0; }
 }
@@ -695,7 +703,7 @@ body.lang-en .org__box h4 + p { margin-top: 0; }
 .tl__row { display: grid; grid-template: auto 1fr / var(--years) var(--rail) minmax(0, 1fr); column-gap: var(--gap); align-items: first baseline; padding-bottom: clamp(3rem, 4.4vw, 4.5rem); color: var(--ink); transition: color .9s var(--ease); }
 .tl__row:last-child { padding-bottom: 0; }
 .tl__row.is-ahead { color: var(--gray-light); }
-.tl__year { grid-area: 1 / 1; font-size: clamp(1.75rem, 2.6vw, 2.5rem); font-weight: 600; line-height: 1.2; letter-spacing: -.025em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tl__year { grid-area: 1 / 1; font-size: clamp(2rem, 3.2vw, 3.125rem); font-weight: 800; line-height: 1.1; letter-spacing: -.045em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tl__tag { grid-area: 2 / 1; padding-top: .35rem; font-size: var(--t-meta); font-weight: 500; line-height: 1.5; color: var(--gray-light); }
 /* PRESENT, PLANNED: ordinary letters */
 body.lang-en :is(.tl__year, .tl__tag span) { display: inline-block; text-transform: lowercase; }
@@ -753,7 +761,7 @@ body.lang-en :is(.tl__year, .tl__tag span)::first-letter { text-transform: upper
 
 .cert { display: grid; gap: .5rem 0; padding: 1.75rem 0; border-top: 1px solid var(--line); }
 .cert--doc + .cert--iso { margin-top: 2.5rem; }
-.cert h3 { font-size: var(--t-title); font-weight: 700; line-height: 1.3; letter-spacing: -.02em; white-space: nowrap; color: var(--ink); }
+.cert h3 { font-size: clamp(1.375rem, 1.9vw, 1.75rem); font-weight: 700; line-height: 1.3; letter-spacing: -.02em; white-space: nowrap; color: var(--ink); }
 .cert__what p { font-weight: 600; line-height: 1.55; color: var(--ink); }
 .cert__status { display: block; margin-top: .15rem; }
 .cert__what p, .cert__status, .cert__scope span { text-wrap: balance; }

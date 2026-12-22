@@ -153,6 +153,7 @@ CompanyMotion.section('services', (section, tools) => {
     const PAPER = [5.35, 5.92];
     const DRAWN = 5.5;
     const TRAVEL = 8.3;                                         // way enough for the pen to finish while the paper stands
+    const PALE = PAPER[0] + 0.1;                                // the sky grows pale: the white words go
     const TURN = (PAPER[0] + PAPER[1]) / 2;                     // the sea is half paper: the words of the last service come
     const EARLY = 0.4;                                          // seconds: words that go are gone when a crane or the mast comes
     const SPOT = [0.22, 1.5, 3.6, 4.6, 6.5];                    // the way to each block, for links and for a change of the layout
@@ -206,6 +207,7 @@ CompanyMotion.section('services', (section, tools) => {
         const places = small
             ? [put(1, 0.72 * W), ...SMALL.slice(1).map(middle)]
             : [put(0.81, 0.03 * W), put(0.497, left - (W < 1200 ? 18 : 32)), put(0, left + crew.offsetWidth + 24), put(0, 0.5 * W)];
+        section.style.setProperty('--low', `${Math.max(...words.slice(0, 4).map(one => one.offsetTop + one.offsetHeight))}px`);      // the deeper blue of the sky reaches down to here (css: --azure)
         const slip = 0.022 * W;                                  // she never lies quite still
         keys = STOPS.flatMap(([a, b], i) => [[a, places[i] - slip / 2, slip / (b - a)], [b, places[i] + slip / 2, slip / (b - a)]]);
         const last = put(0, W * 1.04);
@@ -280,7 +282,7 @@ CompanyMotion.section('services', (section, tools) => {
             }
         }
         full[0][0] = name[0][0] = -Infinity;
-        full[3][1] = name[3][1] = TURN;
+        full[3][1] = name[3][1] = PALE;
         full[4] = name[4] = [TURN, Infinity];
     }
     const reading = s => Math.max(0, name.findLastIndex(([from]) => s >= from));      // the block the page belongs to
@@ -306,7 +308,7 @@ CompanyMotion.section('services', (section, tools) => {
     function show(p, t) {
         const { s, x, heave, hy } = pose(p, t);
         const ahead = s + tools.clamp(speed * EARLY, -0.5, 0.5), low = Math.min(s, ahead), high = Math.max(s, ahead);
-        const now = night > 0.2 && s < 0.4 ? -1 : name.findIndex(([a, b]) => low >= a && high < b);      // ink needs daylight
+        const now = night > 0.5 && s < 0.4 ? -1 : name.findIndex(([a, b]) => low >= a && high < b);      // at night the rim of the section above lies over them
         if (now !== shown) {
             shown = now;
             words.forEach((one, i) => one.classList.toggle('is-on', i === now));
